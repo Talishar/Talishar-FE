@@ -157,7 +157,8 @@ export const rtkQueryErrorToaster: Middleware =
   (_api: MiddlewareAPI) => (next) => (action) => {
     if (
       isRejectedWithValue(action) &&
-      !apiSlice.endpoints.getMetafyGuides.matchRejected(action)
+      !apiSlice.endpoints.getMetafyGuides.matchRejected(action) &&
+      !apiSlice.endpoints.loadDebugGame.matchRejected(action)
     ) {
       const payload = action.payload as
         | { status?: number | string; message?: string; aborted?: boolean }
@@ -580,10 +581,10 @@ export const apiSlice = createApi({
           method: 'POST',
           body: body,
           responseHandler: async (response: any) => {
-            // Check for non-2xx status codes
             if (!response.ok) {
-              const data = await response.json();
-              throw new Error(data.error || `HTTP ${response.status}`);
+              return response
+                .json()
+                .catch(() => ({ error: `HTTP ${response.status}` }));
             }
             return parseResponse(response);
           }
