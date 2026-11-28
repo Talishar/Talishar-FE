@@ -8,7 +8,7 @@ export interface SortColumn<T> {
   ascendingFirst?: boolean;
 }
 
-interface SortState<K extends string> {
+export interface SortState<K extends string> {
   key: K;
   descending: boolean;
 }
@@ -23,9 +23,10 @@ const compareValues = (a: SortValue, b: SortValue) => {
 
 export const useTableSort = <T, K extends string>(
   rows: T[],
-  columns: Record<K, SortColumn<T>>
+  columns: Record<K, SortColumn<T>>,
+  initialSort: SortState<K> | null = null
 ) => {
-  const [sort, setSort] = useState<SortState<K> | null>(null);
+  const [sort, setSort] = useState<SortState<K> | null>(initialSort);
 
   const sortedRows = useMemo(() => {
     if (!sort) return rows;
@@ -41,13 +42,17 @@ export const useTableSort = <T, K extends string>(
   }, [rows, columns, sort]);
 
   const toggleSort = (key: K) =>
-    setSort((current) =>
-      current?.key === key
-        ? { key, descending: !current.descending }
-        : { key, descending: !columns[key].ascendingFirst }
-    );
+    setSort((current) => {
+      const firstDirection = !columns[key].ascendingFirst;
+      if (current?.key !== key) return { key, descending: firstDirection };
+      if (current.descending === firstDirection)
+        return { key, descending: !firstDirection };
+      return initialSort?.key === key
+        ? { key, descending: firstDirection }
+        : initialSort;
+    });
 
-  return { sortedRows, sort, toggleSort };
+  return { sortedRows, sort, toggleSort, setSort };
 };
 
 interface SortHeaderProps<K extends string> {
@@ -55,6 +60,7 @@ interface SortHeaderProps<K extends string> {
   sort: SortState<K> | null;
   onSort: (key: K) => void;
   numeric?: boolean;
+  title?: string;
   children: React.ReactNode;
 }
 
@@ -63,6 +69,7 @@ export const SortHeader = <K extends string>({
   sort,
   onSort,
   numeric,
+  title,
   children
 }: SortHeaderProps<K>) => {
   const active = sort?.key === id;
@@ -70,6 +77,7 @@ export const SortHeader = <K extends string>({
     <th
       scope="col"
       className={numeric ? tableStyles.numeric : undefined}
+      title={title}
       aria-sort={
         active ? (sort?.descending ? 'descending' : 'ascending') : 'none'
       }

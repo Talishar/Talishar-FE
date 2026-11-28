@@ -6,12 +6,13 @@ import ContributorLeaderboard from './ContributorLeaderboard';
 import { AdUnit } from 'components/ads/AdUnit';
 import useSupporterStatus from 'hooks/useSupporterStatus';
 import { useMediaQuery } from 'hooks/useMediaQuery';
-import PageBanner from 'components/PageBanner/PageBanner';
+import NavigationPage from 'routes/NavigationPage';
 import {
+  JUDGE_HUB_DISCORD_URL,
   TALISHAR_DISCORD_URL,
-  TALISHAR_GITHUB_URL,
-  TALISHAR_METAFY_URL
+  TALISHAR_GITHUB_URL
 } from 'constants/socialLinks';
+import { memberLink } from 'utils/memberLink';
 
 const AboutSection: React.FC = () => {
   const [expandedFAQ, setExpandedFAQ] = React.useState<number | null>(null);
@@ -123,8 +124,7 @@ const AboutSection: React.FC = () => {
   ];
 
   return (
-    <main className={styles.pageWrapper}>
-      <PageBanner title={t('ABOUT.TITLE')} subtitle={t('ABOUT.SUB_HEADER')} />
+    <NavigationPage className={styles.pageWrapper} title={t('ABOUT.TITLE')}>
       <section className={styles.aboutContainer}>
         <div className={styles.content}>
           <div className={styles.section}>
@@ -221,27 +221,29 @@ const AboutSection: React.FC = () => {
             <div className={styles.bodyText}>
               <Trans
                 i18nKey="ABOUT.LSS_RELATIONSHIP_DESCRIPTION"
-                components={[
-                  <p key="lss-p0" className={styles.bodyText} />,
-                  <p key="lss-p1" className={styles.bodyText} />,
-                  <a
-                    key="lss-discord"
-                    href={TALISHAR_DISCORD_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />,
-                  <a
-                    key="lss-rules"
-                    href="https://fabtcg.com/rules/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                ]}
+                components={{
+                  0: <p className={styles.bodyText} />,
+                  1: <p className={styles.bodyText} />,
+                  2: (
+                    <a
+                      href={JUDGE_HUB_DISCORD_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  ),
+                  3: (
+                    <a
+                      href="https://fabtcg.com/rules/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    />
+                  )
+                }}
               />
             </div>
             {!isSupporter && (
               <a
-                href={TALISHAR_METAFY_URL}
+                href={memberLink('home-about')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.metafyButton}
@@ -329,7 +331,7 @@ const AboutSection: React.FC = () => {
           </div>
         </div>
       </section>
-    </main>
+    </NavigationPage>
   );
 };
 

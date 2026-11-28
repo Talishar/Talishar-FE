@@ -228,9 +228,19 @@ export const AI_DECK = {
   DUMMY: 'Dummy',
   IRACC: 'IraCC',
   FAICC: 'FaiCC',
+  CINDRACC: 'CindraCC',
+  HALACC: 'HalaCC',
+  JARLCC: 'JarlCC',
+  LEVIACC: 'LeviaCC',
+  STARVOCC: 'StarvoCC',
+  BOLTYNCC: 'BoltynCC',
+  AURORACC: 'AuroraCC',
+  FANGCC: 'FangCC',
   BRIARSAGE: 'BriarSAGE',
   BRAVOSAGE: 'BravoSAGE',
-  IRASAGE: 'IraSAGE'
+  IRASAGE: 'IraSAGE',
+  KAYOSAGE: 'KayoSAGE',
+  DORINTHEASAGE: 'DorintheaSAGE'
 };
 
 export interface AiDeckOption {
@@ -260,12 +270,30 @@ const AI_DECKS_SMALL: AiDeckOption[] = [
     value: AI_DECK.IRASAGE,
     labelKey: 'MENU.CREATE_GAME.IRA_SAGE',
     hero: 'CRU046'
+  },
+  {
+    value: AI_DECK.KAYOSAGE,
+    labelKey: 'MENU.CREATE_GAME.KAYO_SAGE',
+    hero: 'kayo'
+  },
+  {
+    value: AI_DECK.DORINTHEASAGE,
+    labelKey: 'MENU.CREATE_GAME.DORINTHEA_SAGE',
+    hero: 'dorinthea'
   }
 ];
 
 const AI_DECKS_LARGE: AiDeckOption[] = [
   { value: AI_DECK.IRACC, labelKey: 'MENU.CREATE_GAME.IRA_CC', hero: 'HER123' },
-  { value: AI_DECK.FAICC, labelKey: 'MENU.CREATE_GAME.FAI_CC', hero: 'UPR044' }
+  { value: AI_DECK.FAICC, labelKey: 'MENU.CREATE_GAME.FAI_CC', hero: 'UPR044' },
+  { value: AI_DECK.CINDRACC, labelKey: 'MENU.CREATE_GAME.CINDRA_CC', hero: 'cindra_dracai_of_retribution' },
+  { value: AI_DECK.HALACC, labelKey: 'MENU.CREATE_GAME.HALA_CC', hero: 'hala_bladesaint_of_the_vow' },
+  { value: AI_DECK.JARLCC, labelKey: 'MENU.CREATE_GAME.JARL_CC', hero: 'jarl_vetreidi' },
+  { value: AI_DECK.LEVIACC, labelKey: 'MENU.CREATE_GAME.LEVIA_CC', hero: 'levia_shadowborn_abomination' },
+  { value: AI_DECK.STARVOCC, labelKey: 'MENU.CREATE_GAME.STARVO_CC', hero: 'bravo_star_of_the_show' },
+  { value: AI_DECK.BOLTYNCC, labelKey: 'MENU.CREATE_GAME.BOLTYN_CC', hero: 'ser_boltyn_breaker_of_dawn' },
+  { value: AI_DECK.AURORACC, labelKey: 'MENU.CREATE_GAME.AURORA_CC', hero: 'aurora_legacy_of_tempest' },
+  { value: AI_DECK.FANGCC, labelKey: 'MENU.CREATE_GAME.FANG_CC', hero: 'fang_dracai_of_blades' }
 ];
 
 // Formats using young heroes or smaller decks use the 40-card SAGE bots;
@@ -445,6 +473,7 @@ export const URL_END_POINT = {
   PATREON_LOGIN: `AccountFiles/PatreonLoginAPI.php`,
   METAFY_LOGIN: `AccountFiles/MetafyLoginAPI.php`,
   METAFY_SIGNUP: `AccountFiles/MetafySignupAPI.php`,
+  GOOGLE_SIGNUP: `AccountFiles/GoogleSignupAPI.php`,
   METAFY_REFRESH_COMMUNITIES: `APIs/RefreshMetafyCommunities.php`,
   LOAD_BUG_REPORT: `LoadBugReport.php`,
   SUBMIT_LOBBY_INPUT: 'APIs/SubmitLobbyInput.php',
@@ -458,12 +487,14 @@ export const URL_END_POINT = {
   BAN_PLAYER: 'BanPlayer.php',
   CLOSE_GAME: 'CloseGame.php',
   FRIEND_LIST: 'APIs/FriendListAPI.php',
+  GAME_INVITE: 'APIs/GameInviteAPI.php',
   BLOCKED_USERS: 'APIs/BlockedUsersAPI.php',
   USERNAME_MODERATION: 'APIs/UsernameModeration.php',
   BLOCK_REPORTS: 'APIs/BlockReports.php',
   SUBMIT_PLAYER_REPORT: 'APIs/SubmitPlayerReport.php',
   GET_PLAYER_REPORTS: 'APIs/GetPlayerReports.php',
   DELETE_PLAYER_REPORT: 'APIs/DeletePlayerReport.php',
+  DISMISS_BAN_EVADER: 'APIs/DismissBanEvader.php',
   SYSTEM_MESSAGE: 'APIs/SystemMessageAPI.php',
   GET_SYSTEM_MESSAGE: 'APIs/GetSystemMessage.php',
   GET_LAST_ACTIVE_GAME: 'APIs/GetLastActiveGame.php',

@@ -1,5 +1,9 @@
 import { BACKEND_URL, URL_END_POINT } from 'appConstants';
 import { isAdBlocked } from 'utils/adBlockDetection';
+import {
+  MEMBER_LINK_PLACEMENT_PREFIX,
+  memberLinkSource
+} from 'utils/memberLink';
 
 type Device = 'desktop' | 'mobile';
 
@@ -23,10 +27,6 @@ interface GoogleTag {
       handler: (event: GptSlotEvent) => void
     ): void;
   };
-}
-
-interface VideoAdPlayer {
-  on?: (event: string, callback: () => void) => void;
 }
 
 interface PrebidBid {
@@ -101,17 +101,8 @@ const noop = () => undefined;
 const UNTRACKED_PAGE_RE = /^\/(?:mod|ads-test)(?:\/|$)/i;
 const SLOT_ID_RE = /^ad_(.+)_(\d+)$/;
 const REWARDED_PATH_RE = /reward/i;
-const VIDEO_PLACEMENT = 'video';
 const REWARDED_PLACEMENT = 'rewarded';
 const IN_GAME_PLACEMENT = 'in-game-block';
-const VIDEO_PLAYER_EVENTS: Array<[string, number | string]> = [
-  ['InventoryRequest', REQUESTS],
-  ['AdImpression', FILLED],
-  ['AdStarted', 'started'],
-  ['AdViewableImpression', VIEWABLE],
-  ['AdClickThru', CLICKS],
-  ['AdVideoComplete', 'complete']
-];
 
 const slotCounters = new Map<string, number[]>();
 const pageCounters = new Map<string, number[]>();
@@ -412,6 +403,17 @@ function onIntersection(entries: IntersectionObserverEntry[]) {
   }
 }
 
+export function trackMemberLinkClick(source: string) {
+  countEvent(`${MEMBER_LINK_PLACEMENT_PREFIX}${source}`, 'click');
+}
+
+function onDocumentClick(event: MouseEvent) {
+  if (event.button > 1 || !(event.target instanceof Element)) return;
+  const href = event.target.closest('a[href]')?.getAttribute('href');
+  const source = href ? memberLinkSource(href) : null;
+  if (source) trackMemberLinkClick(source);
+}
+
 function installListeners() {
   if (listenersInstalled) return;
   listenersInstalled = true;
@@ -425,6 +427,8 @@ function installListeners() {
     rewardedReadyNow = true;
   }
   window.addEventListener('focus', onWindowFocus);
+  document.addEventListener('click', onDocumentClick, true);
+  document.addEventListener('auxclick', onDocumentClick, true);
   window.setInterval(flush, FLUSH_INTERVAL_MS);
 }
 
@@ -574,16 +578,6 @@ export function setInGameAdGate(gate: InGameAdGate | null) {
   } else if (!gate && inGameSampler) {
     window.clearInterval(inGameSampler);
     inGameSampler = 0;
-  }
-}
-
-export function trackVideoAdPlayer(player: VideoAdPlayer) {
-  for (const [event, target] of VIDEO_PLAYER_EVENTS) {
-    player?.on?.(event, () => {
-      if (!currentPage) return;
-      if (typeof target === 'string') countEvent(VIDEO_PLACEMENT, target);
-      else slotRow(currentPage, VIDEO_PLACEMENT)[target] += 1;
-    });
   }
 }
 

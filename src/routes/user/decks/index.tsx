@@ -37,7 +37,7 @@ import {
   DEFAULT_LANGUAGE,
   getCollectionCardImagePath
 } from 'utils';
-import { TALISHAR_METAFY_URL } from 'constants/socialLinks';
+import { memberLink } from 'utils/memberLink';
 import { generateCroppedImageUrl, heroCropFocusStyle } from 'utils/cropImages';
 import { getReadableFormatName } from 'utils/formatUtils';
 import { HEROES_OF_RATHE } from 'routes/index/components/filter/constants';
@@ -518,9 +518,13 @@ export const DecksPage = () => {
 
     const options: (typeof DEFAULT_FRAME | number)[] = [
       DEFAULT_FRAME,
-      ...Array.from({ length: earned + 1 }, (_, index) => index)
+      ...Array.from({ length: earned }, (_, index) => index)
     ];
-    const selected = progress?.displayLevel ?? DEFAULT_FRAME;
+    const displayLevel = progress?.displayLevel ?? null;
+    const selected =
+      displayLevel === null || displayLevel >= earned
+        ? DEFAULT_FRAME
+        : displayLevel;
     const isSaving = savingFrameHero === heroId;
 
     return (
@@ -673,7 +677,7 @@ export const DecksPage = () => {
             components={{
               2: (
                 <a
-                  href={TALISHAR_METAFY_URL}
+                  href={memberLink('decks-banner')}
                   target="_blank"
                   rel="noopener noreferrer"
                 />
@@ -916,7 +920,7 @@ export const DecksPage = () => {
                       components={{
                         2: (
                           <a
-                            href={TALISHAR_METAFY_URL}
+                            href={memberLink('decks-alt-arts')}
                             target="_blank"
                             rel="noopener noreferrer"
                           />

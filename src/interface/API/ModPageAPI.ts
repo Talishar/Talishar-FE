@@ -43,6 +43,12 @@ export interface LinkedAccount {
   username: string;
   ip: string;
   linkedTo: string;
+  lastSeen?: string;
+}
+
+export interface DismissBanEvaderRequest {
+  username: string;
+  ips: string[];
 }
 
 export interface TopSpectator {
@@ -57,6 +63,7 @@ export interface ModPageDataResponse {
   recentAccounts: string[];
   linkedAccounts?: LinkedAccount[];
   bannedPlayerIPs?: Record<string, string[]>;
+  ipAccountCounts?: Record<string, number>;
 }
 
 export interface SearchUsernamesRequest {
@@ -120,6 +127,8 @@ export interface AdDailyStat {
   videoStarts?: number;
   videoCompletes?: number;
   rewardedShows: number;
+  rewardedCloses?: number;
+  rewardedGrants?: number;
 }
 
 export interface AdEventStat {
@@ -150,6 +159,9 @@ export interface MisclickContext {
   inputs: number;
   undos: number;
   fastUndos: number;
+  prevInputs: number;
+  prevUndos: number;
+  prevFastUndos: number;
 }
 
 export interface MisclickStat {
@@ -158,6 +170,9 @@ export interface MisclickStat {
   inputs: number;
   undos: number;
   fastUndos: number;
+  prevInputs: number;
+  prevUndos: number;
+  prevFastUndos: number;
   avgUndoMs: number;
   score: number;
   contexts: MisclickContext[];
@@ -168,6 +183,8 @@ export interface SuspectCardStat {
   cardName: string;
   games: number;
   fixGames: number;
+  prevGames: number;
+  prevFixGames: number;
   score: number;
   life: number;
   ap: number;
@@ -181,10 +198,13 @@ export interface SuspectCardStat {
 export interface GameHealthReportResponse {
   days: GameHealthRange;
   since: string;
+  previousSince: string | null;
   games: number;
   inputs: number;
   undos: number;
   fastUndos: number;
+  minInputs?: number;
+  minFixGames?: number;
   misclicks: MisclickStat[];
   cards: SuspectCardStat[];
   error?: string;

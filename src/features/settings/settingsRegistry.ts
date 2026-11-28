@@ -32,6 +32,7 @@ import {
   DISABLE_SPACE_PASS_COOKIE
 } from './passShortcutPreferences';
 import { HIDE_LOG_NOISE_COOKIE } from './gameLogPreferences';
+import { LEFT_HANDED_COOKIE } from './handedness';
 import {
   notificationsSupported,
   PRIORITY_NOTIFICATIONS_COOKIE
@@ -480,6 +481,17 @@ export const SETTINGS_DEFS: SettingDef[] = [
   },
   {
     kind: 'toggle',
+    key: 'leftHanded',
+    group: 'appearance',
+    labelKey: 'SETTINGS.LEFT_HANDED',
+    tooltipKey: 'SETTINGS.LEFT_HANDED_TOOLTIP',
+    storage: 'device',
+    name: LEFT_HANDED_COOKIE,
+    accountName: 'LeftHanded',
+    defaultOn: false
+  },
+  {
+    kind: 'toggle',
     key: 'autoLandscapeMobile',
     group: 'appearance',
     labelKey: 'SETTINGS.AUTO_LANDSCAPE_MOBILE',
@@ -734,6 +746,17 @@ export const SETTINGS_DEFS: SettingDef[] = [
     tooltipKey: 'SETTINGS.HIDE_GAMES_FROM_FRIENDS_TOOLTIP',
     storage: 'account',
     name: optConst.HIDE_GAMES_FROM_FRIENDS,
+    defaultOn: false,
+    visible: inAMatch
+  },
+  {
+    kind: 'toggle',
+    key: 'appearOffline',
+    group: 'friends',
+    labelKey: 'SETTINGS.APPEAR_OFFLINE',
+    tooltipKey: 'SETTINGS.APPEAR_OFFLINE_TOOLTIP',
+    storage: 'account',
+    name: optConst.APPEAR_OFFLINE,
     defaultOn: false,
     visible: inAMatch
   },

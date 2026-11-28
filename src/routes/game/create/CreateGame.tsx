@@ -18,7 +18,9 @@ import {
   useGetBazaarDecksQuery,
   useClearRustCountersMutation,
   useGetLegalHeroesQuery,
-  useGetLegalHeroIdsQuery
+  useGetLegalHeroIdsQuery,
+  useGetFriendsListQuery,
+  useSendGameInviteMutation
 } from 'features/api/apiSlice';
 import { isHeroLegalIn } from 'utils/heroLegality';
 import {
@@ -47,6 +49,7 @@ import {
 } from '../../index/components/filter/constants';
 import { generateCroppedImageUrl, getHeroCropFocusX } from 'utils/cropImages';
 import { ImageSelect, ImageSelectOption } from 'components/ImageSelect';
+import { BotDeckPicker } from './BotDeckPicker';
 import RustCounterPanel from 'components/RustCounterPanel';
 import { useTranslation, Trans } from 'react-i18next';
 import { useQuickJoinOptional } from 'routes/index/components/quickJoin';
@@ -78,11 +81,27 @@ type CreateGameProps = {
   userLayout?: boolean;
 };
 
+const VISIBILITY_OPTIONS = [
+  {
+    value: GAME_VISIBILITY.PUBLIC,
+    labelKey: 'MENU.CREATE_GAME.VISIBILITIES.PUBLIC'
+  },
+  {
+    value: GAME_VISIBILITY.PRIVATE,
+    labelKey: 'MENU.CREATE_GAME.VISIBILITIES.PRIVATE'
+  },
+  {
+    value: GAME_VISIBILITY.FRIENDS_ONLY,
+    labelKey: 'MENU.CREATE_GAME.VISIBILITIES.FRIENDS'
+  }
+];
+
 const CreateGame = ({
   inUnifiedPanel = false,
   userLayout
 }: CreateGameProps) => {
   const quickJoinCtx = useQuickJoinOptional();
+  const settingsLabelId = React.useId();
   const {
     isLoggedIn,
     isLoading: isAuthLoading,
@@ -104,7 +123,22 @@ const CreateGame = ({
     refetchOnMountOrArgChange: true
   });
   const [searchParams] = useSearchParams();
+  const urlDeckLink =
+    searchParams.get('fabdb') ?? searchParams.get('decksToTry') ?? '';
   const [createGame] = useCreateGameMutation();
+  const inviteFriendId = Number(searchParams.get('invite')) || 0;
+  const { data: friendsData } = useGetFriendsListQuery(undefined, {
+    skip: !inviteFriendId || isAuthPending || !isLoggedIn
+  });
+  const inviteFriend = inviteFriendId
+    ? friendsData?.friends?.find(
+        (friend) => Number(friend.friendUserId) === inviteFriendId
+      )
+    : undefined;
+  const inviteFriendName = inviteFriend
+    ? inviteFriend.nickname || inviteFriend.username
+    : '';
+  const [sendGameInvite] = useSendGameInviteMutation();
   const { data: legalHeroesByFormat } = useGetLegalHeroesQuery();
   const [clearRustCounters] = useClearRustCountersMutation();
   const { canViewRustCounters, rustCounters, isRustLocked } = useRustCounters();
@@ -129,10 +163,12 @@ const CreateGame = ({
     !isAuthLoading && (!isLoggedIn || !!currentUserName);
   const [standaloneDeckSource, setStandaloneDeckSourceState] = useState<
     'talishar' | 'bazaar'
-  >(
-    () =>
-      (localStorage.getItem('quickJoin_deckSource') as 'talishar' | 'bazaar') ??
-      'talishar'
+  >(() =>
+    urlDeckLink
+      ? 'talishar'
+      : (localStorage.getItem('quickJoin_deckSource') as
+          | 'talishar'
+          | 'bazaar') ?? 'talishar'
   );
   const [standaloneSelectedBazaarDeck, setStandaloneSelectedBazaarDeck] =
     useState<string>(() => localStorage.getItem('quickJoin_bazaarDeck') ?? '');
@@ -221,7 +257,7 @@ const CreateGame = ({
 
     return {
       deck: '',
-      fabdb: searchParams.get('fabdb') ?? searchParams.get('decksToTry') ?? '',
+      fabdb: urlDeckLink,
       deckTestMode: false,
       format:
         searchParams.get('format') ??
@@ -244,7 +280,7 @@ const CreateGame = ({
       decksToTry: '',
       favoriteDeck: false,
       favoriteDecks:
-        data?.lastUsedDeckIndex !== undefined
+        !urlDeckLink && data?.lastUsedDeckIndex !== undefined
           ? data.favoriteDecks.find(
               (deck: FavoriteDeck) => deck.index === data.lastUsedDeckIndex
             )?.key
@@ -862,6 +898,17 @@ const CreateGame = ({
                 : undefined
           })
         );
+        if (inviteFriend) {
+          try {
+            await sendGameInvite({
+              friendUserId: inviteFriendId,
+              gameName: response.gameName,
+              authKey: response.authKey
+            }).unwrap();
+          } catch (error) {
+            console.warn(error);
+          }
+        }
         // Reset save deck checkbox after successful game creation
         quickJoinCtx?.setSaveDeck(false);
         navigate(`/game/lobby/${response.gameName}`, {
@@ -960,20 +1007,20 @@ const CreateGame = ({
 
   const buttonClass = classNames(styles.button, 'primary');
 
+  const deckFormatWarning =
+    canFindMatch &&
+    isHeroIllegalForQueue &&
+    (isPreconFormat(activeFormat) || quickJoinCtx?.hasDeckConfigured) ? (
+      <FindMatchStatus
+        format={activeFormat}
+        heroName={quickJoinCtx?.findMatchStatus?.heroShortName}
+        heroId={quickJoinCtx?.selectedDeckHero}
+        onSelectFormat={selectFormat}
+      />
+    ) : null;
+
   // While rust-locked the button stays clickable
   // so it can direct the user to the rust counter panel.
-  const findMatchStatusNotice = canFindMatch ? (
-    <FindMatchStatus
-      status={quickJoinCtx?.findMatchStatus}
-      format={activeFormat}
-      heroId={quickJoinCtx?.selectedDeckHero}
-      onSelectFormat={selectFormat}
-      hasDeck={
-        isPreconFormat(activeFormat) || !!quickJoinCtx?.hasDeckConfigured
-      }
-    />
-  ) : null;
-
   const createButton = (
     <button
       type={isRustLocked ? 'button' : 'submit'}
@@ -1054,11 +1101,12 @@ const CreateGame = ({
             onSubmit={handleSubmit(onSubmit, onInvalid)}
           >
             <div
-              className={
+              className={classNames(
                 useUnifiedPanelStyles
                   ? styles.embeddedFormInner
-                  : styles.formInner
-              }
+                  : styles.formInner,
+                isEmbedded && styles.inlineForm
+              )}
             >
               {/* Register deck fields when inside QuickJoinProvider (values synced from context) */}
               {isEmbedded && !isPreconFormat(formFormat || selectedFormat) && (
@@ -1098,7 +1146,7 @@ const CreateGame = ({
                         isBazaarEnabled && setStandaloneDeckSource('bazaar')
                       }
                       disabled={!isBazaarEnabled}
-                      title={
+                      data-compact-tooltip={
                         !isBazaarEnabled
                           ? t('MENU.CREATE_GAME.COMING_SOON')
                           : undefined
@@ -1221,7 +1269,13 @@ const CreateGame = ({
                   <label>
                     {isPreconFormat(formFormat || selectedFormat) ? (
                       <>
-                        {t('MENU.CREATE_GAME.PRECONSTRUCTED_DECK')}
+                        <span
+                          className={
+                            isEmbedded ? styles.inlineLabel : undefined
+                          }
+                        >
+                          {t('MENU.CREATE_GAME.PRECONSTRUCTED_DECK')}
+                        </span>
                         <ImageSelect
                           id="preconDecks"
                           options={preconDeckOptions}
@@ -1249,7 +1303,7 @@ const CreateGame = ({
                         {t('MENU.CREATE_GAME.IMPORT')}
                         {''}
                         <span
-                          title={t('MENU.CREATE_GAME.IMPORT_TITLE')}
+                          data-compact-tooltip={t('MENU.CREATE_GAME.IMPORT_TITLE')}
                           style={{
                             cursor: 'help',
                             display: 'inline-flex',
@@ -1292,10 +1346,94 @@ const CreateGame = ({
                   )}
                 </fieldset>
               )}
+              <label>
+                <span className={isEmbedded ? styles.inlineLabel : undefined}>
+                  {isEmbedded
+                    ? t('MENU.CREATE_GAME.FORMAT_SHORT')
+                    : t('MENU.CREATE_GAME.FORMAT')}
+                </span>
+                <select
+                  id="format"
+                  aria-label={t('MENU.CREATE_GAME.FORMAT')}
+                  {...register('format')}
+                  aria-invalid={errors.format?.message ? 'true' : undefined}
+                  onChange={(e) => {
+                    handleFormatChange(e);
+                    register('format').onChange(e);
+                  }}
+                >
+                  <optgroup label={t('MENU.CREATE_GAME.FORMATS.POPULAR')}>
+                    <option value={GAME_FORMAT.CLASSIC_CONSTRUCTED}>
+                      {t('MENU.CREATE_GAME.FORMATS.CC')}
+                    </option>
+                    <option value={GAME_FORMAT.SAGE}>
+                      {t('MENU.CREATE_GAME.FORMATS.SAGE')}
+                    </option>
+                    <option value={GAME_FORMAT.LLCC}>
+                      {t('MENU.CREATE_GAME.FORMATS.LL')}
+                    </option>
+                  </optgroup>
+                  <optgroup label={t('MENU.CREATE_GAME.FORMATS.COMPETITIVE')}>
+                    <option value={GAME_FORMAT.COMPETITIVE_CC}>
+                      {t('MENU.CREATE_GAME.FORMATS.COMPETITIVE_CC')}
+                    </option>
+                    <option value={GAME_FORMAT.COMPETITIVE_SAGE}>
+                      {t('MENU.CREATE_GAME.FORMATS.COMPETITIVE_SAGE')}
+                    </option>
+                    <option value={GAME_FORMAT.COMPETITIVE_LL}>
+                      {t('MENU.CREATE_GAME.FORMATS.COMPETITIVE_LL')}
+                    </option>
+                  </optgroup>
+                  <optgroup
+                    label={t('MENU.CREATE_GAME.FORMATS.FUTURE_FORMATS')}
+                  >
+                    <option value={GAME_FORMAT.OPEN_CC}>
+                      {t('MENU.CREATE_GAME.FORMATS.FUTURE_CC')}
+                    </option>
+                    <option value={GAME_FORMAT.OPEN_LL_CC}>
+                      {t('MENU.CREATE_GAME.FORMATS.FUTURE_LL')}
+                    </option>
+                    <option value={GAME_FORMAT.OPEN_SAGE}>
+                      {t('MENU.CREATE_GAME.FORMATS.FUTURE_SAGE')}
+                    </option>
+                  </optgroup>
+                  <optgroup label={t('MENU.CREATE_GAME.FORMATS.OTHER')}>
+                    <option value={GAME_FORMAT.PRECON}>
+                      {t('MENU.CREATE_GAME.FORMATS.PRECON')}
+                    </option>
+                    <option value={GAME_FORMAT.BLITZ}>
+                      {t('MENU.CREATE_GAME.FORMATS.BLITZ')}
+                    </option>
+                    <option value={GAME_FORMAT.DRAFT}>
+                      {t('MENU.CREATE_GAME.FORMATS.DRAFT')}
+                    </option>
+                    <option value={GAME_FORMAT.OPEN}>
+                      {t('MENU.CREATE_GAME.FORMATS.OPEN')}
+                    </option>
+                    <option value={GAME_FORMAT.GAGE}>
+                      {t('MENU.CREATE_GAME.FORMATS.GAGE')}
+                    </option>
+                  </optgroup>
+                </select>
+                {isEmbedded &&
+                  !canFindMatch &&
+                  !isPreconFormat(activeFormat) && (
+                    <DeckLegality
+                      heroId={quickJoinCtx?.selectedDeckHero}
+                      format={activeFormat}
+                      onlyMismatch
+                      onSelectFormat={selectFormat}
+                    />
+                  )}
+              </label>
               <label
                 className={!hasUserLayout ? styles.guestHiddenField : undefined}
               >
-                {t('MENU.CREATE_GAME.GAME_DESCRIPTION')}
+                <span className={isEmbedded ? styles.inlineLabel : undefined}>
+                  {isEmbedded
+                    ? t('MENU.CREATE_GAME.DESCRIPTION_SHORT')
+                    : t('MENU.CREATE_GAME.GAME_DESCRIPTION')}
+                </span>
                 <select
                   id="gameDescription"
                   aria-label={t('MENU.CREATE_GAME.GAME_DESCRIPTION')}
@@ -1560,84 +1698,41 @@ const CreateGame = ({
                   )}
                 </div>
               )}
-              <label>
-                {t('MENU.CREATE_GAME.FORMAT')}
-                <select
-                  id="format"
-                  aria-label={t('MENU.CREATE_GAME.FORMAT')}
-                  {...register('format')}
-                  aria-invalid={errors.format?.message ? 'true' : undefined}
-                  onChange={(e) => {
-                    handleFormatChange(e);
-                    register('format').onChange(e);
-                  }}
-                >
-                  <optgroup label={t('MENU.CREATE_GAME.FORMATS.POPULAR')}>
-                    <option value={GAME_FORMAT.CLASSIC_CONSTRUCTED}>
-                      {t('MENU.CREATE_GAME.FORMATS.CC')}
-                    </option>
-                    <option value={GAME_FORMAT.SAGE}>
-                      {t('MENU.CREATE_GAME.FORMATS.SAGE')}
-                    </option>
-                    <option value={GAME_FORMAT.LLCC}>
-                      {t('MENU.CREATE_GAME.FORMATS.LL')}
-                    </option>
-                  </optgroup>
-                  <optgroup label={t('MENU.CREATE_GAME.FORMATS.COMPETITIVE')}>
-                    <option value={GAME_FORMAT.COMPETITIVE_CC}>
-                      {t('MENU.CREATE_GAME.FORMATS.COMPETITIVE_CC')}
-                    </option>
-                    <option value={GAME_FORMAT.COMPETITIVE_SAGE}>
-                      {t('MENU.CREATE_GAME.FORMATS.COMPETITIVE_SAGE')}
-                    </option>
-                    <option value={GAME_FORMAT.COMPETITIVE_LL}>
-                      {t('MENU.CREATE_GAME.FORMATS.COMPETITIVE_LL')}
-                    </option>
-                  </optgroup>
-                  <optgroup
-                    label={t('MENU.CREATE_GAME.FORMATS.FUTURE_FORMATS')}
-                  >
-                    <option value={GAME_FORMAT.OPEN_CC}>
-                      {t('MENU.CREATE_GAME.FORMATS.FUTURE_CC')}
-                    </option>
-                    <option value={GAME_FORMAT.OPEN_LL_CC}>
-                      {t('MENU.CREATE_GAME.FORMATS.FUTURE_LL')}
-                    </option>
-                    <option value={GAME_FORMAT.OPEN_SAGE}>
-                      {t('MENU.CREATE_GAME.FORMATS.FUTURE_SAGE')}
-                    </option>
-                  </optgroup>
-                  <optgroup label={t('MENU.CREATE_GAME.FORMATS.OTHER')}>
-                    <option value={GAME_FORMAT.PRECON}>
-                      {t('MENU.CREATE_GAME.FORMATS.PRECON')}
-                    </option>
-                    <option value={GAME_FORMAT.BLITZ}>
-                      {t('MENU.CREATE_GAME.FORMATS.BLITZ')}
-                    </option>
-                    <option value={GAME_FORMAT.DRAFT}>
-                      {t('MENU.CREATE_GAME.FORMATS.DRAFT')}
-                    </option>
-                    <option value={GAME_FORMAT.OPEN}>
-                      {t('MENU.CREATE_GAME.FORMATS.OPEN')}
-                    </option>
-                    <option value={GAME_FORMAT.GAGE}>
-                      {t('MENU.CREATE_GAME.FORMATS.GAGE')}
-                    </option>
-                  </optgroup>
-                </select>
-                {isEmbedded &&
-                  !canFindMatch &&
-                  !isPreconFormat(activeFormat) && (
-                    <DeckLegality
-                      heroId={quickJoinCtx?.selectedDeckHero}
-                      format={activeFormat}
-                      onlyMismatch
-                      onSelectFormat={selectFormat}
-                    />
-                  )}
-              </label>
               <fieldset>
-                {hasUserLayout && (
+                {hasUserLayout && isEmbedded && (
+                  <div className={styles.inlineRow}>
+                    <span id="visibilityLabel" className={styles.inlineLabel}>
+                      {t('MENU.CREATE_GAME.VISIBILITY')}
+                    </span>
+                    <div
+                      role="group"
+                      aria-labelledby="visibilityLabel"
+                      className={styles.segmented}
+                    >
+                      {VISIBILITY_OPTIONS.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          aria-pressed={formVisibility === option.value}
+                          className={classNames(
+                            styles.segment,
+                            formVisibility === option.value &&
+                              styles.segmentActive
+                          )}
+                          onClick={() =>
+                            setValue('visibility', option.value, {
+                              shouldDirty: true
+                            })
+                          }
+                        >
+                          {t(option.labelKey)}
+                        </button>
+                      ))}
+                    </div>
+                    <input type="hidden" {...register('visibility')} />
+                  </div>
+                )}
+                {hasUserLayout && !isEmbedded && (
                   <label>
                     {t('MENU.CREATE_GAME.VISIBILITY')}
                     <select
@@ -1660,23 +1755,63 @@ const CreateGame = ({
                     </select>
                   </label>
                 )}
-                <label className={styles.toggleLabel}>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    id="deckTestMode"
-                    aria-label={t('MENU.CREATE_GAME.SINGLE_PLAYER')}
-                    {...register('deckTestMode')}
-                    aria-invalid={
-                      errors.deckTestMode?.message ? 'true' : undefined
-                    }
-                  />
-                  {t('MENU.CREATE_GAME.SINGLE_PLAYER')}
-                </label>
-                {isPrivateGame && (
+                {isEmbedded ? (
+                  <div className={styles.inlineRow}>
+                    <span id={settingsLabelId} className={styles.inlineLabel}>
+                      {t('MENU.CREATE_GAME.SETTINGS')}
+                    </span>
+                    <div
+                      role="group"
+                      aria-labelledby={settingsLabelId}
+                      className={styles.settingsToggles}
+                    >
+                      <label className={styles.inlineToggle}>
+                        <input
+                          type="checkbox"
+                          role="switch"
+                          id="deckTestMode"
+                          {...register('deckTestMode')}
+                          aria-invalid={
+                            errors.deckTestMode?.message ? 'true' : undefined
+                          }
+                        />
+                        {t('MENU.CREATE_GAME.PLAY_VS_BOT')}
+                      </label>
+                      {isPrivateGame && (
+                        <label
+                          className={styles.inlineToggle}
+                          data-compact-tooltip={t('MENU.CREATE_GAME.OPEN_HANDS_TOOLTIP')}
+                        >
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            id="openHands"
+                            {...register('openHands')}
+                          />
+                          {t('MENU.CREATE_GAME.OPEN_HANDS')}
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <label className={styles.toggleLabel}>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      id="deckTestMode"
+                      aria-label={t('MENU.CREATE_GAME.SINGLE_PLAYER')}
+                      {...register('deckTestMode')}
+                      aria-invalid={
+                        errors.deckTestMode?.message ? 'true' : undefined
+                      }
+                    />
+                    {t('MENU.CREATE_GAME.SINGLE_PLAYER')}
+                  </label>
+                )}
+                {!isEmbedded && isPrivateGame && (
                   <label
                     className={styles.toggleLabel}
-                    title={t('MENU.CREATE_GAME.OPEN_HANDS_TOOLTIP')}
+                    data-compact-tooltip={t('MENU.CREATE_GAME.OPEN_HANDS_TOOLTIP')}
                   >
                     <input
                       type="checkbox"
@@ -1689,18 +1824,37 @@ const CreateGame = ({
                   </label>
                 )}
                 {hasUserLayout && deckTestMode && (
-                  <label>
-                    {t('MENU.CREATE_GAME.AI_DECK')}
-                    <ImageSelect
-                      id="deckTestDeck"
-                      options={aiDeckOptions}
-                      value={deckTestDeck}
-                      onChange={(value) => setValue('deckTestDeck', value)}
-                      placeholder={t('MENU.CREATE_GAME.AI_DECK')}
-                      aria-label={t('MENU.CREATE_GAME.AI_DECK')}
-                    />
+                  <>
+                    {isEmbedded ? (
+                      <div
+                        className={classNames(
+                          styles.inlineRow,
+                          styles.inlineRowTop
+                        )}
+                      >
+                        <span className={styles.inlineLabel} aria-hidden="true">
+                          {t('MENU.CREATE_GAME.AI_DECK')}
+                        </span>
+                        <BotDeckPicker
+                          id="deckTestDeck"
+                          label={t('MENU.CREATE_GAME.AI_DECK')}
+                          options={aiDeckOptions}
+                          value={deckTestDeck}
+                          onChange={(value) => setValue('deckTestDeck', value)}
+                          compact
+                        />
+                      </div>
+                    ) : (
+                      <BotDeckPicker
+                        id="deckTestDeck"
+                        label={t('MENU.CREATE_GAME.AI_DECK')}
+                        options={aiDeckOptions}
+                        value={deckTestDeck}
+                        onChange={(value) => setValue('deckTestDeck', value)}
+                      />
+                    )}
                     <input type="hidden" {...register('deckTestDeck')} />
-                  </label>
+                  </>
                 )}
               </fieldset>
             </div>
@@ -1721,7 +1875,7 @@ const CreateGame = ({
                       !isActiveFormatQueued)
                   }
                   aria-disabled={isRustLocked || undefined}
-                  title={t('FIND_MATCH.JOIN_QUEUE_TITLE', {
+                  data-compact-tooltip={t('FIND_MATCH.JOIN_QUEUE_TITLE', {
                     max: MAX_FIND_MATCH_QUEUES
                   })}
                   onClick={handleJoinQueue}
@@ -1735,25 +1889,32 @@ const CreateGame = ({
             ) : (
               createButton
             )}
+            {inviteFriendName && (
+              <Notice
+                tone="info"
+                title={t('FRIENDS_DOCK.INVITE_ON_CREATE', {
+                  name: inviteFriendName
+                })}
+              />
+            )}
             {isRustLocked && (
               <div className={styles.rustLockedHint}>
                 {t('MENU.CREATE_GAME.RUST_LOCKED_HINT')}
               </div>
             )}
             {serverError && <ServerErrorNotice error={serverError} />}
-            {findMatchStatusNotice &&
-              (findMatchQueues && queuedSearches.length > 0 ? (
-                <FindMatchQueueList
-                  queues={queuedSearches}
-                  statuses={findMatchQueues.statuses}
-                  startedAt={findMatchQueues.startedAt}
-                  onLeave={findMatchQueues.leaveQueue}
-                  onLeaveAll={findMatchQueues.leaveAll}
-                  footer={findMatchStatusNotice}
-                />
-              ) : (
-                findMatchStatusNotice
-              ))}
+            {canFindMatch && findMatchQueues && queuedSearches.length > 0 ? (
+              <FindMatchQueueList
+                queues={queuedSearches}
+                statuses={findMatchQueues.statuses}
+                startedAt={findMatchQueues.startedAt}
+                onLeave={findMatchQueues.leaveQueue}
+                onLeaveAll={findMatchQueues.leaveAll}
+                footer={deckFormatWarning}
+              />
+            ) : (
+              deckFormatWarning
+            )}
           </form>
         )}
       </article>

@@ -94,6 +94,7 @@ import {
   ModPageDataResponse,
   BanPlayerByIPRequest,
   BanIPDirectRequest,
+  DismissBanEvaderRequest,
   BanPlayerByNameRequest,
   CloseGameRequest,
   DeleteUsernameRequest,
@@ -105,6 +106,7 @@ import {
   GameHealthReportResponse,
 } from 'interface/API/ModPageAPI';
 import { FriendListAPIResponse } from 'interface/API/FriendListAPI.php';
+import { GameInviteAPIResponse } from 'interface/API/GameInviteAPI.php';
 import {
   UsernamesModerationResponse,
   BanOffensiveUsernameRequest
@@ -132,6 +134,7 @@ import {
   SaveRecentGameResponse
 } from 'interface/API/GetRecentGames.php';
 import { GetMatchHistoryResponse } from 'interface/API/GetMatchHistory.php';
+import { fetchMetafyGuides, MetafyGuidesResponse } from 'services/metafyService';
 import {
   HeroMasteryResponse,
   SaveHeroMasteryFrameRequest,
@@ -152,7 +155,10 @@ export interface GetLastActiveGameResponse {
 // catch warnings and show a toast if we get one.
 export const rtkQueryErrorToaster: Middleware =
   (_api: MiddlewareAPI) => (next) => (action) => {
-    if (isRejectedWithValue(action)) {
+    if (
+      isRejectedWithValue(action) &&
+      !apiSlice.endpoints.getMetafyGuides.matchRejected(action)
+    ) {
       const payload = action.payload as
         | { status?: number | string; message?: string; aborted?: boolean }
         | undefined;
@@ -296,25 +302,36 @@ export const apiSlice = createApi({
     findMatch: builder.mutation<FindMatchResponse, FindMatchRequest>({
       query: (body) => postJson(URL_END_POINT.FIND_MATCH, body)
     }),
+    getMetafyGuides: builder.query<MetafyGuidesResponse, number>({
+      queryFn: async (page) => {
+        try {
+          return { data: await fetchMetafyGuides(page) };
+        } catch (error) {
+          return { error: { status: 'CUSTOM_ERROR', error: String(error) } };
+        }
+      }
+    }),
     getHeroMastery: builder.query<
       HeroMasteryResponse,
       | string
       | {
+          accountId?: string;
           gameKey?: string;
           gameName?: number;
           scope?: 'account' | 'game' | 'award';
         }
       | void
     >({
-      query: (request) => ({
-        url: URL_END_POINT.GET_HERO_MASTERY,
-        method: 'GET',
-        params:
-          typeof request === 'string'
-            ? { gameKey: request }
-            : request || undefined,
-        responseHandler: parseResponse
-      }),
+      query: (request) => {
+        const { gameKey, gameName, scope } =
+          typeof request === 'string' ? { gameKey: request } : request ?? {};
+        return {
+          url: URL_END_POINT.GET_HERO_MASTERY,
+          method: 'GET',
+          params: { gameKey, gameName, scope },
+          responseHandler: parseResponse
+        };
+      },
       providesTags: ['HeroMastery']
     }),
     saveHeroMasteryFrame: builder.mutation<
@@ -590,14 +607,15 @@ export const apiSlice = createApi({
         return `Replay request failed (${response.status})`;
       }
     }),
-    getSavedReplays: builder.query<GetSavedReplaysResponse, void>({
+    // Account IDs partition the client cache. The server uses the session cookie.
+    getSavedReplays: builder.query<GetSavedReplaysResponse, string>({
       query: () => ({
         url: URL_END_POINT.GET_SAVED_REPLAYS,
         method: 'GET'
       }),
       providesTags: ['SavedReplays']
     }),
-    getRecentGames: builder.query<GetRecentGamesResponse, void>({
+    getRecentGames: builder.query<GetRecentGamesResponse, string>({
       query: () => ({
         url: URL_END_POINT.GET_RECENT_GAMES,
         method: 'GET'
@@ -616,7 +634,7 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ['SavedReplays', 'RecentGames']
     }),
-    getMatchHistory: builder.query<GetMatchHistoryResponse, void>({
+    getMatchHistory: builder.query<GetMatchHistoryResponse, string>({
       query: () => ({
         url: URL_END_POINT.GET_MATCH_HISTORY,
         method: 'GET'
@@ -768,6 +786,26 @@ export const apiSlice = createApi({
       },
       invalidatesTags: ['Auth', { type: 'UserProfile', id: 'LIST' }]
     }),
+    submitGoogleSignup: builder.mutation<
+      MetafySignupResponse,
+      {
+        code: string;
+        redirect_uri: string;
+      }
+    >({
+      query: ({ code, redirect_uri }) => {
+        return {
+          url: URL_END_POINT.GOOGLE_SIGNUP,
+          method: 'GET',
+          params: {
+            code: code,
+            redirect_uri: redirect_uri
+          },
+          responseHandler: parseResponse
+        };
+      },
+      invalidatesTags: ['Auth', { type: 'UserProfile', id: 'LIST' }]
+    }),
     refreshMetafyCommunities: builder.mutation<
       RefreshMetafyCommunitiesResponse,
       void
@@ -826,6 +864,13 @@ export const apiSlice = createApi({
     banIPDirect: builder.mutation<any, BanIPDirectRequest>({
       query: ({ directIPToBan }) =>
         postJson(URL_END_POINT.BAN_PLAYER, { directIPToBan: directIPToBan }),
+      invalidatesTags: [{ type: 'ModPageData', id: 'LIST' }]
+    }),
+    dismissBanEvader: builder.mutation<
+      { success?: boolean; dismissed?: number; error?: string },
+      DismissBanEvaderRequest
+    >({
+      query: (body) => postJson(URL_END_POINT.DISMISS_BAN_EVADER, body),
       invalidatesTags: [{ type: 'ModPageData', id: 'LIST' }]
     }),
     banPlayerByName: builder.mutation<any, BanPlayerByNameRequest>({
@@ -918,6 +963,24 @@ export const apiSlice = createApi({
       query: friendAction<{ friendUserId: number; nickname: string }>(
         'updateNickname'
       )
+    }),
+
+    getGameInvites: builder.query<GameInviteAPIResponse, void>({
+      query: () => postJson(URL_END_POINT.GAME_INVITE, { action: 'list' })
+    }),
+    sendGameInvite: builder.mutation<
+      GameInviteAPIResponse,
+      { friendUserId: number; gameName: number | string; authKey: string }
+    >({
+      query: (arg) =>
+        postJson(URL_END_POINT.GAME_INVITE, { action: 'send', ...arg })
+    }),
+    declineGameInvite: builder.mutation<
+      GameInviteAPIResponse,
+      { fromUserId: number; gameName: string }
+    >({
+      query: (arg) =>
+        postJson(URL_END_POINT.GAME_INVITE, { action: 'decline', ...arg })
     }),
 
     // Blocked Users endpoints
@@ -1188,6 +1251,7 @@ export const {
   useLazyGetFindMatchStatusQuery,
   useFindMatchMutation,
   useGetHeroMasteryQuery,
+  useGetMetafyGuidesQuery,
   useSaveHeroMasteryFrameMutation,
   useGetPopUpContentQuery,
   useSubmitChatMutation,
@@ -1216,6 +1280,7 @@ export const {
   useSubmitPatreonLoginMutation,
   useSubmitMetafyLoginMutation,
   useSubmitMetafySignupMutation,
+  useSubmitGoogleSignupMutation,
   useRefreshMetafyCommunitiesMutation,
   useLoadDebugGameMutation,
   useGetUserProfileQuery,
@@ -1242,11 +1307,15 @@ export const {
   useResetAllRustCountersMutation,
   useBanPlayerByIPMutation,
   useBanIPDirectMutation,
+  useDismissBanEvaderMutation,
   useBanPlayerByNameMutation,
   useDeleteUsernameMutation,
   useCloseGameMutation,
   useSearchUsernamesQuery,
   useGetFriendsListQuery,
+  useGetGameInvitesQuery,
+  useSendGameInviteMutation,
+  useDeclineGameInviteMutation,
   useAddFriendMutation,
   useRemoveFriendMutation,
   useSearchUsersQuery,

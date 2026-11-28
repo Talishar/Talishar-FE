@@ -1,17 +1,22 @@
 import { useState, useEffect, useRef } from 'react';
-import { FaQuestionCircle, FaChevronUp, FaChevronDown } from 'react-icons/fa';
+import { skipToken } from '@reduxjs/toolkit/query';
+import classNames from 'classnames';
+import { FaChevronUp, FaChevronDown, FaHeart, FaRegHeart } from 'react-icons/fa';
 import { toast } from 'react-hot-toast';
-import { ImageSelect } from 'components/ImageSelect';
 import { useGetHeroMasteryQuery } from 'features/api/apiSlice';
-import MasteryProgressCard from 'features/mastery/MasteryProgressCard';
-import { emptyMastery, masteryHeroId } from 'features/mastery/mastery';
+import {
+  emptyMastery,
+  masteryHeroId,
+  progressStart,
+  ROMAN_LEVELS
+} from 'features/mastery/mastery';
 import useAuth from 'hooks/useAuth';
 import { useQuickJoin } from './QuickJoinContext';
+import DeckPicker, { DeckPickerMastery } from './DeckPicker';
 import styles from './QuickJoinPanel.module.css';
 import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { getCookie, setCookie } from 'utils/cookies';
-import LoadingSkeleton from 'components/LoadingSkeleton/LoadingSkeleton';
-import DeckLegality from 'components/DeckLegality';
 import Notice, { ServerErrorNotice } from 'components/Notice';
 import { PHONE_LANDSCAPE_QUERY } from 'routes/game/lobby/phoneLandscape';
 
@@ -20,8 +25,13 @@ interface Props {
   userLayout?: boolean;
 }
 
+const DECK_SOURCES = [
+  { value: 'talishar', label: 'Talishar' },
+  { value: 'bazaar', label: 'FaB Bazaar' }
+] as const;
+
 const QuickJoinPanel = ({ embedded = false, userLayout }: Props) => {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, currentUserId } = useAuth();
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(() => {
     const savedState = getCookie('quickJoinPanelExpanded');
@@ -30,7 +40,6 @@ const QuickJoinPanel = ({ embedded = false, userLayout }: Props) => {
   const {
     deckSource,
     selectedFavoriteDeck,
-    selectedFavoriteDeckHero,
     selectedDeckHero,
     selectedBazaarDeck,
     importDeckUrl,
@@ -44,7 +53,6 @@ const QuickJoinPanel = ({ embedded = false, userLayout }: Props) => {
     isBazaarLoading,
     bazaarError,
     metafyHash,
-    isBazaarEnabled,
     setDeckSource,
     setSelectedFavoriteDeck,
     setSelectedBazaarDeck,
@@ -52,14 +60,16 @@ const QuickJoinPanel = ({ embedded = false, userLayout }: Props) => {
     setSaveDeck,
     setError
   } = useQuickJoin();
-  const { data: masteryData } = useGetHeroMasteryQuery(undefined, {
-    skip: !isLoggedIn || !selectedFavoriteDeckHero,
-    refetchOnMountOrArgChange: true
-  });
-  const selectedMasteryProgress = selectedFavoriteDeckHero
+  const { currentData: masteryData } = useGetHeroMasteryQuery(
+    isLoggedIn && currentUserId && selectedDeckHero
+      ? { accountId: String(currentUserId) }
+      : skipToken,
+    { refetchOnMountOrArgChange: true }
+  );
+  const selectedMasteryProgress = selectedDeckHero
     ? masteryData?.heroes?.find(
-        (hero) => hero.heroId === masteryHeroId(selectedFavoriteDeckHero)
-      ) ?? emptyMastery(selectedFavoriteDeckHero)
+        (hero) => hero.heroId === masteryHeroId(selectedDeckHero)
+      ) ?? emptyMastery(selectedDeckHero)
     : null;
   const importDeckInputRef = useRef<HTMLInputElement>(null);
 
@@ -85,170 +95,186 @@ const QuickJoinPanel = ({ embedded = false, userLayout }: Props) => {
 
   if (!(userLayout ?? isLoggedIn)) return null;
 
-  const talisharContent = (
-    <>
-      <label className={styles.label}>
-        <ImageSelect
-          id="quickJoinFavoriteDeck"
-          options={favoriteDeckOptions}
-          value={selectedFavoriteDeck}
-          onChange={setSelectedFavoriteDeck}
-          placeholder={
-            isFavoritesLoading ? t('BASE.LOADING') : t('JOIN.SELECT_DECK')
-          }
-          aria-busy={isFavoritesLoading}
-          aria-label={t('JOIN.SELECT_DECK')}
-        />
-        {selectedFavoriteDeck && (
-          <DeckLegality heroId={selectedFavoriteDeckHero} />
-        )}
-      </label>
+  let bannerMastery: DeckPickerMastery | null = null;
+  if (selectedMasteryProgress) {
+    const { qualifyingGames, level, nextThreshold } = selectedMasteryProgress;
+    const start = progressStart(level);
+    bannerMastery =
+      nextThreshold === null
+        ? { percent: 100, label: t('MASTERY.HIGHEST_REACHED') }
+        : {
+            percent: Math.min(
+              100,
+              ((qualifyingGames - start) / (nextThreshold - start)) * 100
+            ),
+            label: t('MASTERY.SHORT_PROGRESS', {
+              games: qualifyingGames,
+              threshold: nextThreshold,
+              level: ROMAN_LEVELS[level + 1]
+            })
+          };
+  }
 
-      {selectedFavoriteDeck &&
-        (isFavoritesLoading || selectedFavoriteDeckHero) && (
-          <div className={styles.masterySlot}>
-            {isFavoritesLoading ? (
-              <LoadingSkeleton label={t('BASE.LOADING')} rows={1} />
-            ) : selectedFavoriteDeckHero && selectedMasteryProgress ? (
-              <MasteryProgressCard
-                heroId={selectedFavoriteDeckHero}
-                games={selectedMasteryProgress.qualifyingGames}
-                level={selectedMasteryProgress.level}
-                nextThreshold={selectedMasteryProgress.nextThreshold}
-                gamesToNext={selectedMasteryProgress.gamesToNext}
-                compact
-              />
-            ) : null}
-          </div>
-        )}
+  const deckPlaceholder = isFavoritesLoading
+    ? t('BASE.LOADING')
+    : favoriteDeckOptions.length === 0
+    ? t('JOIN.NO_SAVED_DECKS')
+    : importDeckUrl.trim()
+    ? t('FIND_MATCH.IMPORTED_DECK')
+    : t('JOIN.SELECT_DECK');
 
-      <label className={styles.label}>
-        <span className={styles.labelText}>
-          {t('JOIN.IMPORT_DECK_URL')}&nbsp;
-          <span
-            title={t('JOIN.IMPORT_URL_HELP')}
-            style={{
-              cursor: 'help',
-              display: 'inline-flex',
-              alignItems: 'center'
-            }}
+  const bazaarPlaceholder = isBazaarLoading
+    ? t('BASE.LOADING')
+    : bazaarDeckOptions.length === 0 && !bazaarError
+    ? t('JOIN.NO_BAZAAR_DECKS')
+    : t('MENU.CREATE_GAME.SELECT_BAZAAR_DECK_PLACEHOLDER');
+
+  const sourceRow = (
+    <div className={styles.row}>
+      <span id="quickJoinSourceLabel" className={styles.rowLabel}>
+        {t('JOIN.DECK_SOURCE')}
+      </span>
+      <div
+        role="group"
+        aria-labelledby="quickJoinSourceLabel"
+        className={styles.segmented}
+      >
+        {DECK_SOURCES.map((source) => (
+          <button
+            key={source.value}
+            type="button"
+            aria-pressed={deckSource === source.value}
+            className={classNames(
+              styles.segment,
+              deckSource === source.value && styles.segmentActive
+            )}
+            onClick={() => setDeckSource(source.value)}
           >
-            <FaQuestionCircle size={13} />
-          </span>
-        </span>
-        <input
-          type="text"
-          className={styles.textInput}
-          placeholder={t('JOIN.DECK_URL_PLACEHOLDER')}
-          value={importDeckUrl}
-          ref={importDeckInputRef}
-          maxLength={500}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (val.length > 500) return;
-            setImportDeckUrl(val);
-          }}
-          onPaste={(e) => {
-            const text = e.clipboardData.getData('text');
-            if (text.length <= 500) return;
-            e.preventDefault();
-            const match = text.match(/https?:\/\/[^\s"'<>]+/);
-            if (match) {
-              setImportDeckUrl(match[0].slice(0, 500));
-              toast.success(t('JOIN.URL_EXTRACTED'));
-            } else {
-              toast.error(t('JOIN.PASTE_NOT_URL'));
-            }
-          }}
-          aria-label={t('JOIN.DECK_URL_LABEL')}
-          aria-invalid={importDeckError ? 'true' : undefined}
-          aria-describedby={
-            importDeckError ? 'quickJoinDeckUrlError' : undefined
-          }
-        />
-        {importDeckError && (
-          <Notice
-            id="quickJoinDeckUrlError"
-            tone="error"
-            title={importDeckError}
-          />
-        )}
-      </label>
-
-      <label className={styles.toggleLabel}>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={saveDeck}
-          onChange={(e) => setSaveDeck(e.target.checked)}
-        />
-        {t('JOIN.SAVE_DECK_FAVORITES')}
-      </label>
-    </>
+            {source.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
-  const bazaarContent = metafyHash ? (
-    <label className={styles.label}>
-      <ImageSelect
-        id="quickJoinBazaarDeck"
-        options={bazaarDeckOptions}
-        value={selectedBazaarDeck}
-        onChange={setSelectedBazaarDeck}
-        placeholder={
-          isBazaarLoading
-            ? t('BASE.LOADING')
-            : t('MENU.CREATE_GAME.SELECT_BAZAAR_DECK_PLACEHOLDER')
-        }
-        aria-busy={isBazaarLoading}
-        aria-label={t('MENU.CREATE_GAME.SELECT_BAZAAR_DECK_PLACEHOLDER')}
-      />
-      {selectedBazaarDeck && <DeckLegality heroId={selectedDeckHero} />}
-      {bazaarError && <Notice tone="error" title={bazaarError} />}
-    </label>
+
+  const bazaarRows = metafyHash ? (
+    <div className={classNames(styles.row, styles.rowTop, styles.deckRow)}>
+      <span id="quickJoinDeckLabel" className={styles.rowLabel}>
+        {t('JOIN.DECK')}
+      </span>
+      <div className={styles.rowControl}>
+        <DeckPicker
+          options={bazaarDeckOptions}
+          value={selectedBazaarDeck}
+          onChange={setSelectedBazaarDeck}
+          placeholder={bazaarPlaceholder}
+          recentKey="quickJoin_recentBazaarDecks"
+          labelledBy="quickJoinDeckLabel"
+          disabled={isBazaarLoading}
+          mastery={bannerMastery}
+        />
+        {bazaarError && <Notice tone="error" title={bazaarError} />}
+      </div>
+    </div>
   ) : (
-    <p className={styles.bazaarMessage}>
-      <Trans
-        i18nKey="JOIN.BAZAAR_LINK"
-        components={{ 1: <a href="/user/profile" /> }}
-      />
-    </p>
+    <div className={styles.row}>
+      <span className={styles.rowLabel}>{t('JOIN.DECK')}</span>
+      <p className={styles.bazaarMessage}>
+        <Trans
+          i18nKey="JOIN.BAZAAR_LINK"
+          components={{ 1: <Link to="/user/profile" /> }}
+        />
+      </p>
+    </div>
+  );
+
+  const talisharRows = (
+    <>
+      <div className={classNames(styles.row, styles.rowTop, styles.deckRow)}>
+        <span id="quickJoinDeckLabel" className={styles.rowLabel}>
+          {t('JOIN.DECK')}
+        </span>
+        <div className={styles.rowControl}>
+          <DeckPicker
+            options={favoriteDeckOptions}
+            value={selectedFavoriteDeck}
+            onChange={setSelectedFavoriteDeck}
+            placeholder={deckPlaceholder}
+            recentKey="quickJoin_recentFavoriteDecks"
+            labelledBy="quickJoinDeckLabel"
+            disabled={isFavoritesLoading}
+            mastery={bannerMastery}
+          />
+        </div>
+      </div>
+
+      <div className={styles.row}>
+        <label
+          htmlFor="quickJoinDeckUrl"
+          className={styles.rowLabel}
+          data-compact-tooltip={t('JOIN.IMPORT_URL_HELP')}
+        >
+          {t('JOIN.IMPORT_URL')}
+        </label>
+        <div className={styles.rowControl}>
+          <div className={styles.urlField}>
+            <input
+              id="quickJoinDeckUrl"
+              type="text"
+              className={styles.textInput}
+              placeholder={t('JOIN.DECK_URL_SOURCES_PLACEHOLDER')}
+              value={importDeckUrl}
+              ref={importDeckInputRef}
+              maxLength={500}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val.length > 500) return;
+                setImportDeckUrl(val);
+              }}
+              onPaste={(e) => {
+                const text = e.clipboardData.getData('text');
+                if (text.length <= 500) return;
+                e.preventDefault();
+                const match = text.match(/https?:\/\/[^\s"'<>]+/);
+                if (match) {
+                  setImportDeckUrl(match[0].slice(0, 500));
+                  toast.success(t('JOIN.URL_EXTRACTED'));
+                } else {
+                  toast.error(t('JOIN.PASTE_NOT_URL'));
+                }
+              }}
+              aria-invalid={importDeckError ? 'true' : undefined}
+              aria-describedby={
+                importDeckError ? 'quickJoinDeckUrlError' : undefined
+              }
+            />
+            <button
+              type="button"
+              className={styles.favoriteButton}
+              onClick={() => setSaveDeck(!saveDeck)}
+              aria-pressed={saveDeck}
+              aria-label={t('JOIN.SAVE_TO_FAVORITES')}
+              data-compact-tooltip={t('JOIN.SAVE_TO_FAVORITES')}
+            >
+              {saveDeck ? <FaHeart size={15} /> : <FaRegHeart size={15} />}
+            </button>
+          </div>
+          {importDeckError && (
+            <Notice
+              id="quickJoinDeckUrlError"
+              tone="error"
+              title={importDeckError}
+            />
+          )}
+        </div>
+      </div>
+    </>
   );
 
   const content = (
     <div className={styles.content}>
-      <div className={styles.tabBar} role="tablist">
-        <button
-          role="tab"
-          aria-selected={deckSource === 'talishar'}
-          className={`${styles.tab} ${
-            deckSource === 'talishar' ? styles.tabActive : ''
-          }`}
-          onClick={() => setDeckSource('talishar')}
-        >
-          {t('JOIN.TALISHAR_DECKS')}
-        </button>
-        <button
-          role="tab"
-          aria-selected={deckSource === 'bazaar'}
-          className={`${styles.tab} ${
-            deckSource === 'bazaar' ? styles.tabActive : ''
-          } ${!isBazaarEnabled ? styles.tabDisabled : ''}`}
-          onClick={() => isBazaarEnabled && setDeckSource('bazaar')}
-          disabled={!isBazaarEnabled}
-          title={!isBazaarEnabled ? t('JOIN.COMING_SOON') : undefined}
-        >
-          {isBazaarEnabled ? (
-            'FaB Bazaar'
-          ) : (
-            <span className={styles.comingSoonBadge}>
-              {t('JOIN.COMING_SOON')}
-            </span>
-          )}
-        </button>
-      </div>
-
-      <div className={styles.tabContent}>
-        {deckSource === 'talishar' ? talisharContent : bazaarContent}
-      </div>
+      {sourceRow}
+      {deckSource === 'bazaar' ? bazaarRows : talisharRows}
 
       {error && <ServerErrorNotice error={error} />}
 
