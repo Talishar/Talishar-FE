@@ -37,7 +37,8 @@ type Flight = {
   cardNumber: string;
   deckBox: Box;
   slotBox: Box;
-  bolt: string;
+  from: Point;
+  to: Point;
   path: Cubic;
   width: number;
   backPos: string;
@@ -199,7 +200,8 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
         cardNumber,
         deckBox,
         slotBox,
-        bolt: `M${a.x} ${a.y} L${deckCenter.x} ${deckCenter.y}`,
+        from: a,
+        to: deckCenter,
         path: bowedCubic(
           deckCenter,
           slotCenter,
@@ -231,7 +233,8 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       return a.finished.catch(() => undefined);
     };
     const svg = svgRef.current;
-    const bolts = Array.from(svg?.querySelectorAll('path') ?? []);
+    const bolts = Array.from(svg?.querySelectorAll('[data-shaft]') ?? []);
+    const heads = Array.from(svg?.querySelectorAll('[data-head]') ?? []);
     const handles = flights.map((_, i) => flightRefs.current[i]);
 
     const run = async () => {
@@ -242,21 +245,44 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       );
       await Promise.all(sources.filter(Boolean).map(preload));
       if (cancelled) return;
-      await Promise.all(
-        bolts.map((p) =>
+      const boltTiming: KeyframeAnimationOptions = {
+        duration: BOLT_MS,
+        easing: 'cubic-bezier(.4, 0, 1, 1)'
+      };
+      await Promise.all([
+        ...heads.map((g, i) => {
+          const { from, to } = flights[i];
+          const angle =
+            (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+          return play(
+            g,
+            [
+              {
+                opacity: 1,
+                transform: `translate(${from.x}px, ${from.y}px) rotate(${angle}deg)`
+              },
+              {
+                opacity: 1,
+                transform: `translate(${to.x}px, ${to.y}px) rotate(${angle}deg)`
+              }
+            ],
+            boltTiming
+          );
+        }),
+        ...bolts.map((p) =>
           play(
             p,
             [
               { strokeDashoffset: BOLT_LENGTH },
               { strokeDashoffset: BOLT_LENGTH - 1 }
             ],
-            { duration: BOLT_MS, easing: 'cubic-bezier(.4, 0, 1, 1)' }
+            boltTiming
           )
         )
-      );
+      ]);
       if (cancelled) return;
       const moving: Promise<unknown>[] = [
-        ...bolts.map((p) =>
+        ...[...bolts, ...heads].map((p) =>
           play(p, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS })
         )
       ];
@@ -367,22 +393,36 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
         );
       })}
       <svg ref={svgRef} className={styles.svg}>
-        {flights.map((f) => (
-          <g key={f.player}>
-            <path
-              className={styles.glow}
-              d={f.bolt}
-              pathLength={1}
-              style={{ strokeWidth: `${0.09 * f.width}px` }}
-            />
-            <path
-              className={styles.core}
-              d={f.bolt}
-              pathLength={1}
-              style={{ strokeWidth: `${0.025 * f.width}px` }}
-            />
-          </g>
-        ))}
+        {flights.map((f) => {
+          const shaft = `M${f.from.x} ${f.from.y} L${f.to.x} ${f.to.y}`;
+          const s = 0.16 * f.width;
+          return (
+            <g key={f.player}>
+              <path
+                data-shaft
+                className={styles.glow}
+                d={shaft}
+                pathLength={1}
+                style={{ strokeWidth: `${0.09 * f.width}px` }}
+              />
+              <path
+                data-shaft
+                className={styles.core}
+                d={shaft}
+                pathLength={1}
+                style={{ strokeWidth: `${0.025 * f.width}px` }}
+              />
+              <g data-head className={styles.head}>
+                <path
+                  d={`M0 0 L${-s} ${-0.5 * s} L${-0.65 * s} 0 L${-s} ${
+                    0.5 * s
+                  }Z`}
+                  style={{ strokeWidth: `${0.03 * f.width}px` }}
+                />
+              </g>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );

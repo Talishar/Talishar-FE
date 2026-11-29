@@ -28,3 +28,15 @@
 .core {
   stroke: #f4f8d0;
 }
+
+.head {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.head path {
+  fill: #f4f8d0;
+  stroke: rgba(47, 191, 58, 0.8);
+  stroke-linejoin: round;
+}
