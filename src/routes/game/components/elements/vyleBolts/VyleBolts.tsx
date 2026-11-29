@@ -17,14 +17,19 @@ import {
   flightKeyframes
 } from '../cardFlight/flightPath';
 import { getBottomPlayerID } from '../destroyAnimation/useEquipDestroy';
-import { TendrilPath, buildTendril } from './tendrilShape';
-import styles from './VyleTendrils.module.css';
+import styles from './VyleBolts.module.css';
 
-const GROW_MS = 380;
-const RETRACT_MS = 448;
-const FLIGHT_MS = 560;
-const FLIP_MS = 280;
-const FLIP_DELAY_MS = 140;
+const BOLT_MS = 120;
+const FADE_MS = 90;
+const SPARK_MS = 240;
+const FLIGHT_MS = 400;
+const FLIP_MS = 200;
+const FLIP_DELAY_MS = 100;
+const BOLT_LENGTH = 0.3;
+const SPARKS = [15, 75, 135, 195, 255, 315].map((deg) => {
+  const rad = (deg * Math.PI) / 180;
+  return { x: Math.cos(rad), y: Math.sin(rad) };
+});
 const PRELOAD_MS = 360;
 const FLIP_TIMING: KeyframeAnimationOptions = {
   duration: FLIP_MS,
@@ -37,7 +42,8 @@ type Flight = {
   cardNumber: string;
   deckBox: Box;
   slotBox: Box;
-  tendril: TendrilPath[];
+  bolt: string;
+  impact: Point;
   path: Cubic;
   width: number;
   backPos: string;
@@ -111,7 +117,7 @@ const preload = (src: string) =>
     )
   ]);
 
-export default function VyleTendrils() {
+export default function VyleBolts() {
   const anim = useAppSelector((state: RootState) => state.game.vyleAnimation);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -194,16 +200,13 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       const deckCenter = boxCenter(deckBox);
       const slotCenter = boxCenter(slotBox);
       const a = exitPoint(heroBox, heroCenter, deckCenter);
-      const b = exitPoint(deckBox, deckCenter, heroCenter);
       next.push({
         player,
         cardNumber,
         deckBox,
         slotBox,
-        tendril: buildTendril(
-          bowedCubic(a, b, mid, 0.25, 0.75, 0.7 * deckBox.height),
-          deckBox.height
-        ),
+        bolt: `M${a.x} ${a.y} L${deckCenter.x} ${deckCenter.y}`,
+        impact: deckCenter,
         path: bowedCubic(
           deckCenter,
           slotCenter,
@@ -234,7 +237,10 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       running.push(a);
       return a.finished.catch(() => undefined);
     };
-    const paths = Array.from(svgRef.current?.querySelectorAll('path') ?? []);
+    const svg = svgRef.current;
+    const bolts = Array.from(svg?.querySelectorAll('path') ?? []);
+    const rings = Array.from(svg?.querySelectorAll('circle') ?? []);
+    const sparks = Array.from(svg?.querySelectorAll('line') ?? []);
     const handles = flights.map((_, i) => flightRefs.current[i]);
 
     const run = async () => {
@@ -246,20 +252,46 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       await Promise.all(sources.filter(Boolean).map(preload));
       if (cancelled) return;
       await Promise.all(
-        paths.map((p) =>
-          play(p, [{ strokeDashoffset: 1.05 }, { strokeDashoffset: 0 }], {
-            duration: GROW_MS,
-            easing: 'cubic-bezier(.4, 0, .2, 1)'
-          })
+        bolts.map((p) =>
+          play(
+            p,
+            [
+              { strokeDashoffset: BOLT_LENGTH },
+              { strokeDashoffset: BOLT_LENGTH - 1 }
+            ],
+            { duration: BOLT_MS, easing: 'cubic-bezier(.4, 0, 1, 1)' }
+          )
         )
       );
       if (cancelled) return;
-      const moving: Promise<unknown>[] = paths.map((p) =>
-        play(p, [{ strokeDashoffset: 0 }, { strokeDashoffset: 1.05 }], {
-          duration: RETRACT_MS,
-          easing: 'cubic-bezier(.6, 0, .4, 1)'
-        })
-      );
+      const moving: Promise<unknown>[] = [
+        ...bolts.map((p) =>
+          play(p, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS })
+        ),
+        ...rings.map((c) =>
+          play(
+            c,
+            [
+              { opacity: 1, transform: 'scale(0.3)' },
+              { opacity: 0, transform: 'scale(1.2)' }
+            ],
+            { duration: SPARK_MS, easing: 'ease-out' }
+          )
+        ),
+        ...sparks.map((l) =>
+          play(
+            l,
+            [
+              { opacity: 1, transform: 'translate(0, 0)' },
+              {
+                opacity: 0,
+                transform: `translate(${l.dataset.dx}px, ${l.dataset.dy}px)`
+              }
+            ],
+            { duration: SPARK_MS, easing: 'ease-out' }
+          )
+        )
+      ];
       flights.forEach((f, i) => {
         const h = handles[i];
         if (h?.outer) {
@@ -327,21 +359,6 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
   const locale = getLanguage();
   return (
     <div className={styles.layer} aria-hidden>
-      <svg ref={svgRef} className={styles.svg}>
-        {flights.map((f) => (
-          <g key={f.player}>
-            {f.tendril.map((t, i) => (
-              <path
-                key={i}
-                className={styles[t.layer]}
-                d={t.d}
-                pathLength={1}
-                style={{ strokeWidth: `${t.width * f.width}px` }}
-              />
-            ))}
-          </g>
-        ))}
-      </svg>
       {flights.map((f, i) => {
         const isOpponent = f.player !== bottomID;
         const backNumber = f.player === bottomID ? bottomBack : topBack;
@@ -381,6 +398,44 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
           />
         );
       })}
+      <svg ref={svgRef} className={styles.svg}>
+        {flights.map((f) => (
+          <g key={f.player}>
+            <path
+              className={styles.glow}
+              d={f.bolt}
+              pathLength={1}
+              style={{ strokeWidth: `${0.09 * f.width}px` }}
+            />
+            <path
+              className={styles.core}
+              d={f.bolt}
+              pathLength={1}
+              style={{ strokeWidth: `${0.025 * f.width}px` }}
+            />
+            <circle
+              className={styles.ring}
+              cx={f.impact.x}
+              cy={f.impact.y}
+              r={0.32 * f.width}
+              style={{ strokeWidth: `${0.035 * f.width}px` }}
+            />
+            {SPARKS.map((s, i) => (
+              <line
+                key={i}
+                className={styles.spark}
+                x1={f.impact.x + s.x * 0.08 * f.width}
+                y1={f.impact.y + s.y * 0.08 * f.width}
+                x2={f.impact.x + s.x * 0.18 * f.width}
+                y2={f.impact.y + s.y * 0.18 * f.width}
+                data-dx={s.x * 0.35 * f.width}
+                data-dy={s.y * 0.35 * f.width}
+                style={{ strokeWidth: `${0.025 * f.width}px` }}
+              />
+            ))}
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }
