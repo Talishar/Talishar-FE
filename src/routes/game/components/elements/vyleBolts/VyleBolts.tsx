@@ -21,15 +21,10 @@ import styles from './VyleBolts.module.css';
 
 const BOLT_MS = 120;
 const FADE_MS = 90;
-const SPARK_MS = 240;
 const FLIGHT_MS = 400;
 const FLIP_MS = 200;
 const FLIP_DELAY_MS = 100;
 const BOLT_LENGTH = 0.3;
-const SPARKS = [15, 75, 135, 195, 255, 315].map((deg) => {
-  const rad = (deg * Math.PI) / 180;
-  return { x: Math.cos(rad), y: Math.sin(rad) };
-});
 const PRELOAD_MS = 360;
 const FLIP_TIMING: KeyframeAnimationOptions = {
   duration: FLIP_MS,
@@ -43,7 +38,6 @@ type Flight = {
   deckBox: Box;
   slotBox: Box;
   bolt: string;
-  impact: Point;
   path: Cubic;
   width: number;
   backPos: string;
@@ -206,7 +200,6 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
         deckBox,
         slotBox,
         bolt: `M${a.x} ${a.y} L${deckCenter.x} ${deckCenter.y}`,
-        impact: deckCenter,
         path: bowedCubic(
           deckCenter,
           slotCenter,
@@ -239,8 +232,6 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
     };
     const svg = svgRef.current;
     const bolts = Array.from(svg?.querySelectorAll('path') ?? []);
-    const rings = Array.from(svg?.querySelectorAll('circle') ?? []);
-    const sparks = Array.from(svg?.querySelectorAll('line') ?? []);
     const handles = flights.map((_, i) => flightRefs.current[i]);
 
     const run = async () => {
@@ -267,29 +258,6 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       const moving: Promise<unknown>[] = [
         ...bolts.map((p) =>
           play(p, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS })
-        ),
-        ...rings.map((c) =>
-          play(
-            c,
-            [
-              { opacity: 1, transform: 'scale(0.3)' },
-              { opacity: 0, transform: 'scale(1.2)' }
-            ],
-            { duration: SPARK_MS, easing: 'ease-out' }
-          )
-        ),
-        ...sparks.map((l) =>
-          play(
-            l,
-            [
-              { opacity: 1, transform: 'translate(0, 0)' },
-              {
-                opacity: 0,
-                transform: `translate(${l.dataset.dx}px, ${l.dataset.dy}px)`
-              }
-            ],
-            { duration: SPARK_MS, easing: 'ease-out' }
-          )
         )
       ];
       flights.forEach((f, i) => {
@@ -413,26 +381,6 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
               pathLength={1}
               style={{ strokeWidth: `${0.025 * f.width}px` }}
             />
-            <circle
-              className={styles.ring}
-              cx={f.impact.x}
-              cy={f.impact.y}
-              r={0.32 * f.width}
-              style={{ strokeWidth: `${0.035 * f.width}px` }}
-            />
-            {SPARKS.map((s, i) => (
-              <line
-                key={i}
-                className={styles.spark}
-                x1={f.impact.x + s.x * 0.08 * f.width}
-                y1={f.impact.y + s.y * 0.08 * f.width}
-                x2={f.impact.x + s.x * 0.18 * f.width}
-                y2={f.impact.y + s.y * 0.18 * f.width}
-                data-dx={s.x * 0.35 * f.width}
-                data-dy={s.y * 0.35 * f.width}
-                style={{ strokeWidth: `${0.025 * f.width}px` }}
-              />
-            ))}
           </g>
         ))}
       </svg>
