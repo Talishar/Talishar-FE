@@ -1,0 +1,47 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.glow,
+.core {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 0.3 2;
+  stroke-dashoffset: 0.3;
+}
+
+.glow {
+  stroke: rgba(47, 191, 58, 0.55);
+}
+
+.core {
+  stroke: #f4f8d0;
+}
+
+.ring,
+.spark {
+  fill: none;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ring {
+  stroke: #2fbf3a;
+}
+
+.spark {
+  stroke: #e8f24c;
+  stroke-linecap: round;
+}
