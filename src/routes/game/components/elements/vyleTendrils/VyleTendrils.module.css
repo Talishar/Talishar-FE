@@ -13,20 +13,14 @@
   overflow: visible;
 }
 
-.glow,
 .base,
 .mid,
-.groove,
 .vein {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1.05;
-}
-
-.glow {
-  stroke: rgba(134, 217, 63, 0.22);
 }
 
 .base {
@@ -37,19 +31,6 @@
   stroke: #86d93f;
 }
 
-.groove {
-  stroke: #0a2207;
-  opacity: 0.55;
-}
-
 .vein {
   stroke: #c8f58c;
-}
-
-.thorn {
-  fill: #86d93f;
-  stroke: #0a2207;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  transform: scale(0);
 }
