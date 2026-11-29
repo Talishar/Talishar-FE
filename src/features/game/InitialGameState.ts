@@ -38,6 +38,7 @@ const InitialGameState: GameState = {
   arsenalDestroyP2Card: '',
   arsenalDestroyTrigger: 0,
   equipDestroy: {},
+  vyleAnimation: null,
   damagePopups: {
     playerOne: [],
     playerTwo: []
@@ -365,7 +366,8 @@ export const OfflineTestingGameState: GameState = {
   arsenalDestroyP1Card: '',
   arsenalDestroyP2Card: '',
   arsenalDestroyTrigger: 0,
-  equipDestroy: {}
+  equipDestroy: {},
+  vyleAnimation: null
 };
 
 export default InitialGameState as GameState;

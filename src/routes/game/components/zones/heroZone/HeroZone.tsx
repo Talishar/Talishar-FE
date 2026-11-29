@@ -13,6 +13,7 @@ import {
 } from 'features/game/GameSlice';
 import { selectIsP2View } from 'features/game/perspective';
 import HeroTransformEventCard from '../../elements/eventsHandler/HeroTransformEventCard';
+import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 import styles from './HeroZone.module.css';
 
 const NO_POPUPS: never[] = [];
@@ -21,6 +22,7 @@ export const HeroZone = React.memo((prop: Displayrow) => {
   const { isPlayer } = prop;
   const dispatch = useAppDispatch();
   const isP2View = useAppSelector(selectIsP2View);
+  const zonePlayerID = useZonePlayerID(!!isPlayer);
   const previousHealthRef = useRef<number | undefined>();
 
   const cardToDisplay = useAppSelector((state: RootState) =>
@@ -117,6 +119,8 @@ export const HeroZone = React.memo((prop: Displayrow) => {
     <div
       className={styles.heroZone}
       data-fan-unhover-anchor={isPlayer !== isP2View ? '' : undefined}
+      data-anim-anchor="hero"
+      data-player={zonePlayerID}
     >
       {transformCard ? (
         <HeroTransformEventCard

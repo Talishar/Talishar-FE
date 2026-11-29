@@ -36,6 +36,7 @@ import { parseBackendJson } from 'utils/parseBackendResponse';
 import { CardStack } from '../../routes/game/components/zones/permanentsZone/PermanentsZone';
 import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
+import { parseVyleAnimation, vyleAnimationKey } from './vyleAnimation';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -560,6 +561,17 @@ function mergeReceivedGameState(
   // events deliberately NOT identity-preserved: identical consecutive
   // event arrays are distinct occurrences (e.g. the same animation twice)
   state.events = payload.events;
+  const vyleKey = vyleAnimationKey(payload);
+  if (vyleKey === undefined) {
+    state.vyleAnimation = null;
+    state.vyleAnimationKey = undefined;
+  } else if (vyleKey !== prevGame.vyleAnimationKey) {
+    state.vyleAnimation = parseVyleAnimation(
+      payload.events,
+      prevGame.vyleAnimation?.id ?? 0
+    );
+    state.vyleAnimationKey = vyleKey;
+  }
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
   for (const field of FALLBACK_GAME_INFO_FIELDS) {
@@ -1118,6 +1130,18 @@ export const gameSlice = createSlice({
     setHeroTransform: createRevealReducer('heroTransform'),
     setArsenalFlip: createRevealReducer('arsenalFlip'),
     setArsenalDestroy: createRevealReducer('arsenalDestroy'),
+    landVyleCards: (
+      state,
+      action: PayloadAction<{ id: number; players: number[] }>
+    ) => {
+      if (state.vyleAnimation?.id !== action.payload.id) return;
+      const targets = state.vyleAnimation.targets.filter(
+        (t) => !action.payload.players.includes(t.player)
+      );
+      state.vyleAnimation = targets.length
+        ? { ...state.vyleAnimation, targets }
+        : null;
+    },
     setEquipDestroy: (
       state,
       action: PayloadAction<{
@@ -1393,6 +1417,7 @@ export const {
   setHeroTransform,
   setArsenalFlip,
   setArsenalDestroy,
+  landVyleCards,
   setEquipDestroy,
   clearEquipDestroy,
   setReplayStart,

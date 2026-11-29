@@ -14,6 +14,7 @@ import { useAppSelector } from 'app/Hooks';
 import { selectIsP2View } from 'features/game/perspective';
 import AmbientParticles from '../elements/ambientParticles';
 import EffectArrivals from '../elements/effects/EffectArrivals';
+import VyleTendrils from '../elements/vyleTendrils/VyleTendrils';
 import { useLeftHanded } from 'features/settings/handedness';
 
 export interface playAreaDimensions {
@@ -34,6 +35,7 @@ export const Board = React.memo(function Board() {
         data-left-handed={leftHanded ? '' : undefined}
       >
         <EffectArrivals />
+        <VyleTendrils />
         <AmbientParticles />
         <ManualModePanel />
         <OpponentBoardGrid swapPlayers={isSpectatorViewingPlayer2} />
@@ -55,6 +57,7 @@ export const Board = React.memo(function Board() {
   return (
     <>
       <EffectArrivals />
+      <VyleTendrils />
       <GridBoard />
     </>
   );
