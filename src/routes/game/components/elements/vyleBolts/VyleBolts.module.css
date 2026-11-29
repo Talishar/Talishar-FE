@@ -28,20 +28,3 @@
 .core {
   stroke: #f4f8d0;
 }
-
-.ring,
-.spark {
-  fill: none;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.ring {
-  stroke: #2fbf3a;
-}
-
-.spark {
-  stroke: #e8f24c;
-  stroke-linecap: round;
-}
