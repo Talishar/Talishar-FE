@@ -16,6 +16,7 @@
 .glow,
 .base,
 .mid,
+.groove,
 .vein {
   fill: none;
   stroke-linecap: round;
@@ -34,6 +35,11 @@
 
 .mid {
   stroke: #86d93f;
+}
+
+.groove {
+  stroke: #0a2207;
+  opacity: 0.55;
 }
 
 .vein {
