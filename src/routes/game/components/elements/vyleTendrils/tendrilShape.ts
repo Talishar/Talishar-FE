@@ -1,6 +1,12 @@
 import { Cubic, Point, cubicPoint } from '../cardFlight/flightPath';
 
-export type TendrilLayer = 'glow' | 'base' | 'thorn' | 'mid' | 'vein';
+export type TendrilLayer =
+  | 'glow'
+  | 'base'
+  | 'thorn'
+  | 'mid'
+  | 'groove'
+  | 'vein';
 
 export type TendrilPath = {
   d: string;
@@ -11,8 +17,15 @@ export type TendrilPath = {
   origin?: Point;
 };
 
-const SAMPLES = 18;
-const LAYER_ORDER: TendrilLayer[] = ['glow', 'base', 'thorn', 'mid', 'vein'];
+const SAMPLES = 48;
+const LAYER_ORDER: TendrilLayer[] = [
+  'glow',
+  'base',
+  'thorn',
+  'mid',
+  'groove',
+  'vein'
+];
 const THORN_MS = 120;
 
 const add = (p: Point, v: Point, k: number): Point => ({
@@ -41,7 +54,8 @@ const smoothD = (pts: Point[]) => {
 
 const writhe = (c: Cubic, amp: number): Point[] => {
   const phase = Math.random() * Math.PI * 2;
-  const freq = 1.6 + Math.random() * 1.6;
+  const phase2 = Math.random() * Math.PI * 2;
+  const freq = 2.6 + Math.random() * 1.2;
   const pts: Point[] = [];
   for (let i = 0; i <= SAMPLES; i++) {
     const t = i / SAMPLES;
@@ -51,24 +65,25 @@ const writhe = (c: Cubic, amp: number): Point[] => {
       cubicPoint(c, Math.min(1, t + 0.02))
     );
     const n = { x: -tan.y, y: tan.x };
-    const envelope = Math.pow(Math.sin(Math.PI * t), 0.8);
+    const envelope = Math.pow(Math.sin(Math.PI * t), 0.7);
     const wave =
       0.7 * Math.sin(phase + t * freq * Math.PI * 2) +
-      0.3 * (Math.random() * 2 - 1);
+      0.3 * Math.sin(phase2 + t * freq * 2.3 * Math.PI * 2);
     pts.push(add(p, n, amp * envelope * wave));
   }
   return pts;
 };
 
-const reshape = (c: Cubic, from: Point, to: Point, bow: number): Cubic => {
-  const [a, b, cc, d] = c;
-  return [
-    from,
-    add(from, { x: b.x - a.x, y: b.y - a.y }, bow),
-    add(to, { x: cc.x - d.x, y: cc.y - d.y }, bow),
-    to
-  ];
-};
+const spiral = (pts: Point[], radius: number, turns: number, phase: number) =>
+  pts.map((p, i) => {
+    const tan = unit(
+      pts[Math.max(0, i - 1)],
+      pts[Math.min(pts.length - 1, i + 1)]
+    );
+    const t = i / (pts.length - 1);
+    const k = radius * Math.sin(phase + t * turns * Math.PI * 2);
+    return add(p, { x: -tan.y, y: tan.x }, k);
+  });
 
 export const buildTendril = (
   spine: Cubic,
@@ -76,73 +91,26 @@ export const buildTendril = (
   growMs: number,
   retractMs: number
 ): TendrilPath[] => {
-  const paths: TendrilPath[] = [];
-  const main = writhe(spine, 0.16 * size);
+  const main = writhe(spine, 0.26 * size);
   const mainD = smoothD(main);
-  const grow = (delay: number): [number, number] => [delay, growMs - delay];
-  const retract = (delay: number): [number, number] => [
-    delay,
-    retractMs - delay
+  const turns = 7 + Math.random() * 3;
+  const twist = Math.random() * Math.PI * 2;
+  const veinD = smoothD(spiral(main, 0.024 * size, turns, twist));
+  const grooveD = smoothD(spiral(main, 0.024 * size, turns, twist + Math.PI));
+  const whole = { grow: [0, growMs], retract: [0, retractMs] } as {
+    grow: [number, number];
+    retract: [number, number];
+  };
+  const paths: TendrilPath[] = [
+    { d: mainD, layer: 'glow', width: 0.26, ...whole },
+    { d: mainD, layer: 'base', width: 0.14, ...whole },
+    { d: mainD, layer: 'mid', width: 0.09, ...whole },
+    { d: grooveD, layer: 'groove', width: 0.018, ...whole },
+    { d: veinD, layer: 'vein', width: 0.026, ...whole }
   ];
-  paths.push(
-    {
-      d: mainD,
-      layer: 'glow',
-      width: 0.26,
-      grow: grow(0),
-      retract: retract(0)
-    },
-    {
-      d: mainD,
-      layer: 'base',
-      width: 0.13,
-      grow: grow(0),
-      retract: retract(0)
-    },
-    { d: mainD, layer: 'mid', width: 0.08, grow: grow(0), retract: retract(0) },
-    {
-      d: mainD,
-      layer: 'vein',
-      width: 0.035,
-      grow: grow(0),
-      retract: retract(0)
-    }
-  );
-
-  const [a, , , b] = spine;
-  const along = unit(a, b);
-  const across = { x: -along.y, y: along.x };
-  for (let i = 0; i < 3; i++) {
-    const spread = (i - 1) * 0.28 + (Math.random() - 0.5) * 0.18;
-    const to = add(b, across, spread * size);
-    const from = add(a, across, (Math.random() - 0.5) * 0.2 * size);
-    const bow = 0.3 + Math.random() * 1.3;
-    const pts = writhe(
-      reshape(spine, from, to, bow),
-      (0.16 + Math.random() * 0.16) * size
-    );
-    const d = smoothD(pts);
-    const delay = Math.round(Math.random() * 70);
-    paths.push(
-      {
-        d,
-        layer: 'base',
-        width: 0.075,
-        grow: grow(delay),
-        retract: retract(delay / 2)
-      },
-      {
-        d,
-        layer: 'mid',
-        width: 0.042,
-        grow: grow(delay),
-        retract: retract(delay / 2)
-      }
-    );
-  }
 
   let side = Math.random() < 0.5 ? 1 : -1;
-  for (let i = 3; i < SAMPLES - 2; i += 2) {
+  for (let i = 6; i < SAMPLES - 4; i += 5) {
     if (Math.random() < 0.2) continue;
     const t = i / SAMPLES;
     const p = main[i];
