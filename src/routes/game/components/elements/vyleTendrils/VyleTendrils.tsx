@@ -32,14 +32,6 @@ const FLIP_TIMING: KeyframeAnimationOptions = {
   easing: 'linear'
 };
 
-const GROW: Keyframe[] = [{ strokeDashoffset: 1.05 }, { strokeDashoffset: 0 }];
-const RETRACT: Keyframe[] = [...GROW].reverse();
-const SPROUT: Keyframe[] = [
-  { transform: 'scale(0)' },
-  { transform: 'scale(1)' }
-];
-const WITHER: Keyframe[] = [...SPROUT].reverse();
-
 type Flight = {
   player: number;
   cardNumber: string;
@@ -210,9 +202,7 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
         slotBox,
         tendril: buildTendril(
           bowedCubic(a, b, mid, 0.25, 0.75, 0.7 * deckBox.height),
-          deckBox.height,
-          GROW_MS,
-          RETRACT_MS
+          deckBox.height
         ),
         path: bowedCubic(
           deckCenter,
@@ -245,7 +235,6 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       return a.finished.catch(() => undefined);
     };
     const paths = Array.from(svgRef.current?.querySelectorAll('path') ?? []);
-    const specs = flights.flatMap((f) => f.tendril);
     const handles = flights.map((_, i) => flightRefs.current[i]);
 
     const run = async () => {
@@ -257,19 +246,17 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       await Promise.all(sources.filter(Boolean).map(preload));
       if (cancelled) return;
       await Promise.all(
-        paths.map((p, i) =>
-          play(p, specs[i]?.origin ? SPROUT : GROW, {
-            delay: specs[i]?.grow[0] ?? 0,
-            duration: specs[i]?.grow[1] ?? GROW_MS,
+        paths.map((p) =>
+          play(p, [{ strokeDashoffset: 1.05 }, { strokeDashoffset: 0 }], {
+            duration: GROW_MS,
             easing: 'cubic-bezier(.4, 0, .2, 1)'
           })
         )
       );
       if (cancelled) return;
-      const moving: Promise<unknown>[] = paths.map((p, i) =>
-        play(p, specs[i]?.origin ? WITHER : RETRACT, {
-          delay: specs[i]?.retract[0] ?? 0,
-          duration: specs[i]?.retract[1] ?? RETRACT_MS,
+      const moving: Promise<unknown>[] = paths.map((p) =>
+        play(p, [{ strokeDashoffset: 0 }, { strokeDashoffset: 1.05 }], {
+          duration: RETRACT_MS,
           easing: 'cubic-bezier(.6, 0, .4, 1)'
         })
       );
@@ -348,13 +335,8 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
                 key={i}
                 className={styles[t.layer]}
                 d={t.d}
-                pathLength={t.origin ? undefined : 1}
-                style={{
-                  strokeWidth: `${t.width * f.width}px`,
-                  transformOrigin: t.origin
-                    ? `${t.origin.x}px ${t.origin.y}px`
-                    : undefined
-                }}
+                pathLength={1}
+                style={{ strokeWidth: `${t.width * f.width}px` }}
               />
             ))}
           </g>
