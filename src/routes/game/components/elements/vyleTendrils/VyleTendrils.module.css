@@ -1,0 +1,35 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.base,
+.mid,
+.vein {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+}
+
+.base {
+  stroke: #0c3d2f;
+}
+
+.mid {
+  stroke: #2bb790;
+}
+
+.vein {
+  stroke: #8bebc7;
+}
