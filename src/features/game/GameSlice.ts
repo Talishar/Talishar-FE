@@ -37,6 +37,7 @@ import { CardStack } from '../../routes/game/components/zones/permanentsZone/Per
 import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
+import { parseHeroFlip, heroFlipKey } from './heroFlip';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -571,6 +572,14 @@ function mergeReceivedGameState(
       prevGame.arsenalFromDeck?.id ?? 0
     );
     state.arsenalFromDeckKey = deckKey;
+  }
+  const flipKey = heroFlipKey(payload);
+  if (flipKey === undefined) {
+    state.heroFlip = null;
+    state.heroFlipKey = undefined;
+  } else if (flipKey !== prevGame.heroFlipKey) {
+    state.heroFlip = parseHeroFlip(payload, prevGame.heroFlip?.id ?? 0);
+    state.heroFlipKey = flipKey;
   }
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
@@ -1142,6 +1151,9 @@ export const gameSlice = createSlice({
         ? { ...state.arsenalFromDeck, flights }
         : null;
     },
+    landHeroFlip: (state, action: PayloadAction<{ id: number }>) => {
+      if (state.heroFlip?.id === action.payload.id) state.heroFlip = null;
+    },
     setEquipDestroy: (
       state,
       action: PayloadAction<{
@@ -1418,6 +1430,7 @@ export const {
   setArsenalFlip,
   setArsenalDestroy,
   landArsenalFromDeck,
+  landHeroFlip,
   setEquipDestroy,
   clearEquipDestroy,
   setReplayStart,

@@ -24,6 +24,10 @@ export const HeroZone = React.memo((prop: Displayrow) => {
   const isP2View = useAppSelector(selectIsP2View);
   const zonePlayerID = useZonePlayerID(!!isPlayer);
   const previousHealthRef = useRef<number | undefined>();
+  const flipping = useAppSelector(
+    (state: RootState) =>
+      !!state.game.heroFlip?.flips.some((f) => f.player === zonePlayerID)
+  );
 
   const cardToDisplay = useAppSelector((state: RootState) =>
     isPlayer ? state.game.playerOne.Hero : state.game.playerTwo.Hero
@@ -121,6 +125,8 @@ export const HeroZone = React.memo((prop: Displayrow) => {
       data-fan-unhover-anchor={isPlayer !== isP2View ? '' : undefined}
       data-anim-anchor="hero"
       data-player={zonePlayerID}
+      data-hero-flip={zonePlayerID}
+      style={flipping ? { visibility: 'hidden' } : undefined}
     >
       {transformCard ? (
         <HeroTransformEventCard
