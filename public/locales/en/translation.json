@@ -195,7 +195,11 @@
     "SEARCH_IP_PLACEHOLDER": "Search IP",
     "SEARCH_PLACEHOLDER": "Search name or IP",
     "SHARED_IPS": "Shared IPs",
-    "SHOW_MORE": "Show {{count}} more"
+    "SHOW_MORE": "Show {{count}} more",
+    "UNBAN_IP": "Unban",
+    "UNBAN_IP_CONFIRM": "Remove {{ip}} from the IP ban list?",
+    "IP_UNBANNED": "Unbanned IP {{ip}}",
+    "IP_UNBAN_FAILED": "Could not unban this IP."
   },
   "BLOCK_REPORTS": {
     "ACTIONS": "Actions",
@@ -1430,6 +1434,8 @@
       "BOLTYN_CC": "Boltyn (Classic Constructed)",
       "CINDRA_CC": "Cindra (Classic Constructed)",
       "DORINTHEA_SAGE": "Dorinthea (Silver Age)",
+      "HALA_SAGE": "Hala (Silver Age)",
+      "FAI_SAGE": "Fai (Silver Age)",
       "FANG_CC": "Fang (Classic Constructed)",
       "HALA_CC": "Hala (Classic Constructed)",
       "JARL_CC": "Jarl (Classic Constructed)",

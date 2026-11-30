@@ -240,7 +240,9 @@ export const AI_DECK = {
   BRAVOSAGE: 'BravoSAGE',
   IRASAGE: 'IraSAGE',
   KAYOSAGE: 'KayoSAGE',
-  DORINTHEASAGE: 'DorintheaSAGE'
+  DORINTHEASAGE: 'DorintheaSAGE',
+  HALASAGE: 'HalaSAGE',
+  FAISAGE: 'FaiSAGE'
 };
 
 export interface AiDeckOption {
@@ -280,6 +282,16 @@ const AI_DECKS_SMALL: AiDeckOption[] = [
     value: AI_DECK.DORINTHEASAGE,
     labelKey: 'MENU.CREATE_GAME.DORINTHEA_SAGE',
     hero: 'dorinthea'
+  },
+  {
+    value: AI_DECK.HALASAGE,
+    labelKey: 'MENU.CREATE_GAME.HALA_SAGE',
+    hero: 'hala'
+  },
+  {
+    value: AI_DECK.FAISAGE,
+    labelKey: 'MENU.CREATE_GAME.FAI_SAGE',
+    hero: 'fai'
   }
 ];
 
