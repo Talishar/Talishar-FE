@@ -7,6 +7,7 @@ import GameStaticInfo from './GameStaticInfo';
 import Player from './Player';
 import { PlayerPresence } from './PlayerPresence';
 import type { ArsenalFromDeck } from './game/arsenalFromDeck';
+import type { HeroFlip } from './game/heroFlip';
 
 export type ResultPending = {
   deadline: number;
@@ -180,6 +181,8 @@ export default interface GameState {
   equipDestroy: Record<string, { cardNumber: string; id: number }>;
   arsenalFromDeck?: ArsenalFromDeck | null;
   arsenalFromDeckKey?: string;
+  heroFlip?: HeroFlip | null;
+  heroFlipKey?: string;
   damagePopups?: {
     playerOne: Array<{ id: string; amount: number }>;
     playerTwo: Array<{ id: string; amount: number }>;
