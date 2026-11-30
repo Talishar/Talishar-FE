@@ -59,11 +59,12 @@ function ArsenalZone(prop: Displayrow) {
   );
 
   const currentPlayerID = useZonePlayerID(isPlayer);
-  const vyleHiddenCard = useAppSelector(
+  const landingIds = useAppSelector(
     (state: RootState) =>
-      state.game.vyleAnimation?.targets.find(
-        (t) => t.player === currentPlayerID
-      )?.cardNumber
+      state.game.arsenalFromDeck?.flights
+        .filter((f) => f.player === currentPlayerID)
+        .map((f) => f.uniqueId)
+        .join(',') ?? ''
   );
   const flipCard =
     currentPlayerID === 1 ? arsenalFlipP1Card : arsenalFlipP2Card;
@@ -78,22 +79,22 @@ function ArsenalZone(prop: Displayrow) {
       ? []
       : arsenalCards;
 
-  const vyleHiddenIndex =
-    vyleHiddenCard === undefined
-      ? -1
-      : cards.map((c) => c.cardNumber).lastIndexOf(vyleHiddenCard);
+  const landing = landingIds ? landingIds.split(',') : [];
 
   const renderCard = (card: Card, index: number) => {
     // Check if this card is currently animating
     const isAnimatingThisCard = showFlip && card.cardNumber === flipCard;
-    const isVyleLanding = index === vyleHiddenIndex;
+    const landingId =
+      card.uniqueId && landing.includes(card.uniqueId)
+        ? card.uniqueId
+        : undefined;
 
     return (
       <div
         key={index}
         className={styles.cardWrapper}
-        style={isVyleLanding ? { visibility: 'hidden' } : undefined}
-        data-vyle-landing={isVyleLanding ? '' : undefined}
+        style={landingId ? { visibility: 'hidden' } : undefined}
+        data-deck-landing={landingId}
       >
         {/* Hide the actual card while animation is playing */}
         {!isAnimatingThisCard && (

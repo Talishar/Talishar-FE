@@ -1,8 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
-import { landVyleCards } from 'features/game/GameSlice';
-import { VyleAnimation } from 'features/game/vyleAnimation';
+import { landArsenalFromDeck } from 'features/game/GameSlice';
+import { ArsenalFromDeck as ArsenalFromDeckAnim } from 'features/game/arsenalFromDeck';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
 import { useLanguageSelector } from 'hooks/useLanguageSelector';
@@ -17,7 +17,7 @@ import {
   flightKeyframes
 } from '../cardFlight/flightPath';
 import { getBottomPlayerID } from '../destroyAnimation/useEquipDestroy';
-import styles from './VyleBolts.module.css';
+import styles from './ArsenalFromDeck.module.css';
 
 const BOLT_MS = 120;
 const FADE_MS = 90;
@@ -32,15 +32,18 @@ const FLIP_TIMING: KeyframeAnimationOptions = {
   easing: 'linear'
 };
 
+type Bolt = { from: Point; to: Point };
+
 type Flight = {
   player: number;
+  uniqueId: string;
   cardNumber: string;
+  faceUp: boolean;
   deckBox: Box;
   slotBox: Box;
-  from: Point;
-  to: Point;
   path: Cubic;
   width: number;
+  bolt: Bolt | null;
   backPos: string;
   facePos: string;
 };
@@ -112,15 +115,23 @@ const preload = (src: string) =>
     )
   ]);
 
-export default function VyleBolts() {
-  const anim = useAppSelector((state: RootState) => state.game.vyleAnimation);
+export default function ArsenalFromDeck() {
+  const anim = useAppSelector((state: RootState) => state.game.arsenalFromDeck);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const reduced = reducedSetting || osReduced;
-  return anim ? <VyleRun key={anim.id} anim={anim} reduced={reduced} /> : null;
+  return anim ? (
+    <ArsenalFromDeckRun key={anim.id} anim={anim} reduced={reduced} />
+  ) : null;
 }
 
-function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
+function ArsenalFromDeckRun({
+  anim,
+  reduced
+}: {
+  anim: ArsenalFromDeckAnim;
+  reduced: boolean;
+}) {
   const dispatch = useAppDispatch();
   const { getLanguage } = useLanguageSelector();
   const animRef = useRef(anim);
@@ -135,43 +146,34 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
     getBottomPlayerID(state.game.gameInfo.playerID)
   );
   const bottomBack = useAppSelector(
-    (state: RootState) => state.game.playerOne.DeckBack?.cardNumber
+    (state: RootState) => state.game.playerOne.CardBack?.cardNumber
   );
   const topBack = useAppSelector(
-    (state: RootState) => state.game.playerTwo.DeckBack?.cardNumber
+    (state: RootState) => state.game.playerTwo.CardBack?.cardNumber
   );
 
-  const land = (players: number[]) =>
-    dispatch(landVyleCards({ id: animRef.current.id, players }));
+  const land = (uniqueIds: string[]) =>
+    dispatch(landArsenalFromDeck({ id: animRef.current.id, uniqueIds }));
 
   useLayoutEffect(() => {
-    const { source, targets } = animRef.current;
-    const all = targets.map((t) => t.player);
+    const targets = animRef.current.flights;
     if (reducedRef.current) {
-      land(all);
+      land(targets.map((t) => t.uniqueId));
       return;
     }
-    const hero = findVisible(
-      `[data-anim-anchor="hero"][data-player="${source}"]`
-    );
-    if (!hero) {
-      land(all);
-      return;
-    }
-    const heroBox = toBox(hero.getBoundingClientRect());
-    const heroCenter = boxCenter(heroBox);
     const mid = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    const missing: number[] = [];
+    const missing: string[] = [];
     const next: Flight[] = [];
-    targets.forEach(({ player, cardNumber }) => {
+    targets.forEach((target) => {
+      const { player, uniqueId, cardNumber, boltSource, faceDown } = target;
       const deck = findVisible(
         `[data-anim-anchor="deck"][data-player="${player}"]`
       );
       const slot = findVisible(
-        `[data-anim-anchor="arsenal"][data-player="${player}"] [data-vyle-landing]`
+        `[data-anim-anchor="arsenal"][data-player="${player}"] [data-deck-landing="${uniqueId}"]`
       );
       if (!deck || !slot) {
-        missing.push(player);
+        missing.push(uniqueId);
         return;
       }
       const slotImg = slot.querySelector('img');
@@ -194,14 +196,26 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       }
       const deckCenter = boxCenter(deckBox);
       const slotCenter = boxCenter(slotBox);
-      const a = exitPoint(heroBox, heroCenter, deckCenter);
+      const hero = boltSource
+        ? findVisible(`[data-anim-anchor="hero"][data-player="${boltSource}"]`)
+        : null;
+      let bolt: Bolt | null = null;
+      if (hero) {
+        const heroBox = toBox(hero.getBoundingClientRect());
+        bolt = {
+          from: exitPoint(heroBox, boxCenter(heroBox), deckCenter),
+          to: deckCenter
+        };
+      }
       next.push({
         player,
+        uniqueId,
         cardNumber,
+        faceUp:
+          !faceDown &&
+          cardNumber !== (player === bottomID ? bottomBack : topBack),
         deckBox,
         slotBox,
-        from: a,
-        to: deckCenter,
         path: bowedCubic(
           deckCenter,
           slotCenter,
@@ -211,6 +225,7 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
           0.6 * deckBox.height
         ),
         width: deckBox.width,
+        bolt,
         backPos: deckImg ? getComputedStyle(deckImg).objectPosition : '',
         facePos: slotImg ? getComputedStyle(slotImg).objectPosition : ''
       });
@@ -233,8 +248,14 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       return a.finished.catch(() => undefined);
     };
     const svg = svgRef.current;
-    const bolts = Array.from(svg?.querySelectorAll('[data-shaft]') ?? []);
-    const heads = Array.from(svg?.querySelectorAll('[data-head]') ?? []);
+    const boltFlights = flights.filter((f) => f.bolt);
+    const bolts = boltFlights.map((f) => ({
+      bolt: f.bolt as Bolt,
+      shafts: Array.from(
+        svg?.querySelectorAll(`[data-bolt="${f.uniqueId}"] [data-shaft]`) ?? []
+      ),
+      head: svg?.querySelector(`[data-bolt="${f.uniqueId}"] [data-head]`)
+    }));
     const handles = flights.map((_, i) => flightRefs.current[i]);
 
     const run = async () => {
@@ -249,43 +270,54 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
         duration: BOLT_MS,
         easing: 'cubic-bezier(.4, 0, 1, 1)'
       };
-      await Promise.all([
-        ...heads.map((g, i) => {
-          const { from, to } = flights[i];
-          const angle =
-            (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
-          return play(
-            g,
-            [
-              {
-                opacity: 1,
-                transform: `translate(${from.x}px, ${from.y}px) rotate(${angle}deg)`
-              },
-              {
-                opacity: 1,
-                transform: `translate(${to.x}px, ${to.y}px) rotate(${angle}deg)`
-              }
-            ],
-            boltTiming
-          );
-        }),
-        ...bolts.map((p) =>
-          play(
-            p,
-            [
-              { strokeDashoffset: BOLT_LENGTH },
-              { strokeDashoffset: BOLT_LENGTH - 1 }
-            ],
-            boltTiming
+      const fading: Promise<unknown>[] = [];
+      if (bolts.length) {
+        await Promise.all(
+          bolts.flatMap(({ bolt: { from, to }, shafts, head }) => {
+            const angle =
+              (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+            return [
+              ...(head
+                ? [
+                    play(
+                      head,
+                      [
+                        {
+                          opacity: 1,
+                          transform: `translate(${from.x}px, ${from.y}px) rotate(${angle}deg)`
+                        },
+                        {
+                          opacity: 1,
+                          transform: `translate(${to.x}px, ${to.y}px) rotate(${angle}deg)`
+                        }
+                      ],
+                      boltTiming
+                    )
+                  ]
+                : []),
+              ...shafts.map((p) =>
+                play(
+                  p,
+                  [
+                    { strokeDashoffset: BOLT_LENGTH },
+                    { strokeDashoffset: BOLT_LENGTH - 1 }
+                  ],
+                  boltTiming
+                )
+              )
+            ];
+          })
+        );
+        if (cancelled) return;
+        bolts.forEach(({ shafts, head }) =>
+          [...shafts, ...(head ? [head] : [])].forEach((p) =>
+            fading.push(
+              play(p, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS })
+            )
           )
-        )
-      ]);
-      if (cancelled) return;
-      const moving: Promise<unknown>[] = [
-        ...[...bolts, ...heads].map((p) =>
-          play(p, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS })
-        )
-      ];
+        );
+      }
+      const moving: Promise<unknown>[] = [...fading];
       flights.forEach((f, i) => {
         const h = handles[i];
         if (h?.outer) {
@@ -296,6 +328,7 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
             })
           );
         }
+        if (!f.faceUp) return;
         if (h?.inner) {
           moving.push(
             play(
@@ -339,7 +372,7 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
       });
       await Promise.all(moving);
       if (cancelled) return;
-      land(flights.map((f) => f.player));
+      land(flights.map((f) => f.uniqueId));
     };
     run();
 
@@ -358,7 +391,7 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
         const backNumber = f.player === bottomID ? bottomBack : topBack;
         return (
           <CardFlight
-            key={f.player}
+            key={f.uniqueId}
             ref={(h) => {
               flightRefs.current[i] = h;
             }}
@@ -379,25 +412,29 @@ function VyleRun({ anim, reduced }: { anim: VyleAnimation; reduced: boolean }) {
               ) : null
             }
             face={
-              <CardImage
-                src={getCollectionCardImagePath({
-                  path: CARD_SQUARES_PATH,
-                  locale,
-                  cardNumber: f.cardNumber
-                })}
-                isOpponent={isOpponent}
-                eager
-              />
+              f.faceUp ? (
+                <CardImage
+                  src={getCollectionCardImagePath({
+                    path: CARD_SQUARES_PATH,
+                    locale,
+                    cardNumber: f.cardNumber
+                  })}
+                  isOpponent={isOpponent}
+                  eager
+                />
+              ) : null
             }
           />
         );
       })}
       <svg ref={svgRef} className={styles.svg}>
         {flights.map((f) => {
-          const shaft = `M${f.from.x} ${f.from.y} L${f.to.x} ${f.to.y}`;
+          if (!f.bolt) return null;
+          const { from, to } = f.bolt;
+          const shaft = `M${from.x} ${from.y} L${to.x} ${to.y}`;
           const s = 0.16 * f.width;
           return (
-            <g key={f.player}>
+            <g key={f.uniqueId} data-bolt={f.uniqueId}>
               <path
                 data-shaft
                 className={styles.glow}
