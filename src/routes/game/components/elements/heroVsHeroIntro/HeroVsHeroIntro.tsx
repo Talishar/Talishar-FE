@@ -309,8 +309,8 @@ const HeroVsHeroIntro = () => {
     };
   }, [isVisible, shakeControls]);
 
-  const yourHero = playerID === 1 ? playerOneHero : playerTwoHero;
-  const opponentHero = playerID === 1 ? playerTwoHero : playerOneHero;
+  const yourHero = playerOneHero;
+  const opponentHero = playerTwoHero;
   const yourSeat = playerID === 1 ? 1 : 2;
   const yourMasteryLevel =
     masteryLevelPreview('masteryLevel') ??
@@ -320,10 +320,8 @@ const HeroVsHeroIntro = () => {
     masteryLevelPreview('opponentMasteryLevel') ??
     masteryData?.gamePlayers?.[String(3 - yourSeat)]?.level ??
     0;
-  const yourPatronInfo =
-    playerID === 1 ? playerOnePatronInfo : playerTwoPatronInfo;
-  const opponentPatronInfo =
-    playerID === 1 ? playerTwoPatronInfo : playerOnePatronInfo;
+  const yourPatronInfo = playerOnePatronInfo;
+  const opponentPatronInfo = playerTwoPatronInfo;
 
   const displayYourHeroName =
     formatHeroName(yourHero) || t('HERO_VS_HERO.YOUR_HERO');

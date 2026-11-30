@@ -20,7 +20,9 @@ describe('AI decks by format', () => {
       AI_DECK.BRAVOSAGE,
       AI_DECK.IRASAGE,
       AI_DECK.KAYOSAGE,
-      AI_DECK.DORINTHEASAGE
+      AI_DECK.DORINTHEASAGE,
+      AI_DECK.HALASAGE,
+      AI_DECK.FAISAGE
     ]);
   });
 
@@ -33,7 +35,6 @@ describe('AI decks by format', () => {
       AI_DECK.DUMMY,
       AI_DECK.IRACC,
       AI_DECK.FAICC,
-      AI_DECK.CINDRACC,
       AI_DECK.HALACC,
       AI_DECK.JARLCC,
       AI_DECK.LEVIACC,

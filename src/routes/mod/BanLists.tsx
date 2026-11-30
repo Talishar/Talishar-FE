@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import {
   useBanIPDirectMutation,
   useDismissBanEvaderMutation,
-  useGetModPageDataQuery
+  useGetModPageDataQuery,
+  useUnbanIPMutation
 } from 'features/api/apiSlice';
 import { LinkedAccount } from 'interface/API/ModPageAPI';
 import tableStyles from './ModTable.module.css';
@@ -123,6 +124,7 @@ const BanLists: React.FC = () => {
     useGetModPageDataQuery(undefined);
   const { ban, isBanning } = useBanPlayer();
   const [banIPDirect, { isLoading: isBanningIP }] = useBanIPDirectMutation();
+  const [unbanIPMutation, { isLoading: isUnbanningIP }] = useUnbanIPMutation();
   const [dismissEvader, { isLoading: isDismissing }] =
     useDismissBanEvaderMutation();
 
@@ -202,6 +204,17 @@ const BanLists: React.FC = () => {
       toast.success(t('BAN_LISTS.IP_BANNED', { ip }));
     } catch (err: any) {
       toast.error(err?.data?.error || t('BAN_LISTS.IP_BAN_FAILED'));
+    }
+  };
+
+  const unbanIP = async (ip: string) => {
+    if (!window.confirm(t('BAN_LISTS.UNBAN_IP_CONFIRM', { ip }))) return;
+    try {
+      const result = await unbanIPMutation({ ipToUnban: ip }).unwrap();
+      if (result?.status === 'error') throw { data: { error: result.message } };
+      toast.success(t('BAN_LISTS.IP_UNBANNED', { ip }));
+    } catch (err: any) {
+      toast.error(err?.data?.error || t('BAN_LISTS.IP_UNBAN_FAILED'));
     }
   };
 
@@ -603,6 +616,14 @@ const BanLists: React.FC = () => {
               {bannedIPs.slice(0, ipLimit).map((ip) => (
                 <span key={ip} className={banStyles.ipChip}>
                   <span className={banStyles.ip}>{ip}</span>
+                  <button
+                    type="button"
+                    className={banStyles.chipButton}
+                    onClick={() => unbanIP(ip)}
+                    disabled={isUnbanningIP}
+                  >
+                    {t('BAN_LISTS.UNBAN_IP')}
+                  </button>
                 </span>
               ))}
             </div>

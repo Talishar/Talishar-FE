@@ -71,8 +71,7 @@ export default function PlayerName(player: Player) {
     (state: RootState) => state.game.gameInfo.gameID
   );
   const { isLoggedIn } = useAuth();
-  // Cached alongside the versus intro's request, and the backend only answers
-  // it for the two participants, so spectators simply get no frame.
+  // Cached alongside the versus intro's request.
   const { data: masteryData } = useGetHeroMasteryQuery(
     { gameName: gameID, scope: 'game' },
     { skip: !isLoggedIn }
@@ -102,15 +101,12 @@ export default function PlayerName(player: Player) {
 
   const displayedPlayerNumber = getDisplayedPlayerNumber();
 
-  // gamePlayers is keyed by the game's own seats, while
-  // displayedPlayerNumber is a display index that reads 1 for whoever is
-  // seated here - so it only doubles as a seat when nobody is.
-  const isViewer = playerID === 3 || isReplay;
-  const masterySeat = isViewer
-    ? displayedPlayerNumber
-    : player.isPlayer
-    ? playerID
-    : 3 - playerID;
+  // gamePlayers is keyed by the game's own seats. The store's playerOne is
+  // the viewer's side, which the backend builds as seat 1 for player 1 and
+  // seat 2 for everyone else, spectators included.
+  const playerOneSeat = playerID === 1 ? 1 : 2;
+  const masterySeat =
+    displayedPlayerNumber === 1 ? playerOneSeat : 3 - playerOneSeat;
 
   // The frame the player picked for this hero, not their raw earned level.
   const masteryLevel =

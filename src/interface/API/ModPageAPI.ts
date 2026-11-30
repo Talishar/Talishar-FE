@@ -9,6 +9,10 @@ export interface BanIPDirectRequest {
   directIPToBan: string;
 }
 
+export interface UnbanIPRequest {
+  ipToUnban: string;
+}
+
 export interface BanPlayerByNameRequest {
   playerToBan: string;
 }
