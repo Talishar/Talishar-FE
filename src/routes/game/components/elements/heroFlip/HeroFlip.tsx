@@ -30,12 +30,27 @@ type Flip = {
   radius: string;
   objectFit: string;
   objectPosition: string;
+  k: number;
 };
 
 const hasSize = (el: Element) => {
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.height > 0;
 };
+
+const scalePx = (value: string, k: number) =>
+  value.replace(/(-?\d*\.?\d+)px/g, (_, n) => `${parseFloat(n) * k}px`);
+
+const edgeOf = (f: Flip) => Math.max(MIN_EDGE_PX, f.width * EDGE);
+
+const cardTransform = (f: Flip, angle: number, scale: number) =>
+  [
+    `translate(${f.width / 2}px, ${f.height / 2}px)`,
+    `translateZ(${-edgeOf(f) / 2}px)`,
+    `rotateY(${angle}deg)`,
+    `scale3d(${scale}, ${scale}, ${1 / f.k})`,
+    `translate(${(-f.width * f.k) / 2}px, ${(-f.height * f.k) / 2}px)`
+  ].join(' ');
 
 const imageFor = (src: string, cardNumber: string) => {
   const cut = src.lastIndexOf('/');
@@ -126,7 +141,8 @@ function HeroFlipRun({
         angle,
         radius: style.borderRadius,
         objectFit: style.objectFit,
-        objectPosition: style.objectPosition
+        objectPosition: style.objectPosition,
+        k: Math.max(1, window.devicePixelRatio || 1)
       });
     });
     if (next.length === 0) {
@@ -156,9 +172,9 @@ function HeroFlipRun({
           if (!card) return Promise.resolve();
           const a = card.animate(
             [
-              { transform: 'rotateY(0deg) scale(1)' },
-              { transform: `rotateY(${90 * f.dir}deg) scale(${LIFT})` },
-              { transform: `rotateY(${180 * f.dir}deg) scale(1)` }
+              { transform: cardTransform(f, 0, 1 / f.k) },
+              { transform: cardTransform(f, 90 * f.dir, LIFT / f.k) },
+              { transform: cardTransform(f, 180 * f.dir, 1 / f.k) }
             ],
             { duration: DURATION_MS, easing: EASING, fill: 'both' }
           );
@@ -180,13 +196,15 @@ function HeroFlipRun({
   return (
     <div className={styles.layer} aria-hidden>
       {flips.map((f, i) => {
-        const edge = Math.max(MIN_EDGE_PX, f.width * EDGE);
+        const edge = edgeOf(f);
         const inset = (parseFloat(f.radius) || f.width * 0.06) * 0.7;
         const isOpponent = f.player !== bottomID;
+        const { k } = f;
+        const radius = scalePx(f.radius, k);
         const imgStyle: React.CSSProperties = {
-          borderRadius: f.radius,
+          borderRadius: radius,
           objectFit: f.objectFit as React.CSSProperties['objectFit'],
-          objectPosition: f.objectPosition
+          objectPosition: scalePx(f.objectPosition, k)
         };
         return (
           <div
@@ -206,12 +224,20 @@ function HeroFlipRun({
               ref={(el) => {
                 cardRefs.current[i] = el;
               }}
+              style={{
+                left: 0,
+                top: 0,
+                width: f.width * k,
+                height: f.height * k,
+                transformOrigin: '0 0',
+                transform: cardTransform(f, 0, 1 / k)
+              }}
             >
               <div
                 className={styles.face}
                 style={{
-                  transform: `translateZ(${edge / 2}px)`,
-                  borderRadius: f.radius
+                  transform: `translateZ(${(edge * k) / 2}px)`,
+                  borderRadius: radius
                 }}
               >
                 <div style={imgStyle} className={styles.fill}>
@@ -226,8 +252,8 @@ function HeroFlipRun({
               <div
                 className={styles.face}
                 style={{
-                  transform: `rotateY(180deg) translateZ(${edge / 2}px)`,
-                  borderRadius: f.radius
+                  transform: `rotateY(180deg) translateZ(${(edge * k) / 2}px)`,
+                  borderRadius: radius
                 }}
               >
                 <div style={imgStyle} className={styles.fill}>
@@ -244,10 +270,10 @@ function HeroFlipRun({
                   key={left}
                   className={styles.edge}
                   style={{
-                    left,
-                    top: inset,
-                    width: edge,
-                    height: f.height - 2 * inset
+                    left: left * k,
+                    top: inset * k,
+                    width: edge * k,
+                    height: (f.height - 2 * inset) * k
                   }}
                 />
               ))}
