@@ -94,6 +94,7 @@ import {
   ModPageDataResponse,
   BanPlayerByIPRequest,
   BanIPDirectRequest,
+  UnbanIPRequest,
   DismissBanEvaderRequest,
   BanPlayerByNameRequest,
   CloseGameRequest,
@@ -867,6 +868,11 @@ export const apiSlice = createApi({
         postJson(URL_END_POINT.BAN_PLAYER, { directIPToBan: directIPToBan }),
       invalidatesTags: [{ type: 'ModPageData', id: 'LIST' }]
     }),
+    unbanIP: builder.mutation<any, UnbanIPRequest>({
+      query: ({ ipToUnban }) =>
+        postJson(URL_END_POINT.BAN_PLAYER, { ipToUnban }),
+      invalidatesTags: [{ type: 'ModPageData', id: 'LIST' }]
+    }),
     dismissBanEvader: builder.mutation<
       { success?: boolean; dismissed?: number; error?: string },
       DismissBanEvaderRequest
@@ -1308,6 +1314,7 @@ export const {
   useResetAllRustCountersMutation,
   useBanPlayerByIPMutation,
   useBanIPDirectMutation,
+  useUnbanIPMutation,
   useDismissBanEvaderMutation,
   useBanPlayerByNameMutation,
   useDeleteUsernameMutation,

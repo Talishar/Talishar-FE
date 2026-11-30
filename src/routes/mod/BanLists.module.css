@@ -53,10 +53,6 @@
   color: var(--theme-text);
 }
 
-.ipGridBoxed .ipChip {
-  padding-right: 0.5rem;
-}
-
 .chipButton {
   width: auto !important;
   margin: 0 !important;
