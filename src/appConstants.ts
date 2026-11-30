@@ -228,7 +228,6 @@ export const AI_DECK = {
   DUMMY: 'Dummy',
   IRACC: 'IraCC',
   FAICC: 'FaiCC',
-  CINDRACC: 'CindraCC',
   HALACC: 'HalaCC',
   JARLCC: 'JarlCC',
   LEVIACC: 'LeviaCC',
@@ -298,7 +297,6 @@ const AI_DECKS_SMALL: AiDeckOption[] = [
 const AI_DECKS_LARGE: AiDeckOption[] = [
   { value: AI_DECK.IRACC, labelKey: 'MENU.CREATE_GAME.IRA_CC', hero: 'HER123' },
   { value: AI_DECK.FAICC, labelKey: 'MENU.CREATE_GAME.FAI_CC', hero: 'UPR044' },
-  { value: AI_DECK.CINDRACC, labelKey: 'MENU.CREATE_GAME.CINDRA_CC', hero: 'cindra_dracai_of_retribution' },
   { value: AI_DECK.HALACC, labelKey: 'MENU.CREATE_GAME.HALA_CC', hero: 'hala_bladesaint_of_the_vow' },
   { value: AI_DECK.JARLCC, labelKey: 'MENU.CREATE_GAME.JARL_CC', hero: 'jarl_vetreidi' },
   { value: AI_DECK.LEVIACC, labelKey: 'MENU.CREATE_GAME.LEVIA_CC', hero: 'levia_shadowborn_abomination' },
