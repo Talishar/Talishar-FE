@@ -36,7 +36,7 @@ import { parseBackendJson } from 'utils/parseBackendResponse';
 import { CardStack } from '../../routes/game/components/zones/permanentsZone/PermanentsZone';
 import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
-import { parseVyleAnimation, vyleAnimationKey } from './vyleAnimation';
+import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -561,16 +561,16 @@ function mergeReceivedGameState(
   // events deliberately NOT identity-preserved: identical consecutive
   // event arrays are distinct occurrences (e.g. the same animation twice)
   state.events = payload.events;
-  const vyleKey = vyleAnimationKey(payload);
-  if (vyleKey === undefined) {
-    state.vyleAnimation = null;
-    state.vyleAnimationKey = undefined;
-  } else if (vyleKey !== prevGame.vyleAnimationKey) {
-    state.vyleAnimation = parseVyleAnimation(
-      payload.events,
-      prevGame.vyleAnimation?.id ?? 0
+  const deckKey = arsenalFromDeckKey(payload);
+  if (deckKey === undefined) {
+    state.arsenalFromDeck = null;
+    state.arsenalFromDeckKey = undefined;
+  } else if (deckKey !== prevGame.arsenalFromDeckKey) {
+    state.arsenalFromDeck = parseArsenalFromDeck(
+      payload,
+      prevGame.arsenalFromDeck?.id ?? 0
     );
-    state.vyleAnimationKey = vyleKey;
+    state.arsenalFromDeckKey = deckKey;
   }
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
@@ -1130,16 +1130,16 @@ export const gameSlice = createSlice({
     setHeroTransform: createRevealReducer('heroTransform'),
     setArsenalFlip: createRevealReducer('arsenalFlip'),
     setArsenalDestroy: createRevealReducer('arsenalDestroy'),
-    landVyleCards: (
+    landArsenalFromDeck: (
       state,
-      action: PayloadAction<{ id: number; players: number[] }>
+      action: PayloadAction<{ id: number; uniqueIds: string[] }>
     ) => {
-      if (state.vyleAnimation?.id !== action.payload.id) return;
-      const targets = state.vyleAnimation.targets.filter(
-        (t) => !action.payload.players.includes(t.player)
+      if (state.arsenalFromDeck?.id !== action.payload.id) return;
+      const flights = state.arsenalFromDeck.flights.filter(
+        (f) => !action.payload.uniqueIds.includes(f.uniqueId)
       );
-      state.vyleAnimation = targets.length
-        ? { ...state.vyleAnimation, targets }
+      state.arsenalFromDeck = flights.length
+        ? { ...state.arsenalFromDeck, flights }
         : null;
     },
     setEquipDestroy: (
@@ -1417,7 +1417,7 @@ export const {
   setHeroTransform,
   setArsenalFlip,
   setArsenalDestroy,
-  landVyleCards,
+  landArsenalFromDeck,
   setEquipDestroy,
   clearEquipDestroy,
   setReplayStart,
