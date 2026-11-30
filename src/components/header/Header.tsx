@@ -21,6 +21,7 @@ import {
   BsClockHistory,
   BsChevronDown,
   BsPlayCircle,
+  BsCompass,
   BsInfoCircle,
   BsFullscreen,
   BsFullscreenExit,
@@ -39,6 +40,9 @@ import { Toaster } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useOutsideClick } from 'hooks/useOutsideClick';
 import { TOAST_OPTIONS } from 'constants/toastOptions';
+
+const ROGUELIKE_URL =
+  'https://upf.talishar.net/TCGEngine/SharedUI/Sites/FaBSim/Roguelike.php';
 
 const Header = () => {
   const {
@@ -140,6 +144,11 @@ const Header = () => {
             <NavLink to="/" end className={navLinkClass}>
               {t('HEADER.PLAY')}
             </NavLink>
+          </li>
+          <li>
+            <a href={ROGUELIKE_URL} target="_blank" rel="noopener noreferrer">
+              {t('HEADER.ROGUELIKE')}
+            </a>
           </li>
           {navigationUserName && (
             <li>
@@ -298,6 +307,17 @@ const Header = () => {
               <Link to="/" onClick={closeMobileMenu}>
                 <BsPlayCircle /> <span>{t('HEADER.PLAY')}</span>
               </Link>
+            </li>
+            <li>
+              <a
+                href={ROGUELIKE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={closeMobileMenu}
+              >
+                <BsCompass aria-hidden="true" />
+                <span>{t('HEADER.ROGUELIKE')}</span>
+              </a>
             </li>
             {isLoggedIn && (
               <li>

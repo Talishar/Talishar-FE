@@ -64,6 +64,28 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it('links to Roguelike from both menus for signed-out players', () => {
+  state.auth.isLoading = false;
+  render(
+    <MemoryRouter>
+      <Header />
+    </MemoryRouter>
+  );
+
+  const desktopLink = screen.getByRole('link', { name: 'Roguelike' });
+  expect(desktopLink).toHaveAttribute(
+    'href',
+    'https://upf.talishar.net/TCGEngine/SharedUI/Sites/FaBSim/Roguelike.php'
+  );
+  expect(desktopLink).toHaveAttribute('target', '_blank');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+  const links = screen.getAllByRole('link', { name: 'Roguelike' });
+  expect(links).toHaveLength(2);
+  expect(links[1]).toHaveAttribute('href', desktopLink.getAttribute('href'));
+  expect(links[1]).toHaveAttribute('target', '_blank');
+});
+
 it('keeps returning-user navigation links mounted while auth resolves', () => {
   localStorage.setItem('talishar_home_last_user_v1', 'Player');
   const view = render(
