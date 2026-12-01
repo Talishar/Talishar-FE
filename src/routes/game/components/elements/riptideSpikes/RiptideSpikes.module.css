@@ -1,0 +1,17 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+
+.row {
+  position: absolute;
+  overflow: visible;
+}
+
+.spike {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(1, 0);
+}
