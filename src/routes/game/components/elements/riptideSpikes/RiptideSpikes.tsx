@@ -44,7 +44,6 @@ type Row = {
   width: number;
   height: number;
   size: number;
-  flip: boolean;
 };
 
 const hasSize = (el: Element) => {
@@ -102,15 +101,13 @@ function RiptideSpikesRun({
       const size = rect.width;
       const height = size * HEIGHT;
       const offset = size * OFFSET;
-      const flip = rect.top + rect.height / 2 > window.innerHeight / 2;
       next.push({
         player,
         left: rect.left,
-        top: flip ? rect.top - offset : rect.bottom + offset - height,
+        top: rect.bottom + offset - height,
         width: rect.width,
         height,
-        size,
-        flip
+        size
       });
     });
     if (next.length === 0) {
@@ -168,8 +165,7 @@ function RiptideSpikesRun({
               left: r.left - half,
               top: r.top,
               width: r.width + 2 * half,
-              height: r.height,
-              transform: r.flip ? 'scaleY(-1)' : undefined
+              height: r.height
             }}
             viewBox={`${-half} ${-r.height} ${r.width + 2 * half} ${r.height}`}
           >
@@ -182,8 +178,8 @@ function RiptideSpikesRun({
                 x2={0}
                 y2={-r.height}
               >
-                <stop offset={0} stopColor={PALETTE[0]} />
-                <stop offset={0.55} stopColor={PALETTE[1]} />
+                <stop offset={0} stopColor={PALETTE[1]} />
+                <stop offset={0.4} stopColor={PALETTE[2]} />
                 <stop offset={1} stopColor={PALETTE[2]} />
               </linearGradient>
             </defs>
