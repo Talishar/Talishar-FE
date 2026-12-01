@@ -8,6 +8,7 @@ import Player from './Player';
 import { PlayerPresence } from './PlayerPresence';
 import type { ArsenalFromDeck } from './game/arsenalFromDeck';
 import type { HeroFlip } from './game/heroFlip';
+import type { RiptideSpikes } from './game/riptideSpikes';
 
 export type ResultPending = {
   deadline: number;
@@ -183,6 +184,8 @@ export default interface GameState {
   arsenalFromDeckKey?: string;
   heroFlip?: HeroFlip | null;
   heroFlipKey?: string;
+  riptideSpikes?: RiptideSpikes | null;
+  riptideSpikesKey?: string;
   damagePopups?: {
     playerOne: Array<{ id: string; amount: number }>;
     playerTwo: Array<{ id: string; amount: number }>;

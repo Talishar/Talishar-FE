@@ -38,6 +38,7 @@ import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
+import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -580,6 +581,17 @@ function mergeReceivedGameState(
   } else if (flipKey !== prevGame.heroFlipKey) {
     state.heroFlip = parseHeroFlip(payload, prevGame.heroFlip?.id ?? 0);
     state.heroFlipKey = flipKey;
+  }
+  const spikesKey = riptideSpikesKey(payload);
+  if (spikesKey === undefined) {
+    state.riptideSpikes = null;
+    state.riptideSpikesKey = undefined;
+  } else if (spikesKey !== prevGame.riptideSpikesKey) {
+    state.riptideSpikes = parseRiptideSpikes(
+      payload,
+      prevGame.riptideSpikes?.id ?? 0
+    );
+    state.riptideSpikesKey = spikesKey;
   }
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
@@ -1154,6 +1166,10 @@ export const gameSlice = createSlice({
     landHeroFlip: (state, action: PayloadAction<{ id: number }>) => {
       if (state.heroFlip?.id === action.payload.id) state.heroFlip = null;
     },
+    landRiptideSpikes: (state, action: PayloadAction<{ id: number }>) => {
+      if (state.riptideSpikes?.id === action.payload.id)
+        state.riptideSpikes = null;
+    },
     setEquipDestroy: (
       state,
       action: PayloadAction<{
@@ -1431,6 +1447,7 @@ export const {
   setArsenalDestroy,
   landArsenalFromDeck,
   landHeroFlip,
+  landRiptideSpikes,
   setEquipDestroy,
   clearEquipDestroy,
   setReplayStart,
