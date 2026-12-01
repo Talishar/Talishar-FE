@@ -158,6 +158,7 @@ function RiptideSpikesRun({
         const step = r.width / COUNT;
         const litId = `riptide-spikes-lit-${anim.id}-${r.player}`;
         const shadeId = `riptide-spikes-shade-${anim.id}-${r.player}`;
+        const sheenId = `riptide-spikes-sheen-${anim.id}-${r.player}`;
         return (
           <svg
             key={r.player}
@@ -183,12 +184,21 @@ function RiptideSpikesRun({
                 <stop offset={0.65} stopColor={PALETTE[1]} />
                 <stop offset={1} stopColor={PALETTE[2]} />
               </linearGradient>
+              <linearGradient id={sheenId} x1={0} y1={1} x2={0} y2={0}>
+                <stop offset={0} stopColor={PALETTE[3]} stopOpacity={0} />
+                <stop offset={0.55} stopColor={PALETTE[3]} stopOpacity={0.95} />
+                <stop offset={1} stopColor={PALETTE[3]} stopOpacity={0} />
+              </linearGradient>
             </defs>
             {Array.from({ length: COUNT }, (_, i) => {
               const cx = (i + 0.5) * step;
               const hh = r.height * HEIGHTS[i % HEIGHTS.length];
               const tip = cx + half * 0.15;
               const ridge = cx + half * 0.1;
+              const edge = (t: number, inset: number) =>
+                `${cx - half + (tip - cx + half) * t + half * inset} ${
+                  -hh * t
+                }`;
               return (
                 <g key={i} className={styles.spike} data-spike={i}>
                   <path
@@ -198,6 +208,13 @@ function RiptideSpikesRun({
                   <path
                     d={`M${cx - half} 0 L${tip} ${-hh} L${ridge} 0Z`}
                     fill={`url(#${litId})`}
+                  />
+                  <path
+                    d={`M${edge(0.3, 0.2)} L${edge(0.9, 0.035)} L${edge(
+                      0.9,
+                      0.075
+                    )} L${edge(0.3, 0.34)}Z`}
+                    fill={`url(#${sheenId})`}
                   />
                   <path
                     d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
