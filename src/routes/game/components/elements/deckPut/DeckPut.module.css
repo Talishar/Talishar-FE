@@ -5,6 +5,11 @@
   pointer-events: none;
 }
 
+.under {
+  position: absolute;
+  inset: 0;
+}
+
 .flier {
   position: absolute;
   left: 0;

@@ -34,6 +34,7 @@ type Flight = {
   from: Pose;
   at: Pose;
   to: Pose;
+  hole: string;
 };
 
 const hasSize = (el: Element) => {
@@ -66,15 +67,23 @@ const poseFrame = (p: Pose): Keyframe => ({
 
 const durationOf = (f: Flight) => FLY_MS + (f.bottom ? SLIDE_MS : SET_MS);
 
-const framesOf = (f: Flight): Keyframe[] => [
-  { ...poseFrame(f.from), easing: FLY_EASE },
-  {
-    ...poseFrame(f.at),
-    offset: FLY_MS / durationOf(f),
-    easing: f.bottom ? SLIDE_EASE : SET_EASE
-  },
-  poseFrame(f.to)
-];
+const framesOf = (f: Flight, under: boolean): Keyframe[] => {
+  const split = FLY_MS / durationOf(f);
+  if (!f.bottom)
+    return [
+      { ...poseFrame(f.from), easing: FLY_EASE },
+      { ...poseFrame(f.at), offset: split, easing: SET_EASE },
+      poseFrame(f.to)
+    ];
+  const before = under ? 0 : 1;
+  const after = under ? 1 : 0;
+  return [
+    { ...poseFrame(f.from), opacity: before, easing: FLY_EASE },
+    { ...poseFrame(f.at), opacity: before, offset: split },
+    { ...poseFrame(f.at), opacity: after, offset: split, easing: SLIDE_EASE },
+    { ...poseFrame(f.to), opacity: after }
+  ];
+};
 
 export default function DeckPut() {
   const anim = useAppSelector((state: RootState) => state.game.deckPut);
@@ -165,6 +174,10 @@ function DeckPutRun({
         const k = SET_D * w;
         at = { x: d.x + u.x * k, y: d.y + u.y * k, w, h, r: 0 };
       }
+      const left = d.x - w / 2;
+      const top = d.y - h / 2;
+      const right = left + w;
+      const bottom = top + h;
       const style = deckImg ? getComputedStyle(deckImg) : null;
       next.push({
         key: target.key,
@@ -177,7 +190,8 @@ function DeckPutRun({
         edge: EDGE * w,
         from: source,
         at,
-        to
+        to,
+        hole: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
       });
     });
     if (missing.length) land(missing);
@@ -190,11 +204,18 @@ function DeckPutRun({
     const running: Animation[] = [];
     const layer = layerRef.current;
     flights.forEach((f, i) => {
-      const el = layer.querySelector(`[data-flier="${i}"]`);
-      if (el)
-        running.push(
-          el.animate(framesOf(f), { duration: durationOf(f), fill: 'both' })
+      [false, true].forEach((under) => {
+        const el = layer.querySelector(
+          `[data-flier="${i}-${under ? 'under' : 'over'}"]`
         );
+        if (el)
+          running.push(
+            el.animate(framesOf(f, under), {
+              duration: durationOf(f),
+              fill: 'both'
+            })
+          );
+      });
     });
     Promise.all(running.map((a) => a.finished.catch(() => undefined))).then(
       () => {
@@ -209,11 +230,10 @@ function DeckPutRun({
 
   if (!flights || flights.length === 0) return null;
   const locale = getLanguage();
-  const flier = (f: Flight, i: number) => (
+  const flier = (f: Flight, id: string) => (
     <div
-      key={f.key}
       className={styles.flier}
-      data-flier={i}
+      data-flier={id}
       style={{
         width: f.from.w,
         height: f.from.h,
@@ -241,7 +261,16 @@ function DeckPutRun({
   );
   return (
     <div className={styles.layer} ref={layerRef} aria-hidden>
-      {flights.map(flier)}
+      {flights.map((f, i) => (
+        <React.Fragment key={f.key}>
+          {f.bottom && (
+            <div className={styles.under} style={{ clipPath: f.hole }}>
+              {flier(f, `${i}-under`)}
+            </div>
+          )}
+          {flier(f, `${i}-over`)}
+        </React.Fragment>
+      ))}
     </div>
   );
 }
