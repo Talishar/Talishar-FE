@@ -11,14 +11,14 @@ import { CARD_SQUARES_PATH, getCollectionCardImagePath } from 'utils';
 import { getBottomPlayerID } from '../destroyAnimation/useEquipDestroy';
 import styles from './DeckPut.module.css';
 
-const FLY_MS = 320;
-const LAND_MS = 180;
-const TOTAL_MS = FLY_MS + LAND_MS;
+const FLY_MS = 500;
+const SET_MS = 180;
+const SLIDE_MS = 1000;
 const FLY_EASE = 'cubic-bezier(.3, .1, .3, 1)';
-const LAND_EASE = 'cubic-bezier(.2, .7, .3, 1)';
+const SET_EASE = 'cubic-bezier(.2, .7, .3, 1)';
+const SLIDE_EASE = 'ease-in-out';
 const SET_D = 0.1;
 const SLIDE_D = 1;
-const TILT = -20;
 const EDGE = 0.05;
 
 type Pose = { x: number; y: number; w: number; h: number; r: number };
@@ -34,7 +34,6 @@ type Flight = {
   from: Pose;
   at: Pose;
   to: Pose;
-  hole: string;
 };
 
 const hasSize = (el: Element) => {
@@ -65,24 +64,17 @@ const poseFrame = (p: Pose): Keyframe => ({
   height: `${p.h}px`
 });
 
-const SPLIT = FLY_MS / TOTAL_MS;
+const durationOf = (f: Flight) => FLY_MS + (f.bottom ? SLIDE_MS : SET_MS);
 
-const topFrames = (f: Flight): Keyframe[] => [
+const framesOf = (f: Flight): Keyframe[] => [
   { ...poseFrame(f.from), easing: FLY_EASE },
-  { ...poseFrame(f.at), offset: SPLIT, easing: LAND_EASE },
+  {
+    ...poseFrame(f.at),
+    offset: FLY_MS / durationOf(f),
+    easing: f.bottom ? SLIDE_EASE : SET_EASE
+  },
   poseFrame(f.to)
 ];
-
-const bottomFrames = (f: Flight, under: boolean): Keyframe[] => {
-  const before = under ? 0 : 1;
-  const after = under ? 1 : 0;
-  return [
-    { ...poseFrame(f.from), opacity: before, easing: FLY_EASE },
-    { ...poseFrame(f.at), opacity: before, offset: SPLIT },
-    { ...poseFrame(f.at), opacity: after, offset: SPLIT, easing: LAND_EASE },
-    { ...poseFrame(f.to), opacity: after }
-  ];
-};
 
 export default function DeckPut() {
   const anim = useAppSelector((state: RootState) => state.game.deckPut);
@@ -167,16 +159,12 @@ function DeckPutRun({
             dir.x ? w / Math.abs(dir.x) : Infinity,
             dir.y ? h / Math.abs(dir.y) : Infinity
           ) * SLIDE_D;
-        at = { x: d.x + dir.x * reach, y: d.y + dir.y * reach, w, h, r: TILT };
+        at = { x: d.x + dir.x * reach, y: d.y + dir.y * reach, w, h, r: 0 };
       } else {
         const u = unit(source.x - d.x, source.y - d.y, { x: 0, y: 1 });
         const k = SET_D * w;
         at = { x: d.x + u.x * k, y: d.y + u.y * k, w, h, r: 0 };
       }
-      const left = d.x - w / 2;
-      const top = d.y - h / 2;
-      const right = left + w;
-      const bottom = top + h;
       const style = deckImg ? getComputedStyle(deckImg) : null;
       next.push({
         key: target.key,
@@ -189,8 +177,7 @@ function DeckPutRun({
         edge: EDGE * w,
         from: source,
         at,
-        to,
-        hole: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
+        to
       });
     });
     if (missing.length) land(missing);
@@ -203,28 +190,11 @@ function DeckPutRun({
     const running: Animation[] = [];
     const layer = layerRef.current;
     flights.forEach((f, i) => {
-      const over = layer.querySelector(`[data-flier="${i}-over"]`);
-      const under = layer.querySelector(`[data-flier="${i}-under"]`);
-      if (f.bottom) {
-        if (over)
-          running.push(
-            over.animate(bottomFrames(f, false), {
-              duration: TOTAL_MS,
-              fill: 'both'
-            })
-          );
-        if (under)
-          running.push(
-            under.animate(bottomFrames(f, true), {
-              duration: TOTAL_MS,
-              fill: 'both'
-            })
-          );
-      } else if (over) {
+      const el = layer.querySelector(`[data-flier="${i}"]`);
+      if (el)
         running.push(
-          over.animate(topFrames(f), { duration: TOTAL_MS, fill: 'both' })
+          el.animate(framesOf(f), { duration: durationOf(f), fill: 'both' })
         );
-      }
     });
     Promise.all(running.map((a) => a.finished.catch(() => undefined))).then(
       () => {
@@ -239,10 +209,11 @@ function DeckPutRun({
 
   if (!flights || flights.length === 0) return null;
   const locale = getLanguage();
-  const flier = (f: Flight, id: string) => (
+  const flier = (f: Flight, i: number) => (
     <div
+      key={f.key}
       className={styles.flier}
-      data-flier={id}
+      data-flier={i}
       style={{
         width: f.from.w,
         height: f.from.h,
@@ -270,16 +241,7 @@ function DeckPutRun({
   );
   return (
     <div className={styles.layer} ref={layerRef} aria-hidden>
-      {flights.map((f, i) => (
-        <React.Fragment key={f.key}>
-          {f.bottom && (
-            <div className={styles.under} style={{ clipPath: f.hole }}>
-              {flier(f, `${i}-under`)}
-            </div>
-          )}
-          {flier(f, `${i}-over`)}
-        </React.Fragment>
-      ))}
+      {flights.map(flier)}
     </div>
   );
 }
