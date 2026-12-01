@@ -59,6 +59,13 @@ function ArsenalZone(prop: Displayrow) {
   );
 
   const currentPlayerID = useZonePlayerID(isPlayer);
+  const landingIds = useAppSelector(
+    (state: RootState) =>
+      state.game.arsenalFromDeck?.flights
+        .filter((f) => f.player === currentPlayerID)
+        .map((f) => f.uniqueId)
+        .join(',') ?? ''
+  );
   const flipCard =
     currentPlayerID === 1 ? arsenalFlipP1Card : arsenalFlipP2Card;
   const showFlip = !!flipCard;
@@ -72,12 +79,23 @@ function ArsenalZone(prop: Displayrow) {
       ? []
       : arsenalCards;
 
+  const landing = landingIds ? landingIds.split(',') : [];
+
   const renderCard = (card: Card, index: number) => {
     // Check if this card is currently animating
     const isAnimatingThisCard = showFlip && card.cardNumber === flipCard;
+    const landingId =
+      card.uniqueId && landing.includes(card.uniqueId)
+        ? card.uniqueId
+        : undefined;
 
     return (
-      <div key={index} className={styles.cardWrapper}>
+      <div
+        key={index}
+        className={styles.cardWrapper}
+        style={landingId ? { visibility: 'hidden' } : undefined}
+        data-deck-landing={landingId}
+      >
         {/* Hide the actual card while animation is playing */}
         {!isAnimatingThisCard && (
           <CardDisplay card={card} isPlayer={isPlayer} />
@@ -108,7 +126,11 @@ function ArsenalZone(prop: Displayrow) {
   if (hasExtraZone) {
     const slots = [cards.slice(0, 1), cards.slice(1)];
     return (
-      <div className={classNames(styles.arsenalContainer, styles.splitArsenal)}>
+      <div
+        className={classNames(styles.arsenalContainer, styles.splitArsenal)}
+        data-anim-anchor="arsenal"
+        data-player={currentPlayerID}
+      >
         {slots.map((slotCards, slot) => (
           <div key={slot} className={styles.arsenalZone}>
             {slotCards.length === 0
@@ -122,7 +144,11 @@ function ArsenalZone(prop: Displayrow) {
   }
 
   return (
-    <div className={styles.arsenalContainer}>
+    <div
+      className={styles.arsenalContainer}
+      data-anim-anchor="arsenal"
+      data-player={currentPlayerID}
+    >
       <div className={styles.arsenalZone}>
         {cards.length === 0 ? t('ZONES.ARSENAL') : cards.map(renderCard)}
         {destroySlot}

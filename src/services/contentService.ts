@@ -20,6 +20,7 @@ export interface DiscordMessage {
   embeds: any[];
   attachments: any[];
   reactions: DiscordReaction[];
+  url?: string | null;
 }
 
 export interface ContentVideo {

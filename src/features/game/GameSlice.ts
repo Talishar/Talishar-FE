@@ -36,6 +36,8 @@ import { parseBackendJson } from 'utils/parseBackendResponse';
 import { CardStack } from '../../routes/game/components/zones/permanentsZone/PermanentsZone';
 import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
+import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
+import { parseHeroFlip, heroFlipKey } from './heroFlip';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -560,6 +562,25 @@ function mergeReceivedGameState(
   // events deliberately NOT identity-preserved: identical consecutive
   // event arrays are distinct occurrences (e.g. the same animation twice)
   state.events = payload.events;
+  const deckKey = arsenalFromDeckKey(payload);
+  if (deckKey === undefined) {
+    state.arsenalFromDeck = null;
+    state.arsenalFromDeckKey = undefined;
+  } else if (deckKey !== prevGame.arsenalFromDeckKey) {
+    state.arsenalFromDeck = parseArsenalFromDeck(
+      payload,
+      prevGame.arsenalFromDeck?.id ?? 0
+    );
+    state.arsenalFromDeckKey = deckKey;
+  }
+  const flipKey = heroFlipKey(payload);
+  if (flipKey === undefined) {
+    state.heroFlip = null;
+    state.heroFlipKey = undefined;
+  } else if (flipKey !== prevGame.heroFlipKey) {
+    state.heroFlip = parseHeroFlip(payload, prevGame.heroFlip?.id ?? 0);
+    state.heroFlipKey = flipKey;
+  }
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
   for (const field of FALLBACK_GAME_INFO_FIELDS) {
@@ -1118,6 +1139,21 @@ export const gameSlice = createSlice({
     setHeroTransform: createRevealReducer('heroTransform'),
     setArsenalFlip: createRevealReducer('arsenalFlip'),
     setArsenalDestroy: createRevealReducer('arsenalDestroy'),
+    landArsenalFromDeck: (
+      state,
+      action: PayloadAction<{ id: number; uniqueIds: string[] }>
+    ) => {
+      if (state.arsenalFromDeck?.id !== action.payload.id) return;
+      const flights = state.arsenalFromDeck.flights.filter(
+        (f) => !action.payload.uniqueIds.includes(f.uniqueId)
+      );
+      state.arsenalFromDeck = flights.length
+        ? { ...state.arsenalFromDeck, flights }
+        : null;
+    },
+    landHeroFlip: (state, action: PayloadAction<{ id: number }>) => {
+      if (state.heroFlip?.id === action.payload.id) state.heroFlip = null;
+    },
     setEquipDestroy: (
       state,
       action: PayloadAction<{
@@ -1393,6 +1429,8 @@ export const {
   setHeroTransform,
   setArsenalFlip,
   setArsenalDestroy,
+  landArsenalFromDeck,
+  landHeroFlip,
   setEquipDestroy,
   clearEquipDestroy,
   setReplayStart,

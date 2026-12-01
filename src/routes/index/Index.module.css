@@ -646,28 +646,15 @@ h3 {
   color: var(--theme-text);
 }
 
-.newsHorizontalList {
+.newsLayout {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1em;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
   min-height: 240px;
 }
 
-.newsCard {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(var(--theme-on-surface-rgb), 0.07);
-  border-radius: 0;
-  padding: 1em 0.25em;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
-  height: 240px;
-  min-height: 240px;
-  overflow: hidden;
-}
-
-.newsCardSkeleton {
+.newsSkeleton {
   background: rgba(var(--theme-on-surface-rgb), 0.02);
   border-radius: 5px;
   animation: newsCardPulse 1.5s ease-in-out infinite;
@@ -675,7 +662,7 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .newsCardSkeleton {
+  .newsSkeleton {
     animation: none;
   }
 }
@@ -690,50 +677,213 @@ h3 {
   }
 }
 
-.newsCardHeader {
+.newsFeatured {
   display: flex;
-  align-items: baseline;
-  gap: 0.6em;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  scroll-margin-top: 70px;
+}
+
+.newsMeta {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.newsCardAuthor {
-  color: var(--theme-primary, #d4af37);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.newsCardDate {
-  color: #666;
+.newsDate {
+  color: var(--theme-text-muted);
   font-size: 0.8rem;
 }
 
-.newsCardContent {
-  color: var(--theme-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
+.newsFeaturedTitle {
   margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  line-clamp: 3;
+  color: var(--theme-text);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.newsByline {
+  color: var(--theme-text-muted);
+  font-size: 0.8rem;
+}
+
+.newsAuthor {
+  color: var(--theme-primary, #d4af37);
+  font-weight: 600;
+}
+
+.newsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 22rem;
   overflow: hidden;
+  color: var(--theme-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
-.newsCardExpanded {
-  height: auto;
+.newsBodyClamped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
 }
 
-.newsCardContentExpanded {
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: none;
-  overflow: visible;
+.newsBodyExpanded {
+  max-height: none;
+}
+
+.newsBody p,
+.newsBody ul {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.newsBody ul {
+  padding-left: 1.2rem;
+}
+
+.newsBody li {
+  margin: 0 0 0.3rem;
+  list-style: disc;
+}
+
+.newsBody a {
+  color: var(--theme-primary, #d4af37);
+}
+
+.newsBody strong {
+  color: var(--theme-text);
+}
+
+.newsBodyHeading {
+  margin: 0.4rem 0 0;
+  color: var(--theme-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.newsBodyHeading:first-child {
+  margin-top: 0;
+}
+
+.newsActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.newsDiscordLink {
+  color: var(--theme-primary, #d4af37);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.newsDiscordLink:hover {
+  text-decoration: underline;
+}
+
+.newsDiscordLink:focus-visible {
+  outline: 1px solid var(--theme-primary, #d4af37);
+  outline-offset: 2px;
+}
+
+.newsList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.newsListLabel {
+  padding: 0 0.75rem 0.5rem;
+  border-bottom: 1px solid rgba(var(--theme-on-surface-rgb), 0.07);
+  color: var(--theme-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Reset pico's full-width button styling to a plain list row. */
+.newsListItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 0.75rem;
+  border: none;
+  border-bottom: 1px solid rgba(var(--theme-on-surface-rgb), 0.07);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.newsListItem:hover {
+  background: rgba(var(--theme-on-surface-rgb), 0.03);
+}
+
+.newsListItem[aria-current='true'] {
+  background: rgba(var(--theme-on-surface-rgb), 0.06);
+}
+
+.newsListItem:focus-visible {
+  outline: 1px solid var(--theme-text-muted);
+  outline-offset: -1px;
+}
+
+.newsListTop {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--theme-text-muted);
+  font-size: 0.75rem;
+}
+
+.newsListAuthor {
+  max-width: 45%;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.newsListTitle {
+  color: var(--theme-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.newsUnreadDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--theme-primary, #d4af37);
 }
 
 .newsCardTopic {
   --topic-color: #8a919a;
-  align-self: flex-start;
+  flex: none;
   padding: 0.15em 0.55em;
   border-radius: 5px;
   background: color-mix(in srgb, var(--topic-color) 18%, transparent);
@@ -797,8 +947,6 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35em;
-  margin-top: auto;
-  padding-top: 0.25em;
 }
 
 .newsCardReaction {
@@ -822,12 +970,24 @@ h3 {
 }
 
 @media (max-width: 768px) {
-  .newsHorizontalList {
+  .newsLayout {
     grid-template-columns: 1fr;
-    min-height: calc(720px + 2em);
+    gap: 1.5rem;
+  }
+
+  .newsFeatured {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(var(--theme-on-surface-rgb), 0.07);
+  }
+
+  .newsFeaturedTitle {
+    font-size: 1.15rem;
+  }
+
+  .newsListItem {
+    min-height: 44px;
   }
 }
-
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   .contentSectionSignedIn {
     padding-top: 86px;

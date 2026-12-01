@@ -692,6 +692,7 @@
     "PLAY": "プレイ",
     "PROFILE": "プロフィール",
     "REPLAYS": "リプレイ",
+    "ROGUELIKE": "ローグライク",
     "SETTINGS": "設定",
     "SIGN_UP": "新規登録",
     "SUPPORT_US": "Support Us!",
@@ -1439,9 +1440,13 @@
       "MOBILE": "モバイル",
       "UPDATE": "アップデート"
     },
-    "TITLE": "Talisharのリリースノート",
+    "TITLE": "リリースノート",
     "VIEW_ALL": "すべて表示",
-    "CODED_CARDS": "新セット：実装済みカード"
+    "CODED_CARDS": "新セット：実装済みカード",
+    "BY": "投稿者",
+    "NEW": "新着",
+    "OPEN_ON_DISCORD": "Discordで開く",
+    "RECENT": "最近"
   },
   "OPEN_GAME": {
     "JOIN": "参加",

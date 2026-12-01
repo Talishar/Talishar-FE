@@ -818,6 +818,7 @@
     "PLAY": "Play",
     "PROFILE": "Profile",
     "REPLAYS": "Replays",
+    "ROGUELIKE": "Roguelike",
     "SETTINGS": "Settings",
     "SIGN_UP": "Sign up",
     "SUPPORT_US": "Support Us!",
@@ -1910,8 +1911,12 @@
       "MOBILE": "Mobile",
       "UPDATE": "Update"
     },
-    "TITLE": "Talishar Release Notes",
-    "VIEW_ALL": "View all"
+    "TITLE": "Release Notes",
+    "VIEW_ALL": "View all",
+    "BY": "by",
+    "NEW": "New",
+    "OPEN_ON_DISCORD": "Open on Discord",
+    "RECENT": "Recent"
   },
   "OPEN_GAME": {
     "JOIN": "Join",
