@@ -97,7 +97,15 @@ export const DeckZone = React.memo((prop: Displayrow) => {
   );
 
   if (deckCards === undefined || deckCards === 0) {
-    return <div className={styles.deckZone}>{t('ZONES.DECK')}</div>;
+    return (
+      <div
+        className={styles.deckZone}
+        data-anim-anchor="deck"
+        data-player={currentDeckPlayerID}
+      >
+        {t('ZONES.DECK')}
+      </div>
+    );
   }
 
   const deckZoneDisplay = () => {
@@ -117,7 +125,12 @@ export const DeckZone = React.memo((prop: Displayrow) => {
   };
 
   return (
-    <div className={styles.deckZone} onClick={deckZoneDisplay}>
+    <div
+      className={styles.deckZone}
+      onClick={deckZoneDisplay}
+      data-anim-anchor="deck"
+      data-player={currentDeckPlayerID}
+    >
       <div className={styles.zoneStack}>
         {/* Render background layers for 3D effect - only on desktop */}
         {!isMobileOrTablet &&

@@ -692,6 +692,7 @@
     "PLAY": "游玩",
     "PROFILE": "个人资料",
     "REPLAYS": "回放",
+    "ROGUELIKE": "肉鸽模式",
     "SETTINGS": "设置",
     "SIGN_UP": "注册",
     "SUPPORT_US": "支持我们！",
@@ -1439,9 +1440,13 @@
       "MOBILE": "移动端",
       "UPDATE": "更新"
     },
-    "TITLE": "Talishar 发布说明",
+    "TITLE": "发布说明",
     "VIEW_ALL": "查看全部 ",
-    "CODED_CARDS": "新系列：已实现卡牌"
+    "CODED_CARDS": "新系列：已实现卡牌",
+    "BY": "作者",
+    "NEW": "新",
+    "OPEN_ON_DISCORD": "在 Discord 中打开",
+    "RECENT": "最近"
   },
   "OPEN_GAME": {
     "JOIN": "加入",

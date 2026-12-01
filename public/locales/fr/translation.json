@@ -704,6 +704,7 @@
     "PLAY": "Jouer",
     "PROFILE": "Profil",
     "REPLAYS": "Rediffusions",
+    "ROGUELIKE": "Roguelike",
     "SETTINGS": "Paramètres",
     "SIGN_UP": "S'inscrire",
     "SUPPORT_US": "Supportez-nous!",
@@ -794,7 +795,7 @@
     "NO_DECK_MATCH": "Aucun deck ne correspond",
     "SEARCH_DECKS": "Rechercher un deck",
     "IMPORT_URL": "Importer une URL",
-    "DECK_URL_SOURCES_PLACEHOLDER": "Deck URL",    
+    "DECK_URL_SOURCES_PLACEHOLDER": "Deck URL",
     "SAVE_TO_FAVORITES": "Enregistrer le deck dans les favoris",
     "NO_SAVED_DECKS": "Aucun deck enregistré",
     "NO_BAZAAR_DECKS": "Aucun deck FaB Bazaar trouvé",
@@ -1474,9 +1475,13 @@
       "MOBILE": "Mobile",
       "UPDATE": "Mise à jour"
     },
-    "TITLE": "Notes de version de Talishar",
+    "TITLE": "Notes de version",
     "VIEW_ALL": "Tout voir ",
-    "CODED_CARDS": "Nouvelles extensions : cartes codées"
+    "CODED_CARDS": "Nouvelles extensions : cartes codées",
+    "BY": "par",
+    "NEW": "Nouveau",
+    "OPEN_ON_DISCORD": "Ouvrir sur Discord",
+    "RECENT": "Récentes"
   },
   "OPEN_GAME": {
     "JOIN": "Rejoindre",
