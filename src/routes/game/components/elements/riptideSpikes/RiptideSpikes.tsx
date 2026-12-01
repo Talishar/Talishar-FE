@@ -156,7 +156,8 @@ function RiptideSpikesRun({
       {rows.map((r) => {
         const half = (r.size * THICKNESS) / 2;
         const step = r.width / COUNT;
-        const gradientId = `riptide-spikes-${anim.id}-${r.player}`;
+        const litId = `riptide-spikes-lit-${anim.id}-${r.player}`;
+        const shadeId = `riptide-spikes-shade-${anim.id}-${r.player}`;
         return (
           <svg
             key={r.player}
@@ -170,16 +171,16 @@ function RiptideSpikesRun({
             viewBox={`${-half} ${-r.height} ${r.width + 2 * half} ${r.height}`}
           >
             <defs>
-              <linearGradient
-                id={gradientId}
-                gradientUnits="userSpaceOnUse"
-                x1={0}
-                y1={0}
-                x2={0}
-                y2={-r.height}
-              >
-                <stop offset={0} stopColor={PALETTE[1]} />
-                <stop offset={0.4} stopColor={PALETTE[2]} />
+              <linearGradient id={litId} x1={0} y1={1} x2={0} y2={0}>
+                <stop offset={0} stopColor={PALETTE[0]} />
+                <stop offset={0.35} stopColor={PALETTE[1]} />
+                <stop offset={0.8} stopColor={PALETTE[2]} />
+                <stop offset={1} stopColor={PALETTE[3]} />
+              </linearGradient>
+              <linearGradient id={shadeId} x1={0} y1={1} x2={0} y2={0}>
+                <stop offset={0} stopColor={PALETTE[0]} />
+                <stop offset={0.25} stopColor={PALETTE[0]} />
+                <stop offset={0.65} stopColor={PALETTE[1]} />
                 <stop offset={1} stopColor={PALETTE[2]} />
               </linearGradient>
             </defs>
@@ -187,24 +188,23 @@ function RiptideSpikesRun({
               const cx = (i + 0.5) * step;
               const hh = r.height * HEIGHTS[i % HEIGHTS.length];
               const tip = cx + half * 0.15;
+              const ridge = cx + half * 0.1;
               return (
                 <g key={i} className={styles.spike} data-spike={i}>
                   <path
                     d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
-                    fill={`url(#${gradientId})`}
-                    stroke={PALETTE[0]}
-                    strokeWidth={0.01 * r.size}
-                    strokeLinejoin="round"
+                    fill={`url(#${shadeId})`}
                   />
-                  <line
-                    x1={cx - half * 0.45}
-                    y1={-0.04 * hh}
-                    x2={tip - half * 0.08}
-                    y2={-0.9 * hh}
-                    stroke={PALETTE[3]}
-                    strokeWidth={0.009 * r.size}
-                    strokeLinecap="round"
-                    opacity={0.85}
+                  <path
+                    d={`M${cx - half} 0 L${tip} ${-hh} L${ridge} 0Z`}
+                    fill={`url(#${litId})`}
+                  />
+                  <path
+                    d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
+                    fill="none"
+                    stroke={PALETTE[0]}
+                    strokeWidth={0.008 * r.size}
+                    strokeLinejoin="round"
                   />
                 </g>
               );
