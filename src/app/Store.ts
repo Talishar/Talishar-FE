@@ -4,6 +4,7 @@ import type { PreloadedState } from '@reduxjs/toolkit';
 import { apiSlice, rtkQueryErrorToaster } from '../features/api/apiSlice';
 import authReducer from 'features/auth/authSlice';
 import optionReducer from 'features/options/optionsSlice';
+import { deckPutSnapshot } from 'features/game/deckPutSources';
 
 export const store = configureStore({
   reducer: {
@@ -13,7 +14,11 @@ export const store = configureStore({
     settings: optionReducer
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat([rtkQueryErrorToaster, apiSlice.middleware])
+    getDefaultMiddleware().concat([
+      deckPutSnapshot,
+      rtkQueryErrorToaster,
+      apiSlice.middleware
+    ])
 });
 
 export const globalInitialState = store.getState();
@@ -28,6 +33,7 @@ export const setupStore = (preloadedState?: PreloadedState<RootState>) => {
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat([
+        deckPutSnapshot,
         rtkQueryErrorToaster,
         apiSlice.middleware
       ]),

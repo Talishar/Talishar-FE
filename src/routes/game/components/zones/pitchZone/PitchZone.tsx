@@ -8,6 +8,7 @@ import PitchDisplay from '../../elements/pitchDisplay/PitchDisplay';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 
 const PITCH_ANIMATE = { y: 0 };
 const PITCH_TRANSITION = { ease: 'easeIn', duration: 0.2 };
@@ -28,6 +29,7 @@ const PITCH_CARD_INITIALS = [
 
 function PitchZone(prop: Displayrow) {
   const { isPlayer } = prop;
+  const zonePlayerID = useZonePlayerID(isPlayer);
   const { DisplayRow } = prop;
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
@@ -55,7 +57,13 @@ function PitchZone(prop: Displayrow) {
   ) {
     return (
       <>
-        <div className={styles.pitchZone}>{t('ZONES.PITCH')}</div>
+        <div
+          className={styles.pitchZone}
+          data-anim-anchor="pitch"
+          data-player={zonePlayerID}
+        >
+          {t('ZONES.PITCH')}
+        </div>
       </>
     );
   }
@@ -82,7 +90,12 @@ function PitchZone(prop: Displayrow) {
   const pitchOrder = pitchZone ? pitchZone.slice(-4).reverse() : [];
 
   return (
-    <div className={styles.pitchZone} onClick={pitchZoneDisplay}>
+    <div
+      className={styles.pitchZone}
+      onClick={pitchZoneDisplay}
+      data-anim-anchor="pitch"
+      data-player={zonePlayerID}
+    >
       <AnimatePresence>
         {pitchOrder.map((card, ix) => {
           return (

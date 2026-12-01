@@ -95,6 +95,7 @@ function ArsenalZone(prop: Displayrow) {
         className={styles.cardWrapper}
         style={landingId ? { visibility: 'hidden' } : undefined}
         data-deck-landing={landingId}
+        data-arsenal-index={index}
       >
         {/* Hide the actual card while animation is playing */}
         {!isAnimatingThisCard && (
