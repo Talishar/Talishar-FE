@@ -13,7 +13,8 @@ import { createPortal } from 'react-dom';
 import styles from './ReplayPanel.module.css';
 import { toast } from 'react-hot-toast';
 import { PROCESS_INPUT } from 'appConstants';
-import { MdClose, MdShare, MdSwapVert } from 'react-icons/md';
+import { MdClose, MdFileDownload, MdShare, MdSwapVert } from 'react-icons/md';
+import { downloadReplay } from 'utils/downloadReplay';
 import { useTranslation } from 'react-i18next';
 import { useCookies } from 'react-cookie';
 import {
@@ -136,6 +137,7 @@ function ReplayContent({
     useCookieString(MUTE_REPLAY_SOUNDS_COOKIE) === 'true';
   const [, setCookie] = useCookies([MUTE_REPLAY_SOUNDS_COOKIE]);
   const [shareReplay, { isLoading: isSharing }] = useShareReplayMutation();
+  const [isDownloading, setIsDownloading] = useState(false);
   const [reloadReplay, { isLoading: isReloadingReplay }] =
     useLoadReplayMutation();
   const { data: savedTurnsData } = useGetReplayTurnsQuery(gameInfo.gameID, {
@@ -346,6 +348,19 @@ function ReplayContent({
       toast.success(t('SHARE_REPLAY.COPIED'));
     } catch {
       window.prompt(t('SHARE_REPLAY.COPY_PROMPT'), shareUrl);
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!gameInfo?.replayNumber)
+      return toast.error(t('REPLAY_PANEL.REPLAY_NUMBER_MISSING'));
+    setIsDownloading(true);
+    try {
+      await downloadReplay(gameInfo.replayNumber);
+    } catch (err: any) {
+      toast.error(err?.message || t('DOWNLOAD_REPLAY.FAILED'));
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -589,6 +604,19 @@ function ReplayContent({
             {isSharing
               ? t('MATCH_REVIEW.SHARING')
               : t('MATCH_REVIEW.SHARE_REPLAY')}
+          </button>
+        )}
+        {gameInfo?.replayNumber && (
+          <button
+            className={styles.actionButton}
+            onClick={handleDownload}
+            disabled={isDownloading}
+            title={t('DOWNLOAD_REPLAY.TITLE')}
+          >
+            <MdFileDownload />{' '}
+            {isDownloading
+              ? t('DOWNLOAD_REPLAY.DOWNLOADING')
+              : t('DOWNLOAD_REPLAY.BUTTON')}
           </button>
         )}
       </div>

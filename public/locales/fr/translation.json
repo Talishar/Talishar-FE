@@ -2519,6 +2519,13 @@
     "UNPREVENTABLE": "Imprévenable",
     "REQUIRED_EQUIPMENT_BLOCK": "Le maillon de chaîne doit être défendu avec au moins {{count}} équipement(s)"
   },
+  "DOWNLOAD_REPLAY": {
+    "BUTTON": "Télécharger le replay",
+    "DOWNLOADING": "Téléchargement…",
+    "TITLE": "Télécharger ce replay sous forme de fichier",
+    "ARIA": "Télécharger le replay n°{{number}}",
+    "FAILED": "Échec du téléchargement du replay."
+  },
   "SHARE_REPLAY": {
     "COPIED": "Lien de partage copié dans le presse-papiers !",
     "COPY_PROMPT": "Copiez ce lien de partage du replay :",

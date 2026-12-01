@@ -2447,6 +2447,13 @@
     "UNPREVENTABLE": "无法防止",
     "REQUIRED_EQUIPMENT_BLOCK": "此连锁环节必须用至少 {{count}} 件装备防御"
   },
+  "DOWNLOAD_REPLAY": {
+    "BUTTON": "下载回放",
+    "DOWNLOADING": "正在下载…",
+    "TITLE": "将此回放下载为文件",
+    "ARIA": "下载回放 #{{number}}",
+    "FAILED": "下载回放失败。"
+  },
   "SHARE_REPLAY": {
     "COPIED": "分享链接已复制到剪贴板！",
     "COPY_PROMPT": "复制此回放分享链接：",
