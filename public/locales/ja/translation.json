@@ -2442,6 +2442,13 @@
     "UNPREVENTABLE": "軽減不可",
     "REQUIRED_EQUIPMENT_BLOCK": "このチェーンリンクは装備{{count}}個以上で防御しなければなりません"
   },
+  "DOWNLOAD_REPLAY": {
+    "BUTTON": "リプレイをダウンロード",
+    "DOWNLOADING": "ダウンロードしています…",
+    "TITLE": "このリプレイをファイルとしてダウンロード",
+    "ARIA": "リプレイ#{{number}}をダウンロード",
+    "FAILED": "リプレイのダウンロードに失敗しました。"
+  },
   "SHARE_REPLAY": {
     "COPIED": "共有リンクをクリップボードにコピーしました！",
     "COPY_PROMPT": "このリプレイの共有リンクをコピーしてください：",

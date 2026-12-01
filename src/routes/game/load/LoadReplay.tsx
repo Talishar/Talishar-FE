@@ -16,6 +16,7 @@ import { FaPlay, FaRegStar, FaSave, FaStar } from 'react-icons/fa';
 import {
   MdDeleteOutline,
   MdGridView,
+  MdFileDownload,
   MdOutlineStickyNote2,
   MdShare,
   MdStickyNote2,
@@ -41,6 +42,7 @@ import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { generateCroppedImageUrl, heroCropFocusStyle } from 'utils/cropImages';
 import SaveNoteModal from 'components/SaveNoteModal/SaveNoteModal';
+import { downloadReplay } from 'utils/downloadReplay';
 
 const LoadReplay = () => {
   const { t } = useTranslation();
@@ -311,6 +313,9 @@ const ReplayGame = () => {
     useSetReplayFavoriteMutation();
   const [shareReplay, { isLoading: isSharing }] = useShareReplayMutation();
   const [deleteReplay] = useDeleteReplayMutation();
+  const [downloadingReplayNumber, setDownloadingReplayNumber] = useState<
+    number | null
+  >(null);
   const [deletingReplayNumber, setDeletingReplayNumber] = useState<
     number | null
   >(null);
@@ -534,6 +539,18 @@ const ReplayGame = () => {
       toast.error(t('LOAD_REPLAY.FAVORITE_UPDATE_FAILED'));
     }
   };
+  const downloadSavedReplay = async (replay: SavedReplay) => {
+    setDownloadingReplayNumber(replay.replayNumber);
+    try {
+      await downloadReplay(replay.replayNumber);
+    } catch (error) {
+      toast.error(
+        (error instanceof Error && error.message) || t('DOWNLOAD_REPLAY.FAILED')
+      );
+    } finally {
+      setDownloadingReplayNumber(null);
+    }
+  };
   const shareSavedReplay = async (replay: SavedReplay) => {
     let shareUrl: string;
     try {
@@ -717,6 +734,20 @@ const ReplayGame = () => {
           >
             <MdShare />
           </button>
+          {!isSnapshot && (
+            <button
+              type="button"
+              className={styles.shareButton}
+              onClick={() => downloadSavedReplay(entry)}
+              disabled={downloadingReplayNumber !== null}
+              aria-label={t('DOWNLOAD_REPLAY.ARIA', {
+                number: entry.replayNumber
+              })}
+              title={t('DOWNLOAD_REPLAY.TITLE')}
+            >
+              <MdFileDownload />
+            </button>
+          )}
           <button
             type="button"
             className={styles.deleteButton}

@@ -509,6 +509,7 @@ export const URL_END_POINT = {
   GET_SYSTEM_MESSAGE: 'APIs/GetSystemMessage.php',
   GET_LAST_ACTIVE_GAME: 'APIs/GetLastActiveGame.php',
   SHARE_REPLAY: 'APIs/ShareReplay.php',
+  DOWNLOAD_REPLAY: 'APIs/DownloadReplay.php',
   CREATE_SHARED_REPLAY_GAME: 'APIs/CreateSharedReplayGame.php',
   CREATE_SNAPSHOT_GAME: 'APIs/CreateSnapshotGame.php',
   JOIN_SNAPSHOT_GAME: 'APIs/JoinSnapshotGame.php',

@@ -2823,6 +2823,13 @@
     "UNPREVENTABLE": "Unpreventable",
     "REQUIRED_EQUIPMENT_BLOCK": "Chain link must be defended with at least {{count}} equipment"
   },
+  "DOWNLOAD_REPLAY": {
+    "BUTTON": "Download replay",
+    "DOWNLOADING": "Downloading…",
+    "TITLE": "Download this replay as a file",
+    "ARIA": "Download Replay #{{number}}",
+    "FAILED": "Failed to download replay."
+  },
   "SHARE_REPLAY": {
     "COPIED": "Share link copied to clipboard!",
     "COPY_PROMPT": "Copy this replay share link:",
