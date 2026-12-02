@@ -15,6 +15,7 @@ import { getCardPreview } from '../../elements/cardPortal/cardPreviewStore';
 import { useFannedHand } from '../playerHand/useFannedHand';
 import { useShowsLandscapeFan } from '../playerHand/useShowsLandscapeFan';
 import { FAN_OPPONENT_HAND_MIN_STEP_PX } from '../playerHand/fanLayout';
+import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 
 const CARD_GAP = 5; // matches the flex gap in HandZone.module.css
 const ZONE_MAX_WIDTH = 0.6; // matches max-width: 60% in HandZone.module.css
@@ -26,6 +27,7 @@ const EMPTY_HAND_LAYOUT: HandLayout = { isOverflowing: false, overlap: 0 };
 const HandZone = React.memo(function HandZone(prop: Player) {
   const { t } = useTranslation();
   const { isPlayer } = prop;
+  const zonePlayerID = useZonePlayerID(isPlayer);
   const dispatch = useAppDispatch();
 
   const revealedHandCards = useAppSelector(
@@ -172,6 +174,8 @@ const HandZone = React.memo(function HandZone(prop: Player) {
     <div
       className={classNames(displayRow, { [styles.compact]: compactActive })}
       ref={zoneRef}
+      data-anim-anchor="hand"
+      data-player={zonePlayerID}
       style={
         compactActive
           ? ({ '--hand-overlap': `${overlap}px` } as React.CSSProperties)

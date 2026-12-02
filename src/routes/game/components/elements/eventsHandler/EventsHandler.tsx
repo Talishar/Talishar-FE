@@ -492,6 +492,15 @@ export const EventsHandler = React.memo(() => {
               event.eventValue !== undefined
                 ? event.eventValue.split(',')[1]
                 : '';
+            const animated = events.some((e) => {
+              const parts = (e.eventValue ?? '').split(':');
+              return (
+                e.eventType === 'DECK_PUT' &&
+                parts[5] === 'BOTTOM' &&
+                Number(parts[4]) === PlayerAddingCard
+              );
+            });
+            if (animated) continue;
             dispatch(
               setAddBotDeck({
                 playerId: PlayerAddingCard,

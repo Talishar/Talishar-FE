@@ -37,6 +37,7 @@ import { CardStack } from '../../routes/game/components/zones/permanentsZone/Per
 import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
+import { parseDeckPut, deckPutKey } from './deckPut';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
 import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
 
@@ -573,6 +574,14 @@ function mergeReceivedGameState(
       prevGame.arsenalFromDeck?.id ?? 0
     );
     state.arsenalFromDeckKey = deckKey;
+  }
+  const putKey = deckPutKey(payload);
+  if (putKey === undefined) {
+    state.deckPut = null;
+    state.deckPutKey = undefined;
+  } else if (putKey !== prevGame.deckPutKey) {
+    state.deckPut = parseDeckPut(payload, prevGame.deckPut?.id ?? 0);
+    state.deckPutKey = putKey;
   }
   const flipKey = heroFlipKey(payload);
   if (flipKey === undefined) {
@@ -1163,6 +1172,16 @@ export const gameSlice = createSlice({
         ? { ...state.arsenalFromDeck, flights }
         : null;
     },
+    landDeckPut: (
+      state,
+      action: PayloadAction<{ id: number; keys: string[] }>
+    ) => {
+      if (state.deckPut?.id !== action.payload.id) return;
+      const flights = state.deckPut.flights.filter(
+        (f) => !action.payload.keys.includes(f.key)
+      );
+      state.deckPut = flights.length ? { ...state.deckPut, flights } : null;
+    },
     landHeroFlip: (state, action: PayloadAction<{ id: number }>) => {
       if (state.heroFlip?.id === action.payload.id) state.heroFlip = null;
     },
@@ -1446,6 +1465,7 @@ export const {
   setArsenalFlip,
   setArsenalDestroy,
   landArsenalFromDeck,
+  landDeckPut,
   landHeroFlip,
   landRiptideSpikes,
   setEquipDestroy,

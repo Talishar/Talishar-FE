@@ -17,6 +17,7 @@ import EffectArrivals from '../elements/effects/EffectArrivals';
 import ArsenalFromDeck from '../elements/arsenalFromDeck/ArsenalFromDeck';
 import HeroFlip from '../elements/heroFlip/HeroFlip';
 import RiptideSpikes from '../elements/riptideSpikes/RiptideSpikes';
+import DeckPut from '../elements/deckPut/DeckPut';
 import { useLeftHanded } from 'features/settings/handedness';
 
 export interface playAreaDimensions {
@@ -40,6 +41,7 @@ export const Board = React.memo(function Board() {
         <ArsenalFromDeck />
         <HeroFlip />
         <RiptideSpikes />
+        <DeckPut />
         <AmbientParticles />
         <ManualModePanel />
         <OpponentBoardGrid swapPlayers={isSpectatorViewingPlayer2} />
@@ -64,6 +66,7 @@ export const Board = React.memo(function Board() {
       <ArsenalFromDeck />
       <HeroFlip />
       <RiptideSpikes />
+      <DeckPut />
       <GridBoard />
     </>
   );
