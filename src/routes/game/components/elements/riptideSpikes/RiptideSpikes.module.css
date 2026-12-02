@@ -13,5 +13,5 @@
 .spike {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transform: scale(1, 0);
+  transform: translateY(100%);
 }

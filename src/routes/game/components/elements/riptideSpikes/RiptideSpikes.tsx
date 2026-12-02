@@ -13,28 +13,31 @@ const THICKNESS = 0.09;
 const OFFSET = 0.02;
 const HEIGHTS = [1, 0.78, 0.93, 0.7, 0.97, 0.84, 0.74, 0.9];
 const PALETTE = ['#2a0607', '#6f0000', '#af1518', '#d24a4e'];
-const THRUST_MS = 130;
-const HOLD_MS = 140;
-const SINK_MS = 100;
-const STAGGER_MS = 14;
-const PEEK = 0.2;
-const NARROW = 0.72;
+const RISE_MS = 80;
+const HOLD_MS = 200;
+const SLIDE_MS = 160;
+const PAUSE_MS = 100;
+const DURATION = RISE_MS + HOLD_MS + 2 * SLIDE_MS + PAUSE_MS;
+const at = (ms: number) => ms / DURATION;
 
-const THRUST_FRAMES: Keyframe[] = [
-  { transform: 'scale(1, 0)', easing: 'ease-out' },
-  { transform: `scale(1, ${PEEK})`, offset: 0.27, easing: 'ease-in-out' },
+const FRAMES: Keyframe[] = [
+  { transform: 'translateY(100%)', easing: 'ease-out' },
+  { transform: 'translateY(0)', offset: at(RISE_MS) },
   {
-    transform: `scale(1, ${PEEK * 0.35})`,
-    offset: 0.47,
-    easing: 'cubic-bezier(.2, .8, .3, 1)'
+    transform: 'translateY(0)',
+    offset: at(RISE_MS + HOLD_MS),
+    easing: 'ease-in-out'
   },
-  { transform: `scale(${NARROW}, 1)`, offset: 0.85 },
-  { transform: 'scale(1, 1)' }
-];
-
-const SINK_FRAMES: Keyframe[] = [
-  { transform: 'scale(1, 1)' },
-  { transform: `scale(${(1 + NARROW) / 2}, 0)` }
+  {
+    transform: 'translateY(50%)',
+    offset: at(RISE_MS + HOLD_MS + SLIDE_MS)
+  },
+  {
+    transform: 'translateY(50%)',
+    offset: at(RISE_MS + HOLD_MS + SLIDE_MS + PAUSE_MS),
+    easing: 'ease-in'
+  },
+  { transform: 'translateY(100%)' }
 ];
 
 type Row = {
@@ -124,19 +127,8 @@ function RiptideSpikesRun({
     layerRef.current
       .querySelectorAll<SVGGElement>('[data-spike]')
       .forEach((g) => {
-        const delay = Number(g.dataset.spike) * STAGGER_MS;
         running.push(
-          g.animate(THRUST_FRAMES, {
-            duration: THRUST_MS,
-            delay,
-            fill: 'forwards'
-          }),
-          g.animate(SINK_FRAMES, {
-            duration: SINK_MS,
-            delay: delay + THRUST_MS + HOLD_MS,
-            easing: 'ease-in',
-            fill: 'forwards'
-          })
+          g.animate(FRAMES, { duration: DURATION, fill: 'forwards' })
         );
       });
     Promise.all(running.map((a) => a.finished.catch(() => undefined))).then(
@@ -158,6 +150,7 @@ function RiptideSpikesRun({
         const step = r.width / COUNT;
         const litId = `riptide-spikes-lit-${anim.id}-${r.player}`;
         const shadeId = `riptide-spikes-shade-${anim.id}-${r.player}`;
+        const clipId = `riptide-spikes-clip-${anim.id}-${r.player}`;
         return (
           <svg
             key={r.player}
@@ -183,32 +176,42 @@ function RiptideSpikesRun({
                 <stop offset={0.65} stopColor={PALETTE[1]} />
                 <stop offset={1} stopColor={PALETTE[2]} />
               </linearGradient>
+              <clipPath id={clipId}>
+                <rect
+                  x={-2 * half}
+                  y={-2 * r.height}
+                  width={r.width + 4 * half}
+                  height={2 * r.height}
+                />
+              </clipPath>
             </defs>
-            {Array.from({ length: COUNT }, (_, i) => {
-              const cx = (i + 0.5) * step;
-              const hh = r.height * HEIGHTS[i % HEIGHTS.length];
-              const tip = cx + half * 0.15;
-              const ridge = cx + half * 0.1;
-              return (
-                <g key={i} className={styles.spike} data-spike={i}>
-                  <path
-                    d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
-                    fill={`url(#${shadeId})`}
-                  />
-                  <path
-                    d={`M${cx - half} 0 L${tip} ${-hh} L${ridge} 0Z`}
-                    fill={`url(#${litId})`}
-                  />
-                  <path
-                    d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
-                    fill="none"
-                    stroke={PALETTE[0]}
-                    strokeWidth={0.008 * r.size}
-                    strokeLinejoin="round"
-                  />
-                </g>
-              );
-            })}
+            <g clipPath={`url(#${clipId})`}>
+              {Array.from({ length: COUNT }, (_, i) => {
+                const cx = (i + 0.5) * step;
+                const hh = r.height * HEIGHTS[i % HEIGHTS.length];
+                const tip = cx + half * 0.15;
+                const ridge = cx + half * 0.1;
+                return (
+                  <g key={i} className={styles.spike} data-spike={i}>
+                    <path
+                      d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
+                      fill={`url(#${shadeId})`}
+                    />
+                    <path
+                      d={`M${cx - half} 0 L${tip} ${-hh} L${ridge} 0Z`}
+                      fill={`url(#${litId})`}
+                    />
+                    <path
+                      d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
+                      fill="none"
+                      stroke={PALETTE[0]}
+                      strokeWidth={0.008 * r.size}
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                );
+              })}
+            </g>
           </svg>
         );
       })}
