@@ -5,14 +5,12 @@ import { landRiptideSpikes } from 'features/game/GameSlice';
 import { RiptideSpikes as RiptideSpikesAnim } from 'features/game/riptideSpikes';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
+import spikesImg from 'img/elements/riptideSpikes.webp';
 import styles from './RiptideSpikes.module.css';
 
-const COUNT = 10;
 const HEIGHT = 0.55;
-const THICKNESS = 0.09;
+const OVERHANG = 0.05;
 const OFFSET = 0.02;
-const HEIGHTS = [1, 0.78, 0.93, 0.7, 0.97, 0.84, 0.74, 0.9];
-const PALETTE = ['#2a0607', '#6f0000', '#af1518', '#d24a4e'];
 const RISE_MS = 80;
 const HOLD_MS = 200;
 const EASE_MS = 300;
@@ -43,7 +41,6 @@ type Row = {
   top: number;
   width: number;
   height: number;
-  size: number;
 };
 
 const hasSize = (el: Element) => {
@@ -100,14 +97,12 @@ function RiptideSpikesRun({
       if (!rect) return;
       const size = rect.width;
       const height = size * HEIGHT;
-      const offset = size * OFFSET;
       next.push({
         player,
-        left: rect.left,
-        top: rect.bottom + offset - height,
-        width: rect.width,
-        height,
-        size
+        left: rect.left - size * OVERHANG,
+        top: rect.bottom + size * OFFSET - height,
+        width: size * (1 + 2 * OVERHANG),
+        height
       });
     });
     if (next.length === 0) {
@@ -121,18 +116,22 @@ function RiptideSpikesRun({
     if (!rows || !layerRef.current) return;
     let cancelled = false;
     const running: Animation[] = [];
-    layerRef.current
-      .querySelectorAll<SVGGElement>('[data-spike]')
-      .forEach((g) => {
-        running.push(
-          g.animate(FRAMES, { duration: DURATION, fill: 'forwards' })
+    const imgs = Array.from(layerRef.current.querySelectorAll('img'));
+    Promise.all(imgs.map((img) => img.decode().catch(() => undefined)))
+      .then(() => {
+        if (cancelled) return;
+        imgs.forEach((img) =>
+          running.push(
+            img.animate(FRAMES, { duration: DURATION, fill: 'forwards' })
+          )
         );
-      });
-    Promise.all(running.map((a) => a.finished.catch(() => undefined))).then(
-      () => {
+        return Promise.all(
+          running.map((a) => a.finished.catch(() => undefined))
+        );
+      })
+      .then(() => {
         if (!cancelled) land();
-      }
-    );
+      });
     return () => {
       cancelled = true;
       running.forEach((a) => a.cancel());
@@ -142,76 +141,15 @@ function RiptideSpikesRun({
   if (!rows) return null;
   return (
     <div className={styles.layer} ref={layerRef} aria-hidden>
-      {rows.map((r) => {
-        const half = (r.size * THICKNESS) / 2;
-        const step = r.width / COUNT;
-        const litId = `riptide-spikes-lit-${anim.id}-${r.player}`;
-        const shadeId = `riptide-spikes-shade-${anim.id}-${r.player}`;
-        const clipId = `riptide-spikes-clip-${anim.id}-${r.player}`;
-        return (
-          <svg
-            key={r.player}
-            className={styles.row}
-            style={{
-              left: r.left - half,
-              top: r.top,
-              width: r.width + 2 * half,
-              height: r.height
-            }}
-            viewBox={`${-half} ${-r.height} ${r.width + 2 * half} ${r.height}`}
-          >
-            <defs>
-              <linearGradient id={litId} x1={0} y1={1} x2={0} y2={0}>
-                <stop offset={0} stopColor={PALETTE[0]} />
-                <stop offset={0.35} stopColor={PALETTE[1]} />
-                <stop offset={0.8} stopColor={PALETTE[2]} />
-                <stop offset={1} stopColor={PALETTE[3]} />
-              </linearGradient>
-              <linearGradient id={shadeId} x1={0} y1={1} x2={0} y2={0}>
-                <stop offset={0} stopColor={PALETTE[0]} />
-                <stop offset={0.25} stopColor={PALETTE[0]} />
-                <stop offset={0.65} stopColor={PALETTE[1]} />
-                <stop offset={1} stopColor={PALETTE[2]} />
-              </linearGradient>
-              <clipPath id={clipId}>
-                <rect
-                  x={-2 * half}
-                  y={-2 * r.height}
-                  width={r.width + 4 * half}
-                  height={2 * r.height}
-                />
-              </clipPath>
-            </defs>
-            <g clipPath={`url(#${clipId})`}>
-              {Array.from({ length: COUNT }, (_, i) => {
-                const cx = (i + 0.5) * step;
-                const hh = r.height * HEIGHTS[i % HEIGHTS.length];
-                const tip = cx + half * 0.15;
-                const ridge = cx + half * 0.1;
-                return (
-                  <g key={i} className={styles.spike} data-spike={i}>
-                    <path
-                      d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
-                      fill={`url(#${shadeId})`}
-                    />
-                    <path
-                      d={`M${cx - half} 0 L${tip} ${-hh} L${ridge} 0Z`}
-                      fill={`url(#${litId})`}
-                    />
-                    <path
-                      d={`M${cx - half} 0 L${tip} ${-hh} L${cx + half} 0Z`}
-                      fill="none"
-                      stroke={PALETTE[0]}
-                      strokeWidth={0.008 * r.size}
-                      strokeLinejoin="round"
-                    />
-                  </g>
-                );
-              })}
-            </g>
-          </svg>
-        );
-      })}
+      {rows.map((r) => (
+        <div
+          key={r.player}
+          className={styles.row}
+          style={{ left: r.left, top: r.top, width: r.width, height: r.height }}
+        >
+          <img className={styles.spikes} src={spikesImg} alt="" />
+        </div>
+      ))}
     </div>
   );
 }
