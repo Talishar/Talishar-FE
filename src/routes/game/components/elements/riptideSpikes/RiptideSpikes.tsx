@@ -8,16 +8,17 @@ import { useMediaQuery } from 'hooks/useMediaQuery';
 import styles from './RiptideSpikes.module.css';
 
 const COUNT = 10;
-const HEIGHT = 0.45;
+const HEIGHT = 0.55;
 const THICKNESS = 0.09;
 const OFFSET = 0.02;
 const HEIGHTS = [1, 0.78, 0.93, 0.7, 0.97, 0.84, 0.74, 0.9];
 const PALETTE = ['#2a0607', '#6f0000', '#af1518', '#d24a4e'];
 const RISE_MS = 80;
 const HOLD_MS = 200;
-const SLIDE_MS = 160;
-const PAUSE_MS = 100;
-const DURATION = RISE_MS + HOLD_MS + 2 * SLIDE_MS + PAUSE_MS;
+const EASE_MS = 300;
+const DROP_MS = 180;
+const EASE_DEPTH = 0.2;
+const DURATION = RISE_MS + HOLD_MS + EASE_MS + DROP_MS;
 const at = (ms: number) => ms / DURATION;
 
 const FRAMES: Keyframe[] = [
@@ -29,12 +30,8 @@ const FRAMES: Keyframe[] = [
     easing: 'ease-in-out'
   },
   {
-    transform: 'translateY(50%)',
-    offset: at(RISE_MS + HOLD_MS + SLIDE_MS)
-  },
-  {
-    transform: 'translateY(50%)',
-    offset: at(RISE_MS + HOLD_MS + SLIDE_MS + PAUSE_MS),
+    transform: `translateY(${EASE_DEPTH * 100}%)`,
+    offset: at(RISE_MS + HOLD_MS + EASE_MS),
     easing: 'ease-in'
   },
   { transform: 'translateY(100%)' }
