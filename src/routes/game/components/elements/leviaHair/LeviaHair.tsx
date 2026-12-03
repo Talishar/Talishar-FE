@@ -14,6 +14,7 @@ import styles from './LeviaHair.module.css';
 
 const LEVIA = 'levia_shadowborn_abomination';
 const FLOW_MS = 1500;
+const BREATH_MS = 4500;
 
 const VERTEX = `#version 300 es
 in vec2 aPos;
@@ -29,20 +30,40 @@ in vec2 vUv;
 uniform sampler2D uArt;
 uniform sampler2D uFlow;
 uniform float uTime;
+uniform float uBreath;
 out vec4 outColor;
-const vec2 ORIGIN = vec2(40.0, 70.0);
-const float SIZE = 250.0;
+const vec2 ORIGIN = vec2(30.0, 66.0);
+const vec2 SIZE = vec2(390.0, 312.0);
+const vec2 FLOW_ORIGIN = vec2(40.0, 70.0);
+const float FLOW_SIZE = 250.0;
+const vec4 WINDOW = vec4(52.0, 76.0, 398.0, 370.0);
+const float FEATHER = 34.0;
+const vec2 CENTER = vec2(232.0, 215.0);
+const vec2 CHEST = vec2(228.0, 250.0);
+const float ZOOM = 0.025;
+const float HEAVE = 3.0;
+const float LIGHT = 0.12;
 const float TRAVEL = 12.0;
+vec3 art(vec2 q) {
+  return texture(uArt, (q - ORIGIN) / SIZE).rgb;
+}
 void main() {
-  vec3 f = texture(uFlow, vUv).rgb;
-  vec2 flow = f.rg * 2.0 - 1.0;
-  float a = clamp(length(flow) * 4.0, 0.0, 1.0);
+  vec2 p = ORIGIN + vUv * SIZE;
+  vec2 edge = min(p - WINDOW.xy, WINDOW.zw - p);
+  float m = smoothstep(0.0, 1.0, clamp(min(edge.x, edge.y) / FEATHER, 0.0, 1.0));
+  vec2 c = p - CHEST;
+  float r = length(c) + 0.001;
+  vec2 heave = c / r * HEAVE * (r / 70.0) * exp(-r * r / 9800.0);
+  vec2 q = p + m * uBreath * (-(p - CENTER) * ZOOM / (1.0 + ZOOM) - heave - vec2(0.0, 1.5));
+  vec2 fuv = (q - FLOW_ORIGIN) / FLOW_SIZE;
+  vec3 f = texture(uFlow, clamp(fuv, 0.0, 1.0)).rgb;
+  vec2 flow = (f.rg * 2.0 - 1.0) * step(0.0, fuv.x) * step(fuv.x, 1.0) * step(0.0, fuv.y) * step(fuv.y, 1.0);
   float p0 = fract(uTime + f.b);
   float p1 = fract(p0 + 0.5);
-  vec2 p = ORIGIN + vUv * SIZE;
-  vec3 c0 = texture(uArt, (p - flow * TRAVEL * p0 - ORIGIN) / SIZE).rgb;
-  vec3 c1 = texture(uArt, (p - flow * TRAVEL * p1 - ORIGIN) / SIZE).rgb;
-  outColor = vec4(mix(c0, c1, abs(1.0 - 2.0 * p0)) * a, a);
+  vec3 col = mix(art(q - flow * TRAVEL * p0), art(q - flow * TRAVEL * p1), abs(1.0 - 2.0 * p0));
+  col *= 1.0 + LIGHT * uBreath * m;
+  float a = smoothstep(0.0, 0.25, m);
+  outColor = vec4(col * a, a);
 }`;
 
 const loadImage = (src: string) => {
@@ -157,10 +178,16 @@ function HairCanvas({ on, onGone }: { on: boolean; onGone: () => void }) {
         gl.uniform1i(gl.getUniformLocation(program, 'uArt'), 0);
         gl.uniform1i(gl.getUniformLocation(program, 'uFlow'), 1);
         const time = gl.getUniformLocation(program, 'uTime');
+        const breath = gl.getUniformLocation(program, 'uBreath');
         const draw = (now: number) => {
           if (stopped) return;
           gl.viewport(0, 0, canvas.width, canvas.height);
           gl.uniform1f(time, (now % (FLOW_MS * 1000)) / FLOW_MS);
+          const phase = ((now % BREATH_MS) / BREATH_MS) * Math.PI * 2;
+          gl.uniform1f(
+            breath,
+            Math.max(0, 0.5 - 0.5 * Math.cos(phase) + 0.1 * Math.sin(2 * phase))
+          );
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           raf = requestAnimationFrame(draw);
         };
