@@ -1,0 +1,15 @@
+.hair {
+  position: absolute;
+  left: 8.889%;
+  top: 15.556%;
+  width: 55.556%;
+  height: 55.556%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.visible {
+  opacity: 1;
+}
