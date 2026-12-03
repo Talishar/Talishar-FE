@@ -873,14 +873,6 @@ h3 {
   white-space: nowrap;
 }
 
-.newsUnreadDot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--theme-primary, #d4af37);
-}
-
 .newsCardTopic {
   --topic-color: #8a919a;
   flex: none;

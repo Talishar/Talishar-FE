@@ -20,31 +20,12 @@ import {
 import { parseReleaseNote, ParsedReleaseNote } from './releaseNoteContent';
 
 const NOTE_COUNT = 6;
-const LAST_SEEN_KEY = 'releaseNotesLastSeen';
 
 interface ReleaseNote {
   message: DiscordMessage;
   topic: ReleaseNoteTopic;
   parsed: ParsedReleaseNote;
-  unread: boolean;
 }
-
-const readLastSeen = (): number | null => {
-  try {
-    const value = Number(localStorage.getItem(LAST_SEEN_KEY));
-    return value > 0 ? value : null;
-  } catch {
-    return null;
-  }
-};
-
-const writeLastSeen = (value: number) => {
-  try {
-    localStorage.setItem(LAST_SEEN_KEY, String(value));
-  } catch {
-    // localStorage may be unavailable (private browsing)
-  }
-};
 
 const formatDate = (timestamp: string, locale: string) => {
   const formatted = new Date(timestamp).toLocaleDateString(locale, {
@@ -114,13 +95,6 @@ const FeaturedNote = ({ note }: { note: ReleaseNote }) => {
   return (
     <div className={styles.newsFeatured}>
       <div className={styles.newsMeta}>
-        {note.unread && (
-          <span
-            className={styles.newsUnreadDot}
-            role="img"
-            aria-label={t('NEWS.NEW')}
-          />
-        )}
         <TopicTag topic={topic} />
         <span className={styles.newsDate}>
           {formatDate(message.timestamp, i18n.language)}
@@ -217,7 +191,6 @@ const News = () => {
     () => peekDiscordReleaseNotes(NOTE_COUNT) === undefined
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [lastSeen] = useState(readLastSeen);
   const featuredRef = useRef<HTMLDivElement>(null);
   const { t, i18n } = useTranslation();
 
@@ -243,19 +216,10 @@ const News = () => {
       discordMessages.slice(0, NOTE_COUNT).map((message) => ({
         message,
         topic: getReleaseNoteTopic(message.content),
-        parsed: parseReleaseNote(stripLeadingEmoji(message.content)),
-        unread: lastSeen !== null && Date.parse(message.timestamp) > lastSeen
+        parsed: parseReleaseNote(stripLeadingEmoji(message.content))
       })),
-    [discordMessages, lastSeen]
+    [discordMessages]
   );
-
-  useEffect(() => {
-    const newest = Math.max(
-      0,
-      ...discordMessages.map((m) => Date.parse(m.timestamp) || 0)
-    );
-    if (newest > (readLastSeen() ?? 0)) writeLastSeen(newest);
-  }, [discordMessages]);
 
   const featured =
     notes.find((note) => note.message.id === selectedId) ?? notes[0];
@@ -311,13 +275,6 @@ const News = () => {
                 onClick={() => selectNote(note.message.id)}
               >
                 <span className={styles.newsListTop}>
-                  {note.unread && (
-                    <span
-                      className={styles.newsUnreadDot}
-                      role="img"
-                      aria-label={t('NEWS.NEW')}
-                    />
-                  )}
                   <TopicTag topic={note.topic} />
                   <span>
                     {formatShortDate(note.message.timestamp, i18n.language)}
