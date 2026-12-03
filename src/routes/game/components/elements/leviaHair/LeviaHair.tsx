@@ -5,7 +5,7 @@ import { RootState } from 'app/Store';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
 import artSrc from 'img/elements/leviaHairArt.webp';
-import maskSrc from 'img/elements/leviaHairMask.webp';
+import flowSrc from 'img/elements/leviaHairFlow.webp';
 import {
   findAltArtPath,
   selectCardImagePreferences
@@ -13,7 +13,7 @@ import {
 import styles from './LeviaHair.module.css';
 
 const LEVIA = 'levia_shadowborn_abomination';
-const LOOP_MS = 3000;
+const FLOW_MS = 1500;
 
 const VERTEX = `#version 300 es
 in vec2 aPos;
@@ -27,31 +27,22 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uArt;
-uniform sampler2D uMask;
-uniform float uPhase;
+uniform sampler2D uFlow;
+uniform float uTime;
 out vec4 outColor;
 const vec2 ORIGIN = vec2(40.0, 70.0);
 const float SIZE = 250.0;
-vec2 sway(vec2 p, vec2 anchor, float reach, float amp, float wavelength, float phase, float m, out float w) {
-  vec2 v = p - anchor;
-  float dist = length(v) + 0.001;
-  w = pow(clamp(dist / reach, 0.0, 1.3), 1.5);
-  float ph = uPhase - 6.2831853 * dist / wavelength + phase;
-  return vec2(-v.y, v.x) / dist * amp * w * (sin(ph) + 0.3 * sin(2.0 * ph + 1.3)) * m;
-}
+const float TRAVEL = 12.0;
 void main() {
+  vec3 f = texture(uFlow, vUv).rgb;
+  vec2 flow = f.rg * 2.0 - 1.0;
+  float a = clamp(length(flow) * 4.0, 0.0, 1.0);
+  float p0 = fract(uTime + f.b);
+  float p1 = fract(p0 + 0.5);
   vec2 p = ORIGIN + vUv * SIZE;
-  vec2 m = texture(uMask, vUv).rg;
-  float wHair;
-  float wSide;
-  vec2 d = sway(p, vec2(232.0, 128.0), 150.0, 3.5, 80.0, 0.0, m.r, wHair)
-    + sway(p, vec2(150.0, 305.0), 100.0, 3.0, 60.0, 1.8, m.g, wSide);
-  vec3 c = texture(uArt, (p - d - ORIGIN) / SIZE).rgb;
-  float a = max(
-    clamp(m.r * 1.6, 0.0, 1.0) * clamp(wHair * 5.0, 0.0, 1.0),
-    clamp(m.g * 1.6, 0.0, 1.0) * clamp(wSide * 5.0, 0.0, 1.0)
-  );
-  outColor = vec4(c * a, a);
+  vec3 c0 = texture(uArt, (p - flow * TRAVEL * p0 - ORIGIN) / SIZE).rgb;
+  vec3 c1 = texture(uArt, (p - flow * TRAVEL * p1 - ORIGIN) / SIZE).rgb;
+  outColor = vec4(mix(c0, c1, abs(1.0 - 2.0 * p0)) * a, a);
 }`;
 
 const loadImage = (src: string) => {
@@ -139,8 +130,8 @@ function HairCanvas({ on, onGone }: { on: boolean; onGone: () => void }) {
     });
     resize.observe(canvas);
 
-    Promise.all([loadImage(artSrc), loadImage(maskSrc)])
-      .then(([art, mask]) => {
+    Promise.all([loadImage(artSrc), loadImage(flowSrc)])
+      .then(([art, flow]) => {
         if (stopped) return;
         const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
         const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
@@ -162,14 +153,14 @@ function HairCanvas({ on, onGone }: { on: boolean; onGone: () => void }) {
         gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
         texture(gl, 0, art, true);
         gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-        texture(gl, 1, mask, false);
+        texture(gl, 1, flow, false);
         gl.uniform1i(gl.getUniformLocation(program, 'uArt'), 0);
-        gl.uniform1i(gl.getUniformLocation(program, 'uMask'), 1);
-        const phase = gl.getUniformLocation(program, 'uPhase');
+        gl.uniform1i(gl.getUniformLocation(program, 'uFlow'), 1);
+        const time = gl.getUniformLocation(program, 'uTime');
         const draw = (now: number) => {
           if (stopped) return;
           gl.viewport(0, 0, canvas.width, canvas.height);
-          gl.uniform1f(phase, ((now % LOOP_MS) / LOOP_MS) * Math.PI * 2);
+          gl.uniform1f(time, (now % (FLOW_MS * 1000)) / FLOW_MS);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           raf = requestAnimationFrame(draw);
         };
