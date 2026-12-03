@@ -40,6 +40,7 @@ import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
 import { parseDeckPut, deckPutKey } from './deckPut';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
 import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
+import { parseSharpen, sharpenKey } from './sharpen';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -601,6 +602,14 @@ function mergeReceivedGameState(
       prevGame.riptideSpikes?.id ?? 0
     );
     state.riptideSpikesKey = spikesKey;
+  }
+  const sharpKey = sharpenKey(payload);
+  if (sharpKey === undefined) {
+    state.sharpen = null;
+    state.sharpenKey = undefined;
+  } else if (sharpKey !== prevGame.sharpenKey) {
+    state.sharpen = parseSharpen(payload, prevGame.sharpen?.id ?? 0);
+    state.sharpenKey = sharpKey;
   }
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
@@ -1189,6 +1198,9 @@ export const gameSlice = createSlice({
       if (state.riptideSpikes?.id === action.payload.id)
         state.riptideSpikes = null;
     },
+    landSharpen: (state, action: PayloadAction<{ id: number }>) => {
+      if (state.sharpen?.id === action.payload.id) state.sharpen = null;
+    },
     setEquipDestroy: (
       state,
       action: PayloadAction<{
@@ -1468,6 +1480,7 @@ export const {
   landDeckPut,
   landHeroFlip,
   landRiptideSpikes,
+  landSharpen,
   setEquipDestroy,
   clearEquipDestroy,
   setReplayStart,

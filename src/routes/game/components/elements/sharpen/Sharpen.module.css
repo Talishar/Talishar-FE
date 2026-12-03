@@ -1,0 +1,14 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.pass {
+  position: absolute;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  background-position: 0% 0;
+}
