@@ -17,6 +17,7 @@ import EffectArrivals from '../elements/effects/EffectArrivals';
 import ArsenalFromDeck from '../elements/arsenalFromDeck/ArsenalFromDeck';
 import HeroFlip from '../elements/heroFlip/HeroFlip';
 import RiptideSpikes from '../elements/riptideSpikes/RiptideSpikes';
+import Sharpen from '../elements/sharpen/Sharpen';
 import DeckPut from '../elements/deckPut/DeckPut';
 import { useLeftHanded } from 'features/settings/handedness';
 
@@ -41,6 +42,7 @@ export const Board = React.memo(function Board() {
         <ArsenalFromDeck />
         <HeroFlip />
         <RiptideSpikes />
+        <Sharpen />
         <DeckPut />
         <AmbientParticles />
         <ManualModePanel />
@@ -66,6 +68,7 @@ export const Board = React.memo(function Board() {
       <ArsenalFromDeck />
       <HeroFlip />
       <RiptideSpikes />
+      <Sharpen />
       <DeckPut />
       <GridBoard />
     </>

@@ -7,6 +7,7 @@ import DestroyAnimation from '../../elements/destroyAnimation/DestroyAnimation';
 import ValueChip from '../../elements/valueChip/ValueChip';
 import { useEquipDestroy } from '../../elements/destroyAnimation/useEquipDestroy';
 import { selectIsP2View } from 'features/game/perspective';
+import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 
 export interface WeaponZoneProps extends Displayrow {
   side: 'L' | 'R';
@@ -22,11 +23,15 @@ export const WeaponZone = React.memo(
     );
     const destroy = useEquipDestroy(`${side}Wep`, isPlayer);
     const isP2View = useAppSelector(selectIsP2View);
+    const zonePlayerID = useZonePlayerID(!!isPlayer);
 
     return (
       <div
         className={zoneClassName}
         data-fan-unhover-anchor={isPlayer !== isP2View ? '' : undefined}
+        data-anim-anchor="weapon"
+        data-player={zonePlayerID}
+        data-uid={cardToDisplay?.uniqueId}
       >
         <CardDisplay card={cardToDisplay} isPlayer={isPlayer}>
           <ValueChip card={cardToDisplay} />
