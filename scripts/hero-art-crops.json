@@ -1,0 +1,408 @@
+{
+  "arakni_5lp3d_7hru_7h3_cr4x": {
+    "cx": 0.74,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "arakni_huntsman": {
+    "cx": 0.66,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "arakni_marionette": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "aurora_legacy_of_tempest": {
+    "cx": 0.8,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "aurora_shooting_star": {
+    "cx": 0.78,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "azalea_ace_in_the_hole": {
+    "cx": 0.75,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "baalghor_omen_of_the_end": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "benji_the_piercing_wind": {
+    "cx": 1.0,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "betsy_skin_in_the_game": {
+    "cx": 0.742,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "blaze_firemind": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "bravo_flattering_showman": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "bravo_showstopper": {
+    "cx": 0.8,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "bravo_star_of_the_show": {
+    "cx": 0.674,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "brevant_civic_protector": {
+    "cx": 0.739,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "briar_warden_of_thorns": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "chane_bound_by_shadow": {
+    "cx": 0.737,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "cindra_dracai_of_retribution": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "dash_inventor_extraordinaire": {
+    "cx": 0.615,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "dash_io": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "data_doll_mkii": {
+    "cx": 0.63,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "dorinthea_ironsong": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "dorinthea_quicksilver_prodigy": {
+    "cx": 0.74,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "dr_mortimer_blight_of_the_pits": {
+    "cx": 0.736,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "dromai_ash_artist": {
+    "cx": 0.6,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "emperor_dracai_of_aesir": {
+    "cx": 0.74,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "enigma_ledger_of_ancestry": {
+    "cx": 0.64,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "fai_rising_rebellion": {
+    "cx": 0.675,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "fang_dracai_of_blades": {
+    "cx": 1.0,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "florian_rotwood_harbinger": {
+    "cx": 0.732,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "frankie_make_ends_meat": {
+    "cx": 0.64,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "genis_wotchuneed": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "gravy_bones_shipwrecked_looter": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "hala_bladesaint_of_the_vow": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "ira_scarlet_revenger": {
+    "cx": 1.0,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "iyslander_stormbind": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "jarl_vetreidi": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kano_dracai_of_aether": {
+    "cx": 0.64,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kassai_cintari_sellsword": {
+    "cx": 0.73,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kassai_of_the_golden_sand": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "katsu_the_wanderer": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kavdaen_trader_of_skins": {
+    "cx": 0.602,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kayo_armed_and_dangerous": {
+    "cx": 0.64,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kayo_berserker_runt": {
+    "cx": 0.66,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "kayo_underhanded_cheat": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "killjoy_the_crooked_blade": {
+    "cx": 0.8,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "levia_shadowborn_abomination": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "lexi_livewire": {
+    "cx": 0.62,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "lyath_goldmane_vile_savant": {
+    "cx": 1.0,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "malice_domina_of_the_dead": {
+    "cx": 0.8,
+    "cy": 0.5,
+    "zoom": 1,
+    "note": "The shipped video uses an extended frame: the source is cut off on the right, so the right edge was rebuilt from a faded copy of the art before cropping. This script cannot reproduce that; keep the shipped file."
+  },
+  "marlynn_treasure_hunter": {
+    "cx": 0.76,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "maxx_the_hype_nitro": {
+    "cx": 0.62,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "melody_sing_along": {
+    "cx": 0.66,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "nuu_alluring_desire": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "oldhim_grandfather_of_eternity": {
+    "cx": 0.731,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "olympia_prized_fighter": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "oscilio_constella_intelligence": {
+    "cx": 0.711,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "oscilio_forked_continuum": {
+    "cx": 0.66,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "pleiades_superstar": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "prism_awakener_of_sol": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "prism_sculptor_of_arc_light": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "puffin_hightail": {
+    "cx": 0.74,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "rhinar_reckless_rampage": {
+    "cx": 0.76,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "riptide_lurker_of_the_deep": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "scurv_stowaway": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "ser_boltyn_breaker_of_dawn": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "shiyana_diamond_gemini": {
+    "cx": 0.75,
+    "cy": 0.5,
+    "zoom": 1,
+    "flip": true
+  },
+  "teklovossen_esteemed_magnate": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "terra": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "tuffnut_bumbling_hulkster": {
+    "cx": 0.74,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "uzuri_switchblade": {
+    "cx": 0.786,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "valda_seismic_impact": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "verdance_thorn_of_the_rose": {
+    "cx": 0.72,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "victor_goldmane_high_and_mighty": {
+    "cx": 0.745,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "viserai_rune_blood": {
+    "cx": 0.85,
+    "cy": 0.5,
+    "zoom": 1.15,
+    "flip": true
+  },
+  "vynnset_iron_maiden": {
+    "cx": 0.685,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "yoji_royal_protector": {
+    "cx": 0.68,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "zane_broadly_beloved": {
+    "cx": 0.7,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "zen_tamer_of_purpose": {
+    "cx": 0.729,
+    "cy": 0.5,
+    "zoom": 1
+  },
+  "zyggy_starlight": {
+    "cx": 0.74,
+    "cy": 0.5,
+    "zoom": 1
+  }
+}

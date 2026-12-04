@@ -13,5 +13,7 @@ export interface DeckCardAltArtOptions {
 export interface GetDeckCardsResponse {
   cards: DeckCardAltArtOptions[];
   tokens?: DeckCardAltArtOptions[];
+  heroCardId?: string;
+  heroArt?: string | null;
   message?: string;
 }

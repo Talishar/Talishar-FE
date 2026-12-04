@@ -5,6 +5,7 @@ export type MemberLinkSource =
   | 'badge'
   | 'decks-alt-arts'
   | 'decks-banner'
+  | 'decks-hero-art'
   | 'end-game'
   | 'footer'
   | 'home-about'

@@ -13,6 +13,7 @@ import {
 } from 'features/game/GameSlice';
 import { selectIsP2View } from 'features/game/perspective';
 import HeroTransformEventCard from '../../elements/eventsHandler/HeroTransformEventCard';
+import HeroArt from '../../elements/heroArt/HeroArt';
 import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 import styles from './HeroZone.module.css';
 
@@ -35,6 +36,11 @@ export const HeroZone = React.memo((prop: Displayrow) => {
 
   const soulCards = useAppSelector((state: RootState) =>
     isPlayer ? state.game.playerOne.Soul : state.game.playerTwo.Soul
+  );
+
+  const heroArt = React.useMemo(
+    () => <HeroArt isPlayer={isPlayer} />,
+    [isPlayer]
   );
 
   const cardWithSoul = React.useMemo(() => {
@@ -133,10 +139,18 @@ export const HeroZone = React.memo((prop: Displayrow) => {
           key={`heroTransform-${transformTrigger}`}
           cardNumber={transformCard}
         >
-          <CardDisplay card={cardWithSoul} isPlayer={isPlayer} />
+          <CardDisplay
+            card={cardWithSoul}
+            isPlayer={isPlayer}
+            artOverlay={heroArt}
+          />
         </HeroTransformEventCard>
       ) : (
-        <CardDisplay card={cardWithSoul} isPlayer={isPlayer} />
+        <CardDisplay
+          card={cardWithSoul}
+          isPlayer={isPlayer}
+          artOverlay={heroArt}
+        />
       )}
       {damagePopups.map((popup) => (
         <FloatingPopup

@@ -48,6 +48,17 @@ import {
   masteryHeroId
 } from 'features/mastery/mastery';
 import { describeThrownError } from 'utils/serverError';
+import { useReducedMotionSetting } from 'features/settings/accessibility';
+import { useMediaQuery } from 'hooks/useMediaQuery';
+import {
+  HERO_ART,
+  HeroArtPick,
+  heroArtImage,
+  heroArtOptions,
+  heroArtToken,
+  heroVideoSrc,
+  isHeroArtPath
+} from 'routes/game/components/elements/heroArt/heroArtCatalog';
 import styles from './decks.module.css';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -81,6 +92,13 @@ const getAllAltArtSelection = (
   });
   return altArts;
 };
+
+const withoutHeroArt = (
+  altArts: Record<string, string>
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(altArts).filter(([, altPath]) => !isHeroArtPath(altPath))
+  );
 
 const getReadableCardName = (card: DeckCardAltArtOptions) =>
   card.cardName ||
@@ -189,6 +207,9 @@ export const DecksPage = () => {
   const [deckTokens, setDeckTokens] = useState<
     Record<string, DeckCardAltArtOptions[]>
   >({});
+  const [deckHeroCardId, setDeckHeroCardId] = useState<Record<string, string>>(
+    {}
+  );
   const [loadingCards, setLoadingCards] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
   const [newDeckUrl, setNewDeckUrl] = useState('');
@@ -242,12 +263,16 @@ export const DecksPage = () => {
       const tokens = result.tokens ?? [];
       setDeckCards((prev) => ({ ...prev, [deck.link]: result.cards }));
       setDeckTokens((prev) => ({ ...prev, [deck.link]: tokens }));
+      const heroCardId = result.heroCardId ?? '';
+      setDeckHeroCardId((prev) => ({ ...prev, [deck.link]: heroCardId }));
 
       const savedAltArts: Record<string, string> = {};
       [...result.cards, ...tokens].forEach((card) => {
         if (card.selectedAltPath)
           savedAltArts[card.cardId] = card.selectedAltPath;
       });
+      if (heroCardId && result.heroArt)
+        savedAltArts[heroCardId] = result.heroArt;
 
       setEditState((prev) => {
         const current = prev[deck.link] ?? toEditState(deck);
@@ -323,9 +348,14 @@ export const DecksPage = () => {
 
   const handleSetAllDefaultArt = (deck: FavoriteDeck) => {
     ensureEditState(deck);
+    const heroCardId = deckHeroCardId[deck.link];
     setEditState((prev) => {
       const current = prev[deck.link] ?? toEditState(deck);
-      return { ...prev, [deck.link]: { ...current, altArts: {} } };
+      const altArts: Record<string, string> = {};
+      const heroArt = heroCardId ? current.altArts[heroCardId] : undefined;
+      if (heroCardId && heroArt && isHeroArtPath(heroArt))
+        altArts[heroCardId] = heroArt;
+      return { ...prev, [deck.link]: { ...current, altArts } };
     });
   };
 
@@ -333,31 +363,46 @@ export const DecksPage = () => {
     ensureEditState(deck);
     const cards = deckCards[deck.link] ?? [];
     const tokens = deckTokens[deck.link] ?? [];
+    const heroCardId = deckHeroCardId[deck.link];
     setEditState((prev) => {
       const current = prev[deck.link] ?? toEditState(deck);
-      return {
-        ...prev,
-        [deck.link]: {
-          ...current,
-          altArts: getAllAltArtSelection([...cards, ...tokens])
-        }
-      };
+      const altArts = getAllAltArtSelection([...cards, ...tokens]);
+      const heroArt = heroCardId ? current.altArts[heroCardId] : undefined;
+      if (heroCardId && heroArt && isHeroArtPath(heroArt))
+        altArts[heroCardId] = heroArt;
+      return { ...prev, [deck.link]: { ...current, altArts } };
     });
   };
 
   const handleSave = async (deck: FavoriteDeck) => {
     const state = editState[deck.link] ?? toEditState(deck);
+    const keepHeroArt = isSupporter;
     setSaving((prev) => ({ ...prev, [deck.link]: true }));
     try {
       await saveDeckCosmetics({
         decklink: deck.link,
         cardBackId: state.cardBackId,
         playmatId: state.playmatId,
-        altArts: Object.entries(state.altArts).map(([cardId, altPath]) => ({
+        altArts: Object.entries(
+          keepHeroArt ? state.altArts : withoutHeroArt(state.altArts)
+        ).map(([cardId, altPath]) => ({
           cardId,
           altPath
         }))
       }).unwrap();
+      if (!keepHeroArt) {
+        setEditState((prev) => {
+          const current = prev[deck.link];
+          if (!current) return prev;
+          return {
+            ...prev,
+            [deck.link]: {
+              ...current,
+              altArts: withoutHeroArt(current.altArts)
+            }
+          };
+        });
+      }
       toast.success(t('DECKS.CUSTOMIZATION_SAVED'), { position: 'top-center' });
       refetchDecks();
     } catch (err: any) {
@@ -496,6 +541,8 @@ export const DecksPage = () => {
   };
 
   const showUpsell = !isSupporter;
+  const reducedMotion = useReducedMotionSetting();
+  const osReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const renderMasteryFrames = (heroId: string) => {
     const progress = masteryByHero.get(masteryHeroId(heroId));
@@ -580,6 +627,175 @@ export const DecksPage = () => {
               </button>
             );
           })}
+        </div>
+      </>
+    );
+  };
+
+  const renderHeroArtRow = (deck: FavoriteDeck, state: DeckEditState) => {
+    const heroCardId = deckHeroCardId[deck.link];
+    if (!heroCardId) return null;
+    const picks = heroArtOptions(heroCardId);
+    const ownedAlts =
+      (deckCards[deck.link] ?? []).find((card) => card.cardId === heroCardId)
+        ?.altArts ?? [];
+    if (picks.length === 0 && ownedAlts.length === 0) return null;
+
+    const selected = state.altArts[heroCardId];
+    const playThumbVideo = !reducedMotion && !osReducedMotion;
+    const pickLabel = (pick: HeroArtPick) => {
+      if (!('print' in pick))
+        return [
+          t(
+            pick.kind === 'full'
+              ? 'DECKS.HERO_ART_FULL'
+              : 'DECKS.HERO_ART_ANIMATED'
+          )
+        ];
+      const { print } = pick;
+      const altLabel = t(`DECKS.HERO_ART_PRINTS.${print}`, {
+        defaultValue:
+          HERO_ART[heroCardId]?.alts?.find((alt) => alt.print === print)
+            ?.label ?? print
+      });
+      return [
+        altLabel,
+        t(
+          pick.kind === 'framed'
+            ? 'DECKS.HERO_ART_FRAMED'
+            : 'DECKS.HERO_ART_FULL_ART'
+        )
+      ];
+    };
+    const thumbClass = (isSelected: boolean, locked = false) =>
+      `${styles.altArtThumb} ${isSelected ? styles.thumbSelected : ''} ${
+        locked ? styles.lockedThumb : ''
+      }`;
+    const hoverProps = {
+      onMouseEnter: (e: React.MouseEvent) => showPreview(heroCardId, e),
+      onMouseLeave: hidePreview
+    };
+
+    return (
+      <>
+        <label className={styles.pickerLabel}>
+          <strong>{t('DECKS.HERO_ART')}</strong>
+        </label>
+        <p className={styles.pickerHint}>{t('DECKS.HERO_ART_HINT')}</p>
+        {!isSupporter && (
+          <p className={styles.pickerHint}>
+            <Trans
+              i18nKey="DECKS.HERO_ART_LOCKED"
+              components={{
+                2: (
+                  <a
+                    href={memberLink('decks-hero-art')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                )
+              }}
+            />
+          </p>
+        )}
+        <div className={styles.thumbGrid}>
+          <button
+            type="button"
+            className={`${styles.altArtThumbWrapper} ${styles.heroArtThumbWrapper}`}
+            onClick={() => handleAltArtClear(deck, heroCardId)}
+            title={t('DECKS.HERO_ART_CARD')}
+          >
+            <img
+              src={getCollectionCardImagePath({
+                path: CARD_SQUARES_PATH,
+                locale: DEFAULT_LANGUAGE,
+                cardNumber: heroCardId
+              })}
+              draggable={false}
+              loading="lazy"
+              alt={t('DECKS.HERO_ART_CARD')}
+              {...hoverProps}
+              className={thumbClass(!selected)}
+            />
+            <span className={styles.thumbLabel}>
+              {t('DECKS.HERO_ART_CARD')}
+            </span>
+          </button>
+          {picks.map((pick) => {
+            const token = heroArtToken(pick);
+            const label = pickLabel(pick);
+            const isSelected = selected === token;
+            const locked = !isSupporter;
+            return (
+              <button
+                type="button"
+                key={token}
+                className={`${styles.altArtThumbWrapper} ${styles.heroArtThumbWrapper}`}
+                onClick={() => handleAltArtSelect(deck, heroCardId, token)}
+                disabled={locked}
+                aria-pressed={isSelected}
+                title={label.join(' · ')}
+              >
+                {pick.kind === 'animated' && playThumbVideo ? (
+                  <video
+                    src={heroVideoSrc(heroCardId)}
+                    poster={heroArtImage(heroCardId, pick)}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    disablePictureInPicture
+                    {...hoverProps}
+                    className={thumbClass(isSelected, locked)}
+                  />
+                ) : (
+                  <img
+                    src={heroArtImage(heroCardId, pick)}
+                    draggable={false}
+                    loading="lazy"
+                    alt={label.join(' · ')}
+                    {...hoverProps}
+                    className={thumbClass(isSelected, locked)}
+                  />
+                )}
+                <span className={styles.thumbLabel}>
+                  {label.map((line) => (
+                    <span key={line} className={styles.heroArtLabelLine}>
+                      {line}
+                    </span>
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+          {ownedAlts.map((altPath) => (
+            <button
+              type="button"
+              key={altPath}
+              className={`${styles.altArtThumbWrapper} ${styles.heroArtThumbWrapper}`}
+              onClick={() => handleAltArtSelect(deck, heroCardId, altPath)}
+              aria-pressed={selected === altPath}
+              title={
+                selected === altPath
+                  ? t('DECKS.SELECTED_USE_BASE_ART')
+                  : t('DECKS.USE_ALT_ART')
+              }
+            >
+              <img
+                src={getCollectionCardImagePath({
+                  path: CARD_SQUARES_PATH,
+                  locale: DEFAULT_LANGUAGE,
+                  cardNumber: altPath
+                })}
+                draggable={false}
+                loading="lazy"
+                alt={altPath}
+                {...hoverProps}
+                className={thumbClass(selected === altPath)}
+              />
+            </button>
+          ))}
         </div>
       </>
     );
@@ -729,7 +945,9 @@ export const DecksPage = () => {
       {decks.map((deck) => {
         const isExpanded = expandedDeck === deck.link;
         const state = editState[deck.link] ?? toEditState(deck);
-        const cards = deckCards[deck.link] ?? [];
+        const altArtCards = (deckCards[deck.link] ?? []).filter(
+          (card) => card.cardId !== deckHeroCardId[deck.link]
+        );
         const tokens = deckTokens[deck.link] ?? [];
         const isLoadingCards = !!loadingCards[deck.link];
         const isSaving = !!saving[deck.link];
@@ -817,6 +1035,8 @@ export const DecksPage = () => {
                   )}
                 </div>
 
+                {renderHeroArtRow(deck, state)}
+
                 {!!deckHero && renderMasteryFrames(deckHero)}
 
                 <label className={styles.pickerLabel}>
@@ -902,7 +1122,7 @@ export const DecksPage = () => {
                       type="button"
                       className={styles.altArtToggleButton}
                       onClick={() => handleSetAllAltArt(deck)}
-                      disabled={cards.length === 0}
+                      disabled={altArtCards.length === 0}
                     >
                       {t('DECKS.SELECT_ALL_ALT_ART')}
                     </button>
@@ -913,7 +1133,7 @@ export const DecksPage = () => {
                     {t('DECKS.CHECKING_ALT_ARTS')}
                   </p>
                 )}
-                {!isLoadingCards && cards.length === 0 && (
+                {!isLoadingCards && altArtCards.length === 0 && (
                   <p className={styles.pickerHint}>
                     <Trans
                       i18nKey="DECKS.NO_ALT_ARTS"
@@ -930,7 +1150,9 @@ export const DecksPage = () => {
                   </p>
                 )}
                 <div className={styles.altArtGrid}>
-                  {cards.map((card) => renderAltArtRow(deck, state, card))}
+                  {altArtCards.map((card) =>
+                    renderAltArtRow(deck, state, card)
+                  )}
                 </div>
 
                 {tokens.length > 0 && (

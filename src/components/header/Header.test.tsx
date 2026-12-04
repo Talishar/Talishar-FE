@@ -94,7 +94,7 @@ it('keeps returning-user navigation links mounted while auth resolves', () => {
     </MemoryRouter>
   );
   const replay = screen.getByRole('link', { name: 'Replays' });
-  const mastery = screen.getByRole('link', { name: 'Mastery' });
+  const myDecks = screen.getByRole('link', { name: 'My Decks' });
   state.auth.isLoading = false;
   state.auth.isLoggedIn = true;
   state.auth.currentUserName = 'Player';
@@ -104,7 +104,7 @@ it('keeps returning-user navigation links mounted while auth resolves', () => {
     </MemoryRouter>
   );
   expect(screen.getByRole('link', { name: 'Replays' })).toBe(replay);
-  expect(screen.getByRole('link', { name: 'Mastery' })).toBe(mastery);
+  expect(screen.getByRole('link', { name: 'My Decks' })).toBe(myDecks);
 });
 
 it('removes cached account links when the session has expired', () => {
@@ -124,7 +124,7 @@ it('removes cached account links when the session has expired', () => {
     screen.queryByRole('link', { name: 'Replays' })
   ).not.toBeInTheDocument();
   expect(
-    screen.queryByRole('link', { name: 'Mastery' })
+    screen.queryByRole('link', { name: 'My Decks' })
   ).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: /open friends list/i })
@@ -202,7 +202,7 @@ it('keeps Friends mounted across tabs without a floating video slot', () => {
   const friends = screen.getByRole('button', { name: /open friends list/i });
   expect(document.getElementById('talishar-video-ad')).toBeNull();
 
-  for (const name of ['Replays', 'Match History', 'Mastery', 'Learn', 'About']) {
+  for (const name of ['Replays', 'Match History', 'My Decks', 'Learn', 'About']) {
     const tab = screen.getByRole('link', { name });
     fireEvent.click(tab);
     expect(tab).toHaveAttribute('aria-current', 'page');

@@ -1,0 +1,78 @@
+@font-face {
+  font-family: 'Belleza';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./Belleza-latin.woff2') format('woff2');
+}
+
+.heroArt {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 7%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.image,
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.visible {
+  opacity: 1;
+}
+
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22cqw 6cqw 5cqw;
+  text-align: center;
+  color: #f4ecd6;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(10, 8, 6, 0.55) 45%,
+    rgba(10, 8, 6, 0.85)
+  );
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.caption b {
+  display: block;
+  font: 400 6cqw/1.15 Belleza, Georgia, serif;
+  text-wrap: balance;
+}
+
+.caption i {
+  display: block;
+  height: 1px;
+  margin: 2.2cqw 4cqw 1.8cqw;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(244, 236, 214, 0.75) 20%,
+    rgba(244, 236, 214, 0.75) 80%,
+    transparent
+  );
+}
+
+.caption span {
+  display: block;
+  font: 400 4.4cqw/1.2 Belleza, Georgia, serif;
+  color: #e3d9bf;
+  text-wrap: balance;
+}
