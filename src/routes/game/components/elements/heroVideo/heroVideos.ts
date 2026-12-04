@@ -117,9 +117,8 @@ const SAME_ART_ALTS: ReadonlySet<string> = new Set([
   'SUP071-T'
 ]);
 
-export const heroVideoFile = (cardId: string): string | undefined =>
-  HERO_VIDEOS.has(cardId) ? cardId : undefined;
+export const hasHeroVideo = (cardId: string) => HERO_VIDEOS.has(cardId);
 
-export const heroVideoSrc = (file: string) => `/heroVideos/${file}.mp4`;
+export const heroVideoSrc = (cardId: string) => `/heroVideos/${cardId}.mp4`;
 
 export const isSameArtAlt = (altPath: string) => SAME_ART_ALTS.has(altPath);

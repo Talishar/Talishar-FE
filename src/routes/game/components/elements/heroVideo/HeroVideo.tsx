@@ -9,7 +9,7 @@ import {
   findAltArtPath,
   selectCardImagePreferences
 } from '../cardImage/CardImage';
-import { heroVideoFile, heroVideoSrc, isSameArtAlt } from './heroVideos';
+import { hasHeroVideo, heroVideoSrc, isSameArtAlt } from './heroVideos';
 import styles from './HeroVideo.module.css';
 
 export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
@@ -34,14 +34,14 @@ export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
   const reduced = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
-  const file = cardId ? heroVideoFile(cardId) : undefined;
   const altPath =
     cardId && !altArtsDisabled
       ? findAltArtPath(isPlayer ? altArts : opponentAltArts, cardId)
       : undefined;
   const hasAltArt = !!altPath && !isSameArtAlt(altPath);
   const on =
-    !!file &&
+    !!cardId &&
+    hasHeroVideo(cardId) &&
     isSupporter &&
     !hasAltArt &&
     !tapped &&
@@ -49,10 +49,10 @@ export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
     !reduced &&
     !osReduced;
 
-  return on && file ? <Video key={file} file={file} /> : null;
+  return on && cardId ? <Video key={cardId} cardId={cardId} /> : null;
 }
 
-function Video({ file }: { file: string }) {
+function Video({ cardId }: { cardId: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -63,7 +63,7 @@ function Video({ file }: { file: string }) {
   return (
     <video
       ref={videoRef}
-      src={heroVideoSrc(file)}
+      src={heroVideoSrc(cardId)}
       className={classNames(styles.video, { [styles.visible]: playing })}
       autoPlay
       loop
