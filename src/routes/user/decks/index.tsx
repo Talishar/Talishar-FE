@@ -53,6 +53,7 @@ import { useMediaQuery } from 'hooks/useMediaQuery';
 import {
   HERO_ART,
   HeroArtPick,
+  heroArtFallback,
   heroArtImage,
   heroArtOptions,
   heroArtToken,
@@ -768,6 +769,11 @@ export const DecksPage = () => {
                 ) : (
                   <img
                     src={heroArtImage(heroCardId, pick)}
+                    onError={({ currentTarget }) => {
+                      const fallback = heroArtFallback(heroCardId, pick);
+                      if (fallback && currentTarget.src !== fallback)
+                        currentTarget.setAttribute('src', fallback);
+                    }}
                     draggable={false}
                     loading="lazy"
                     alt={label.join(' · ')}
