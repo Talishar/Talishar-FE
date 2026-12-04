@@ -14,6 +14,7 @@ import {
   HERO_ART,
   heroArtFallback,
   heroArtImage,
+  heroCardVideoSrc,
   heroVideoSrc,
   isMarvelFullArt,
   parseHeroArt
@@ -52,7 +53,17 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
   if (!cardId || !pick || !entry || leviaAbility) return null;
 
   const playVideo =
-    pick.kind === 'animated' && !tapped && !reduced && !osReduced && !videoOff;
+    (pick.kind === 'animated' || pick.kind === 'animatedcard') &&
+    !tapped &&
+    !reduced &&
+    !osReduced &&
+    !videoOff;
+
+  if (pick.kind === 'animatedcard') {
+    return playVideo ? (
+      <HeroCardVideo key={cardId + token} src={heroCardVideoSrc(cardId)} />
+    ) : null;
+  }
 
   return (
     <Art
@@ -108,7 +119,15 @@ function Art({
   );
 }
 
-function Video({ src }: { src: string }) {
+export function HeroCardVideo({ src }: { src: string }) {
+  return (
+    <div className={styles.heroArt} aria-hidden>
+      <Video src={src} inCard />
+    </div>
+  );
+}
+
+function Video({ src, inCard }: { src: string; inCard?: boolean }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -120,7 +139,9 @@ function Video({ src }: { src: string }) {
     <video
       ref={videoRef}
       src={src}
-      className={classNames(styles.video, { [styles.visible]: playing })}
+      className={classNames(inCard ? styles.cardVideo : styles.video, {
+        [styles.visible]: playing
+      })}
       autoPlay
       loop
       muted

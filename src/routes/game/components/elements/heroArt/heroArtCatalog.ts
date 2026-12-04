@@ -416,7 +416,7 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
 };
 
 export type HeroArtPick =
-  | { kind: 'full' | 'animated' }
+  | { kind: 'full' | 'animated' | 'animatedcard' }
   | { kind: 'framed' | 'fullart'; print: string };
 
 export const DISABLE_ANIMATED_HERO_ART_COOKIE = 'disableAnimatedHeroArt';
@@ -425,7 +425,7 @@ const LSS_LARGE_IMAGES =
   'https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large';
 
 const HERO_ART_TOKEN =
-  /^heroart:(?:(full|animated)|(framed|fullart):([A-Za-z0-9_-]+))$/;
+  /^heroart:(?:(full|animated|animatedcard)|(framed|fullart):([A-Za-z0-9_-]+))$/;
 
 export const isHeroArtPath = (altPath?: string) =>
   !!altPath?.startsWith('heroart:');
@@ -438,7 +438,9 @@ export const parseHeroArt = (
   const match = entry && altPath ? HERO_ART_TOKEN.exec(altPath) : null;
   if (!entry || !match) return undefined;
   if (match[1]) {
-    return entry.video ? { kind: match[1] as 'full' | 'animated' } : undefined;
+    return entry.video
+      ? { kind: match[1] as 'full' | 'animated' | 'animatedcard' }
+      : undefined;
   }
   const print = match[3];
   return entry.alts?.some((alt) => alt.print === print)
@@ -472,11 +474,14 @@ export const heroArtFallback = (cardId: string, pick: HeroArtPick) =>
 
 export const heroVideoSrc = (cardId: string) => `/heroVideos/${cardId}.mp4`;
 
+export const heroCardVideoSrc = (cardId: string) =>
+  `/heroVideos/card/${cardId}.mp4`;
+
 export const heroArtOptions = (cardId: string): HeroArtPick[] => {
   const entry = HERO_ART[cardId];
   if (!entry) return [];
   const picks: HeroArtPick[] = entry.video
-    ? [{ kind: 'full' }, { kind: 'animated' }]
+    ? [{ kind: 'full' }, { kind: 'animated' }, { kind: 'animatedcard' }]
     : [];
   for (const alt of entry.alts ?? []) {
     picks.push({ kind: 'framed', print: alt.print });
