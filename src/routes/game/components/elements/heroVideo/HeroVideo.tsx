@@ -24,8 +24,7 @@ export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
   const leviaAbility = useAppSelector((state: RootState) => {
     const player = isPlayer ? state.game.playerOne : state.game.playerTwo;
     return (
-      !!player.bloodDebtImmune &&
-      (cardId === 'levia_shadowborn_abomination' || cardId === 'levia')
+      !!player.bloodDebtImmune && cardId === 'levia_shadowborn_abomination'
     );
   });
   const { altArts, opponentAltArts, altArtsDisabled } = useAppSelector(
