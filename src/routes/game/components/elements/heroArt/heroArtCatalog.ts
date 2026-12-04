@@ -455,6 +455,8 @@ export const isMarvelFullArt = (pick: HeroArtPick) =>
   pick.kind === 'fullart' && pick.print.endsWith('_BACK');
 
 export const heroArtImage = (cardId: string, pick: HeroArtPick) => {
+  if (pick.kind === 'full')
+    return `${CLOUD_IMAGES_URL}/crops/${cardId}_fullart.webp`;
   if (!('print' in pick)) return generateCroppedImageUrl(cardId);
   if (isMarvelFullArt(pick)) return `${LSS_LARGE_IMAGES}/${pick.print}.webp`;
   return pick.kind === 'framed'
@@ -464,6 +466,9 @@ export const heroArtImage = (cardId: string, pick: HeroArtPick) => {
       )}.webp`
     : generateCroppedImageUrl(pick.print);
 };
+
+export const heroArtFallback = (cardId: string, pick: HeroArtPick) =>
+  pick.kind === 'full' ? generateCroppedImageUrl(cardId) : undefined;
 
 export const heroVideoSrc = (cardId: string) => `/heroVideos/${cardId}.mp4`;
 

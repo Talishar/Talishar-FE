@@ -5,7 +5,7 @@
 Talishar supporters (Patreon or the Metafy Talishar community) can pick, per deck, how their hero looks in game:
 
 - **Card**: the normal card (the default).
-- **Full art**: the hero's card art crop with a name/type caption.
+- **Full art**: a square of the hero's painting with a name/type caption.
 - **Animated**: the hero's fabtcg.com video as a looping full art, fading in over the full art.
 - **Printed alts**: alternate paintings (Marvels, PT promos, Japanese/Korean/Māori prints), each as **Framed** or **Full art**.
 
@@ -19,7 +19,7 @@ The pick is made in **My Decks**, in the **Hero Art** row at the top of a deck's
 | In-game overlay | `src/routes/game/components/elements/heroArt/HeroArt.tsx` |
 | Deck picker row | `src/routes/user/decks/index.tsx` (`renderHeroArtRow`) |
 | Videos (720x720 H.264, no audio) | `public/heroVideos/<slug>.mp4` |
-| Full art | the card crop on the image CDN, `images.talishar.net/public/crops/<slug>_cropped.webp` |
+| Full art | `images.talishar.net/public/crops/<slug>_fullart.webp`: a square as wide as the hero crop, cut from the hero's frameless FabCube printing (art variation `FA`, not `AA`, back face) by the backend's `zzCardCodeGenerator.php`. Heroes without that printing, or before it is uploaded, fall back to the card crop `crops/<slug>_cropped.webp` |
 | Printed alts | the image CDN, like every card: `cardsquares/english/<print>.webp` (framed; Marvel backs use the front face, `<print>` without `_BACK`) and `crops/<print>_cropped.webp` (full art). A Marvel back's Full art is the exception: it comes straight from the LSS scan `legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp`, cropped in the browser to a square as wide as the hero crop |
 | Per-hero video crops | `scripts/hero-art-crops.json` |
 | Asset script | `scripts/hero-art.mjs` |

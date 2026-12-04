@@ -12,6 +12,7 @@ import {
 import {
   DISABLE_ANIMATED_HERO_ART_COOKIE,
   HERO_ART,
+  heroArtFallback,
   heroArtImage,
   heroVideoSrc,
   isMarvelFullArt,
@@ -57,6 +58,7 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
     <Art
       key={cardId + token}
       image={heroArtImage(cardId, pick)}
+      fallback={heroArtFallback(cardId, pick)}
       video={playVideo ? heroVideoSrc(cardId) : undefined}
       marvel={isMarvelFullArt(pick)}
       caption={pick.kind === 'framed' ? undefined : entry}
@@ -66,15 +68,18 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
 
 function Art({
   image,
+  fallback,
   video,
   marvel,
   caption
 }: {
   image: string;
+  fallback?: string;
   video?: string;
   marvel?: boolean;
   caption?: { name: string; type: string };
 }) {
+  const [src, setSrc] = useState(image);
   const [failed, setFailed] = useState(false);
   if (failed && !video) return null;
 
@@ -82,11 +87,13 @@ function Art({
     <div className={styles.heroArt} aria-hidden>
       {!failed && (
         <img
-          src={image}
+          src={src}
           alt=""
           className={classNames(styles.image, { [styles.marvel]: marvel })}
           draggable={false}
-          onError={() => setFailed(true)}
+          onError={() =>
+            fallback && src !== fallback ? setSrc(fallback) : setFailed(true)
+          }
         />
       )}
       {video && <Video src={video} />}
