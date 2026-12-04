@@ -10,10 +10,9 @@ const NAME_RE = /^[A-Za-z0-9_-]+$/;
 
 const USAGE = `Usage:
   node scripts/hero-art.mjs video <slug> <source.mp4|url> [--cx 0.5] [--cy 0.5] [--zoom 1] [--flip] [--name "Hero Name"] [--type "Class Hero"] [--out <dir>]
-  node scripts/hero-art.mjs alt <print> <framed.png> <fullart.png> [--slug <slug>] [--label "Label"] [--out <dir>]
 
 ffmpeg comes from the FFMPEG environment variable, or from PATH.
---out defaults to public/. Files go to <out>/heroVideos and <out>/heroArt.`;
+--out defaults to public/. The video goes to <out>/heroVideos.`;
 
 const fail = (message) => {
   console.error(message);
@@ -96,11 +95,8 @@ const video = (positional, flags) => {
 
   const out = resolve(flags.out ?? join(ROOT, 'public'));
   const videoDir = join(out, 'heroVideos');
-  const stillDir = join(out, 'heroArt', 'full');
   mkdirSync(videoDir, { recursive: true });
-  mkdirSync(stillDir, { recursive: true });
   const videoFile = join(videoDir, `${slug}.mp4`);
-  const stillFile = join(stillDir, `${slug}.webp`);
 
   ffmpeg([
     '-i',
@@ -128,20 +124,7 @@ const video = (positional, flags) => {
     '+faststart',
     videoFile
   ]);
-  ffmpeg([
-    '-i',
-    videoFile,
-    '-frames:v',
-    '1',
-    '-c:v',
-    'libwebp',
-    '-quality',
-    '82',
-    stillFile
-  ]);
-
   console.log(`Wrote ${videoFile}`);
-  console.log(`Wrote ${stillFile}`);
   console.log(
     `Crop: ${JSON.stringify({ cx, cy, zoom, ...(flip ? { flip } : {}) })}`
   );
@@ -153,40 +136,7 @@ const video = (positional, flags) => {
   );
 };
 
-const alt = (positional, flags) => {
-  const [print, framed, fullArt] = positional;
-  if (!print || !framed || !fullArt) fail(USAGE);
-  if (!NAME_RE.test(print)) fail(`Invalid print: ${print}`);
-  for (const file of [framed, fullArt]) {
-    if (!existsSync(file)) fail(`File not found: ${file}`);
-  }
-
-  const out = resolve(flags.out ?? join(ROOT, 'public'));
-  const altDir = join(out, 'heroArt', 'alt');
-  mkdirSync(altDir, { recursive: true });
-  const targets = [
-    [framed, join(altDir, `${print}.webp`)],
-    [fullArt, join(altDir, `${print}.full.webp`)]
-  ];
-  for (const [input, output] of targets) {
-    ffmpeg(['-i', input, '-c:v', 'libwebp', '-quality', '82', output]);
-    console.log(`Wrote ${output}`);
-  }
-
-  console.log(
-    `\nAdd to the hero's HERO_ART entry${
-      flags.slug ? ` (${flags.slug})` : ''
-    } in heroArtCatalog.ts:`
-  );
-  console.log(
-    `  alts: [{ print: ${quote(print)}, label: ${quote(
-      flags.label ?? 'Label'
-    )} }]`
-  );
-};
-
 const [command, ...rest] = process.argv.slice(2);
 const { positional, flags } = parseArgs(rest);
 if (command === 'video') video(positional, flags);
-else if (command === 'alt') alt(positional, flags);
 else fail(USAGE);

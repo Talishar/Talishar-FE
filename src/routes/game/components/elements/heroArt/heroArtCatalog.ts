@@ -1,3 +1,7 @@
+import { CLOUD_IMAGES_URL } from 'appConstants';
+import { generateCroppedImageUrl } from 'utils/cropImages';
+import { CARD_SQUARES_PATH } from 'utils/multilanguage/constants';
+
 type HeroArtEntry = {
   name: string;
   type: string;
@@ -445,10 +449,13 @@ export const heroArtToken = (pick: HeroArtPick) =>
     : `heroart:${pick.kind}`;
 
 export const heroArtImage = (cardId: string, pick: HeroArtPick) => {
-  if (!('print' in pick)) return `/heroArt/full/${cardId}.webp`;
+  if (!('print' in pick)) return generateCroppedImageUrl(cardId);
   return pick.kind === 'framed'
-    ? `/heroArt/alt/${pick.print}.webp`
-    : `/heroArt/alt/${pick.print}.full.webp`;
+    ? `${CLOUD_IMAGES_URL}/${CARD_SQUARES_PATH}/english/${pick.print.replace(
+        /_BACK$/,
+        ''
+      )}.webp`
+    : generateCroppedImageUrl(pick.print);
 };
 
 export const heroVideoSrc = (cardId: string) => `/heroVideos/${cardId}.mp4`;

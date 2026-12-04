@@ -71,9 +71,20 @@ function Art({
   video?: string;
   caption?: { name: string; type: string };
 }) {
+  const [failed, setFailed] = useState(false);
+  if (failed && !video) return null;
+
   return (
     <div className={styles.heroArt} aria-hidden>
-      <img src={image} alt="" className={styles.image} draggable={false} />
+      {!failed && (
+        <img
+          src={image}
+          alt=""
+          className={styles.image}
+          draggable={false}
+          onError={() => setFailed(true)}
+        />
+      )}
       {video && <Video src={video} />}
       {caption && (
         <div className={styles.caption}>
