@@ -9,7 +9,7 @@ import {
   findAltArtPath,
   selectCardImagePreferences
 } from '../cardImage/CardImage';
-import { hasHeroVideo, heroVideoSrc, isSameArtAlt } from './heroVideos';
+import { heroVideoCaption, heroVideoSrc, isSameArtAlt } from './heroVideos';
 import styles from './HeroVideo.module.css';
 
 export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
@@ -39,9 +39,9 @@ export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
       ? findAltArtPath(isPlayer ? altArts : opponentAltArts, cardId)
       : undefined;
   const hasAltArt = !!altPath && !isSameArtAlt(altPath);
+  const caption = cardId ? heroVideoCaption(cardId) : undefined;
   const on =
-    !!cardId &&
-    hasHeroVideo(cardId) &&
+    !!caption &&
     isSupporter &&
     !hasAltArt &&
     !tapped &&
@@ -49,10 +49,25 @@ export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
     !reduced &&
     !osReduced;
 
-  return on && cardId ? <Video key={cardId} cardId={cardId} /> : null;
+  return on && cardId && caption ? (
+    <Video
+      key={cardId}
+      cardId={cardId}
+      name={caption.name}
+      type={caption.type}
+    />
+  ) : null;
 }
 
-function Video({ cardId }: { cardId: string }) {
+function Video({
+  cardId,
+  name,
+  type
+}: {
+  cardId: string;
+  name: string;
+  type: string;
+}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -61,19 +76,28 @@ function Video({ cardId }: { cardId: string }) {
   }, []);
 
   return (
-    <video
-      ref={videoRef}
-      src={heroVideoSrc(cardId)}
-      className={classNames(styles.video, { [styles.visible]: playing })}
-      autoPlay
-      loop
-      muted
-      playsInline
-      preload="auto"
-      disablePictureInPicture
-      disableRemotePlayback
+    <div
+      className={classNames(styles.fullArt, { [styles.visible]: playing })}
       aria-hidden
-      onPlaying={() => setPlaying(true)}
-    />
+    >
+      <video
+        ref={videoRef}
+        src={heroVideoSrc(cardId)}
+        className={styles.video}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
+        onPlaying={() => setPlaying(true)}
+      />
+      <div className={styles.caption}>
+        <b>{name}</b>
+        <i />
+        <span>{type}</span>
+      </div>
+    </div>
   );
 }
