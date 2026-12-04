@@ -98,6 +98,7 @@ export interface CardProp {
   gemStackIDs?: string[]; // every identical permanent in this stack, so the gem toggles all of them
   linkKeys?: string[]; // every object in this stack that a prompt or the stack can point at
   children?: React.ReactNode;
+  artOverlay?: React.ReactNode;
 }
 
 export const CardDisplay = (prop: CardProp) => {
@@ -115,7 +116,8 @@ export const CardDisplay = (prop: CardProp) => {
     containerClassName,
     gemStackIDs,
     linkKeys,
-    children
+    children,
+    artOverlay
   } = prop;
   const dispatch = useAppDispatch();
   const playerID = useAppSelector(
@@ -273,6 +275,7 @@ export const CardDisplay = (prop: CardProp) => {
         isShuffling={isShuffling}
         isOpponent={isOpponentCard}
       />
+      {artOverlay}
       {isDisabled && (
         <div className={classNames(styles.floatTint, styles.disabled)} />
       )}

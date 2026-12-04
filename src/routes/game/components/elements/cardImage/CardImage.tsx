@@ -9,7 +9,7 @@ import styles from './CardImage.module.css';
 
 const UNKNOWN_IMAGE = 'Difficulties';
 
-const selectCardImagePreferences = createSelector(
+export const selectCardImagePreferences = createSelector(
   [
     (state: RootState) => state.game.gameInfo.altArts,
     (state: RootState) => state.game.gameInfo.opponentAltArts,
@@ -59,7 +59,7 @@ const getAltArtIndex = (altArts: AltArt[]): Map<string, string> => {
   return index;
 };
 
-const findAltArtPath = (
+export const findAltArtPath = (
   altArts: AltArt[] | undefined,
   cardNumber: string
 ): string | undefined => {
