@@ -57,7 +57,8 @@ import {
   heroArtOptions,
   heroArtToken,
   heroVideoSrc,
-  isHeroArtPath
+  isHeroArtPath,
+  isMarvelFullArt
 } from 'routes/game/components/elements/heroArt/heroArtCatalog';
 import styles from './decks.module.css';
 import { Trans, useTranslation } from 'react-i18next';
@@ -749,6 +750,21 @@ export const DecksPage = () => {
                     {...hoverProps}
                     className={thumbClass(isSelected, locked)}
                   />
+                ) : isMarvelFullArt(pick) ? (
+                  <span
+                    className={`${thumbClass(isSelected, locked)} ${
+                      styles.marvelThumb
+                    }`}
+                    {...hoverProps}
+                  >
+                    <img
+                      src={heroArtImage(heroCardId, pick)}
+                      className={styles.marvelThumbImage}
+                      draggable={false}
+                      loading="lazy"
+                      alt={label.join(' · ')}
+                    />
+                  </span>
                 ) : (
                   <img
                     src={heroArtImage(heroCardId, pick)}

@@ -20,7 +20,7 @@ The pick is made in **My Decks**, in the **Hero Art** row at the top of a deck's
 | Deck picker row | `src/routes/user/decks/index.tsx` (`renderHeroArtRow`) |
 | Videos (720x720 H.264, no audio) | `public/heroVideos/<slug>.mp4` |
 | Full art | the card crop on the image CDN, `images.talishar.net/public/crops/<slug>_cropped.webp` |
-| Printed alts | the image CDN, like every card: `cardsquares/english/<print>.webp` (framed; Marvel backs use the front face, `<print>` without `_BACK`) and `crops/<print>_cropped.webp` (full art) |
+| Printed alts | the image CDN, like every card: `cardsquares/english/<print>.webp` (framed; Marvel backs use the front face, `<print>` without `_BACK`) and `crops/<print>_cropped.webp` (full art). A Marvel back's Full art is the exception: it comes straight from the LSS scan `legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp`, cropped in the browser to a square as wide as the hero crop |
 | Per-hero video crops | `scripts/hero-art-crops.json` |
 | Asset script | `scripts/hero-art.mjs` |
 
@@ -43,7 +43,7 @@ The pick is stored as a deck alt art for the hero's card ID, using a reserved `a
 - **In game**: `BuildGameState.php` drops a player's `heroart:` tokens unless that player's `IsPatron` flag is set in the game file. A lapsed subscription stops showing in new games.
 - **Viewer settings**: the account "Alternate Art" setting off shows every hero as the normal card. The device setting **Animated Hero Art** (Settings, Card visuals) turns the video off; the full art stays. Reduced motion and a tapped hero also stop the video. Levia's blood-debt ability shows her normal card.
 
-Only the videos live in this repo; every picture comes from the image CDN.
+Only the videos live in this repo. Every picture comes from the image CDN, except a Marvel back's Full art, which is read straight from the LSS large scan.
 
 ## Add a new hero video by hand
 
@@ -68,7 +68,7 @@ Only the videos live in this repo; every picture comes from the image CDN.
    php zzImageConverter.php https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp <print>
    ```
 
-   For a Marvel back (`..._BACK`), also run it for the front face (`<print>` without `_BACK`); the framed square uses the front.
+   For a Marvel back (`..._BACK`), run it only for the front face (`<print>` without `_BACK`); the framed square uses the front. The back's Full art comes straight from the LSS scan above, cropped in the browser, so there is nothing to convert or upload for it.
 3. Add `{ print: '<print>', label: '<English label>' }` to the hero's `alts` in `HERO_ART` (create the entry with `name` and `type` and no `video` if the hero has no video).
 4. Add the label under `DECKS.HERO_ART_PRINTS.<print>` in every `public/locales/*/translation.json`, next to the other prints. The `label` in `HERO_ART` is the English fallback.
 
@@ -91,7 +91,7 @@ Read HERO_ART.md first and follow it.
 ## Checklist
 
 - [ ] `HERO_ART` entry added in `heroArtCatalog.ts` (name, type, `video: true` and/or `alts`).
-- [ ] Video in `public/heroVideos` for a video hero; CDN square and crop exist for each printed alt.
+- [ ] Video in `public/heroVideos` for a video hero; CDN square exists for each printed alt, and a CDN crop for each printed alt that is not a Marvel back (`_BACK`).
 - [ ] Printed alt labels added to `DECKS.HERO_ART_PRINTS` in all locales.
 - [ ] Crop saved in `scripts/hero-art-crops.json` (video heroes).
 - [ ] In a local game, as a supporter: pick each new option in My Decks, save, start a game, and check the hero square for you, your opponent and a spectator; hover shows the normal card; tapping the hero stops the video and shows the full art.

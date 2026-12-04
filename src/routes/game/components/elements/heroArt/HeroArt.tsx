@@ -14,6 +14,7 @@ import {
   HERO_ART,
   heroArtImage,
   heroVideoSrc,
+  isMarvelFullArt,
   parseHeroArt
 } from './heroArtCatalog';
 import styles from './HeroArt.module.css';
@@ -57,6 +58,7 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
       key={cardId + token}
       image={heroArtImage(cardId, pick)}
       video={playVideo ? heroVideoSrc(cardId) : undefined}
+      marvel={isMarvelFullArt(pick)}
       caption={pick.kind === 'framed' ? undefined : entry}
     />
   );
@@ -65,10 +67,12 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
 function Art({
   image,
   video,
+  marvel,
   caption
 }: {
   image: string;
   video?: string;
+  marvel?: boolean;
   caption?: { name: string; type: string };
 }) {
   const [failed, setFailed] = useState(false);
@@ -80,7 +84,7 @@ function Art({
         <img
           src={image}
           alt=""
-          className={styles.image}
+          className={classNames(styles.image, { [styles.marvel]: marvel })}
           draggable={false}
           onError={() => setFailed(true)}
         />
