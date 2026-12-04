@@ -13,7 +13,7 @@ import {
 } from 'features/game/GameSlice';
 import { selectIsP2View } from 'features/game/perspective';
 import HeroTransformEventCard from '../../elements/eventsHandler/HeroTransformEventCard';
-import HeroVideo from '../../elements/heroVideo/HeroVideo';
+import HeroArt from '../../elements/heroArt/HeroArt';
 import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 import styles from './HeroZone.module.css';
 
@@ -38,8 +38,8 @@ export const HeroZone = React.memo((prop: Displayrow) => {
     isPlayer ? state.game.playerOne.Soul : state.game.playerTwo.Soul
   );
 
-  const heroVideo = React.useMemo(
-    () => <HeroVideo isPlayer={isPlayer} />,
+  const heroArt = React.useMemo(
+    () => <HeroArt isPlayer={isPlayer} />,
     [isPlayer]
   );
 
@@ -142,14 +142,14 @@ export const HeroZone = React.memo((prop: Displayrow) => {
           <CardDisplay
             card={cardWithSoul}
             isPlayer={isPlayer}
-            artOverlay={heroVideo}
+            artOverlay={heroArt}
           />
         </HeroTransformEventCard>
       ) : (
         <CardDisplay
           card={cardWithSoul}
           isPlayer={isPlayer}
-          artOverlay={heroVideo}
+          artOverlay={heroArt}
         />
       )}
       {damagePopups.map((popup) => (

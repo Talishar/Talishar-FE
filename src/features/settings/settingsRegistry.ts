@@ -1,6 +1,7 @@
 import * as optConst from 'features/options/constants';
 import { DISABLE_EQUIPMENT_GEM_BUTTONS_COOKIE } from 'routes/game/components/elements/gemSlider/equipmentGemPreference';
 import { HIDE_EQUIPMENT_VALUES_COOKIE } from 'routes/game/components/elements/valueChip/equipmentValuePreference';
+import { DISABLE_ANIMATED_HERO_ART_COOKIE } from 'routes/game/components/elements/heroArt/heroArtCatalog';
 import { CLASSIC_HAND_COOKIE } from 'routes/game/components/zones/playerHand/fanLayout';
 import { SORT_ZONES_BY_DEFAULT_COOKIE } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import {
@@ -623,6 +624,17 @@ export const SETTINGS_DEFS: SettingDef[] = [
     labelKey: 'SETTINGS.HERO_INTRO_ANIMATION',
     storage: 'account',
     name: optConst.DISABLE_HERO_INTRO,
+    invert: true,
+    defaultOn: true
+  },
+  {
+    kind: 'toggle',
+    key: 'animatedHeroArt',
+    group: 'cardVisuals',
+    labelKey: 'SETTINGS.ANIMATED_HERO_ART',
+    tooltipKey: 'SETTINGS.ANIMATED_HERO_ART_TOOLTIP',
+    storage: 'device',
+    name: DISABLE_ANIMATED_HERO_ART_COOKIE,
     invert: true,
     defaultOn: true
   },

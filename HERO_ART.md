@@ -1,0 +1,93 @@
+# Supporter Hero Art
+
+## What it is
+
+Talishar supporters (Patreon or the Metafy Talishar community) can pick, per deck, how their hero looks in game:
+
+- **Card**: the normal card (the default).
+- **Full art**: a frameless still of the hero's art with a name/type caption.
+- **Animated**: the same art as a looping video, fading in over the still.
+- **Printed alts**: alternate paintings (Marvels, PT promos, Japanese/Korean/Māori prints), each as **Framed** or **Full art**.
+
+The pick is made in **My Decks**, in the **Hero Art** row at the top of a deck's panel, and saved with the deck's Save button. Everyone in the game sees it: the opponent, spectators and replays. Hovering the hero always shows the normal card.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Catalogue (which heroes have a video, which printed alts exist, English labels) | `src/routes/game/components/elements/heroArt/heroArtCatalog.ts` (`HERO_ART`) |
+| In-game overlay | `src/routes/game/components/elements/heroArt/HeroArt.tsx` |
+| Deck picker row | `src/routes/user/decks/index.tsx` (`renderHeroArtRow`) |
+| Videos (720x720 H.264, no audio) | `public/heroVideos/<slug>.mp4` |
+| Stills (frame 0 of the video, 720x720 webp) | `public/heroArt/full/<slug>.webp` |
+| Printed alts | `public/heroArt/alt/<print>.webp` (framed) and `public/heroArt/alt/<print>.full.webp` (full art) |
+| Per-hero video crops | `scripts/hero-art-crops.json` |
+| Asset script | `scripts/hero-art.mjs` |
+
+`<slug>` is the hero's card ID, for example `ira_scarlet_revenger`. `<print>` is a printing ID such as `JA_HER125-CF_BACK`.
+
+## Token contract
+
+The pick is stored as a deck alt art for the hero's card ID, using a reserved `altPath`:
+
+- `heroart:full`
+- `heroart:animated`
+- `heroart:framed:<print>`
+- `heroart:fullart:<print>`
+
+`<print>` may only contain letters, digits, `_` and `-`. The backend checks the shape only; the frontend catalogue decides what is actually shown. A token the catalogue does not know shows the normal card. `CardImage` never uses these tokens, so every other picture of the hero stays the normal card.
+
+## How gating works
+
+- **Saving**: the backend (`APIs/SaveDeckCosmetics.php`) accepts a `heroart:` token only from a logged-in supporter and only for a hero card. Non-supporters' tokens are dropped silently, so a lapsed supporter can still save playmats and card backs.
+- **In game**: `BuildGameState.php` drops a player's `heroart:` tokens unless that player's `IsPatron` flag is set in the game file. A lapsed subscription stops showing in new games.
+- **Viewer settings**: the account "Alternate Art" setting off shows every hero as the normal card. The device setting **Animated Hero Art** (Settings, Card visuals) turns the video off; the still full art stays. Reduced motion and a tapped hero also stop the video. Levia's blood-debt ability shows her normal card.
+
+## Add a new hero video by hand
+
+1. Get the hero's video. Each fabtcg.com hero page (open it in a real browser; the site blocks plain downloads) contains one `cdn.fabtcg.com` mp4 link. The CDN link itself downloads fine.
+2. Run the script (ffmpeg must be on PATH, or set `FFMPEG` to its path):
+
+   ```
+   node scripts/hero-art.mjs video <slug> <source.mp4 or url> --cx 0.7 --cy 0.5 --zoom 1 --name "Hero Name" --type "Class Hero"
+   ```
+
+   - `--cx` / `--cy` place the centre of the square crop (0 to 1 across the source frame), `--zoom` crops tighter (1 = full height), `--flip` mirrors it.
+   - Values saved in `scripts/hero-art-crops.json` are used when you leave the flags out. Add the new hero there once you are happy with the crop.
+   - Add `--out <dir>` to write somewhere else first and check the result.
+3. The script writes `public/heroVideos/<slug>.mp4` and `public/heroArt/full/<slug>.webp`, then prints the catalogue line. Paste it into `HERO_ART` in `heroArtCatalog.ts`, keeping the list alphabetical.
+
+## Add a printed alt
+
+1. Get two square images of the printing: the framed card and the full art (about 360 to 450 px).
+2. Run:
+
+   ```
+   node scripts/hero-art.mjs alt <print> <framed.png> <fullart.png> --slug <slug> --label "PT Singapore promo"
+   ```
+
+3. The script writes `public/heroArt/alt/<print>.webp` and `public/heroArt/alt/<print>.full.webp`, then prints the `alts` entry. Add it to the hero's entry in `HERO_ART` (create the entry with `name` and `type` and no `video` if the hero has no video).
+4. Add the label under `DECKS.HERO_ART_PRINTS.<print>` in every `public/locales/*/translation.json`, next to the other prints. The `label` in `HERO_ART` is the English fallback.
+
+## Prompt for a coding agent
+
+```
+In Talishar-FE, add supporter hero art for <hero name> (slug <slug>).
+Read HERO_ART.md first and follow it.
+- Video: <source mp4 or url>. Run scripts/hero-art.mjs video with a crop that keeps
+  the hero's face and upper body in the square; try --out into a temp folder first,
+  check the still, then write into public/. Save the crop in scripts/hero-art-crops.json.
+- Printed alt (if any): <print>, framed image <path>, full art image <path>, label "<label>".
+  Run scripts/hero-art.mjs alt and add the label to DECKS.HERO_ART_PRINTS in every locale.
+- Add or update the HERO_ART entry in heroArtCatalog.ts with the printed line.
+- Do not touch the backend; the token format already covers new heroes.
+- Run npx tsc --noEmit -p . and npm run lint, then test in a local game (checklist in HERO_ART.md).
+```
+
+## Checklist
+
+- [ ] `HERO_ART` entry added in `heroArtCatalog.ts` (name, type, `video: true` and/or `alts`).
+- [ ] Assets in place: video + still for a video hero, two images per printed alt.
+- [ ] Printed alt labels added to `DECKS.HERO_ART_PRINTS` in all locales.
+- [ ] Crop saved in `scripts/hero-art-crops.json` (video heroes).
+- [ ] In a local game, as a supporter: pick each new option in My Decks, save, start a game, and check the hero square for you, your opponent and a spectator; hover shows the normal card; tapping the hero stops the video and keeps the still.

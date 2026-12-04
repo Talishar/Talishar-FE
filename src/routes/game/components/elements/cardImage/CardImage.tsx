@@ -5,6 +5,7 @@ import { RootState } from 'app/Store';
 import classNames from 'classnames';
 import { AltArt } from 'features/GameStaticInfo';
 import { DISABLE_ALT_ARTS } from 'features/options/constants';
+import { isHeroArtPath } from '../heroArt/heroArtCatalog';
 import styles from './CardImage.module.css';
 
 const UNKNOWN_IMAGE = 'Difficulties';
@@ -137,7 +138,11 @@ export const CardImage = React.memo((props: CardImage) => {
   const altPath = altArtsDisabled
     ? undefined
     : findAltArtPath(isOpponent ? opponentAltArts : altArts, cardNumber);
-  if (altPath && !(preferEnglishArt && isNonEnglishPromoAltArt(altPath))) {
+  if (
+    altPath &&
+    !isHeroArtPath(altPath) &&
+    !(preferEnglishArt && isNonEnglishPromoAltArt(altPath))
+  ) {
     const altFilename = isCropped ? `${altPath}_cropped` : altPath;
     src = `${directory}/${altFilename}.webp`;
   }

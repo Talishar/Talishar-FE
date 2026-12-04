@@ -166,8 +166,8 @@ const Header = () => {
           )}
           {navigationUserName && (
             <li>
-              <NavLink to="/mastery" className={navLinkClass}>
-                {t('HEADER.MASTERY')}
+              <NavLink to="/user/decks" className={navLinkClass}>
+                {t('HEADER.MY_DECKS')}
               </NavLink>
             </li>
           )}
@@ -234,8 +234,8 @@ const Header = () => {
                       </Link>
                     </li>
                     <li>
-                      <Link to="/user/decks" onClick={closeUserDropdown}>
-                        <BsCollection /> <span>{t('HEADER.MY_DECKS')}</span>
+                      <Link to="/mastery" onClick={closeUserDropdown}>
+                        <BsStars /> <span>{t('HEADER.MASTERY')}</span>
                       </Link>
                     </li>
                     <li>
@@ -335,8 +335,8 @@ const Header = () => {
             )}
             {isLoggedIn && (
               <li>
-                <Link to="/mastery" onClick={closeMobileMenu}>
-                  <BsStars /> <span>{t('HEADER.MASTERY')}</span>
+                <Link to="/user/decks" onClick={closeMobileMenu}>
+                  <BsCollection /> <span>{t('HEADER.MY_DECKS')}</span>
                 </Link>
               </li>
             )}
@@ -380,8 +380,8 @@ const Header = () => {
             )}
             {isLoggedIn && (
               <li>
-                <Link to="/user/decks" onClick={closeMobileMenu}>
-                  <BsCollection /> <span>{t('HEADER.MY_DECKS')}</span>
+                <Link to="/mastery" onClick={closeMobileMenu}>
+                  <BsStars /> <span>{t('HEADER.MASTERY')}</span>
                 </Link>
               </li>
             )}

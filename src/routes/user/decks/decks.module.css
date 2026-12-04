@@ -512,6 +512,18 @@
   background: transparent;
 }
 
+.heroArtThumbWrapper {
+  gap: 0.3em;
+}
+
+.heroArtThumbWrapper:disabled {
+  cursor: not-allowed;
+}
+
+.heroArtLabelLine {
+  display: block;
+}
+
 .saveButton {
   width: auto;
   flex: 0 0 auto;
