@@ -9,7 +9,7 @@ import {
   findAltArtPath,
   selectCardImagePreferences
 } from '../cardImage/CardImage';
-import { heroVideoFile, heroVideoSrc } from './heroVideos';
+import { heroVideoFile, heroVideoSrc, isSameArtAlt } from './heroVideos';
 import styles from './HeroVideo.module.css';
 
 export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
@@ -36,10 +36,11 @@ export default function HeroVideo({ isPlayer }: { isPlayer?: boolean }) {
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const file = cardId ? heroVideoFile(cardId) : undefined;
-  const hasAltArt =
-    !!cardId &&
-    !altArtsDisabled &&
-    !!findAltArtPath(isPlayer ? altArts : opponentAltArts, cardId);
+  const altPath =
+    cardId && !altArtsDisabled
+      ? findAltArtPath(isPlayer ? altArts : opponentAltArts, cardId)
+      : undefined;
+  const hasAltArt = !!altPath && !isSameArtAlt(altPath);
   const on =
     !!file &&
     isSupporter &&
