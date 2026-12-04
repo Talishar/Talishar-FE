@@ -421,6 +421,9 @@ export type HeroArtPick =
 
 export const DISABLE_ANIMATED_HERO_ART_COOKIE = 'disableAnimatedHeroArt';
 
+const LSS_LARGE_IMAGES =
+  'https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large';
+
 const HERO_ART_TOKEN =
   /^heroart:(?:(full|animated)|(framed|fullart):([A-Za-z0-9_-]+))$/;
 
@@ -448,8 +451,12 @@ export const heroArtToken = (pick: HeroArtPick) =>
     ? `heroart:${pick.kind}:${pick.print}`
     : `heroart:${pick.kind}`;
 
+export const isMarvelFullArt = (pick: HeroArtPick) =>
+  pick.kind === 'fullart' && pick.print.endsWith('_BACK');
+
 export const heroArtImage = (cardId: string, pick: HeroArtPick) => {
   if (!('print' in pick)) return generateCroppedImageUrl(cardId);
+  if (isMarvelFullArt(pick)) return `${LSS_LARGE_IMAGES}/${pick.print}.webp`;
   return pick.kind === 'framed'
     ? `${CLOUD_IMAGES_URL}/${CARD_SQUARES_PATH}/english/${pick.print.replace(
         /_BACK$/,

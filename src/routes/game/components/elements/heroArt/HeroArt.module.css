@@ -25,6 +25,16 @@
   object-fit: cover;
 }
 
+.marvel {
+  inset: auto;
+  left: -14.692%;
+  top: -14.218%;
+  width: 129.384%;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+}
+
 .video {
   opacity: 0;
   transition: opacity 400ms ease;
