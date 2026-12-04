@@ -21,7 +21,7 @@ The pick is made in **My Decks**, in the **Hero Art** row at the top of a deck's
 | Deck picker row | `src/routes/user/decks/index.tsx` (`renderHeroArtRow`) |
 | Videos (H.264, no audio) | `public/heroVideos/<slug>.mp4` (720x720 full art) and `public/heroVideos/card/<slug>.mp4` (784x600 art window) |
 | Full art | `images.talishar.net/public/crops/<slug>_fullart.webp`: a square as wide as the hero crop, cut from the hero's frameless FabCube printing (art variation `FA`, not `AA`, back face) by the backend's `zzCardCodeGenerator.php`. Heroes without that printing, or before it is uploaded, fall back to the card crop `crops/<slug>_cropped.webp` |
-| Printed alts | the image CDN, like every card: `cardsquares/english/<print>.webp` (framed; Marvel backs use the front face, `<print>` without `_BACK`) and `crops/<print>_cropped.webp` (full art). A Marvel back's Full art is the exception: it comes straight from the LSS scan `legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp`, cropped in the browser to a square as wide as the hero crop |
+| Printed alts | the image CDN, like every card: `cardsquares/english/<print>.webp` (framed; Marvel backs use the front face, `<print>` without `_BACK`) and `crops/<print>_cropped.webp` (full art). A Marvel back's Full art is the exception: it comes straight from the LSS scan `legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp`, cropped in the browser to a square as wide as the hero crop. A print whose CDN picture is missing is hidden from the picker, and the game shows the normal card |
 | Per-hero video crops | `scripts/hero-art-crops.json` |
 | Asset script | `scripts/hero-art.mjs` |
 
@@ -65,13 +65,7 @@ Only the videos live in this repo. Every picture comes from the image CDN, excep
 ## Add a printed alt
 
 1. Find the printing on cardvault (for example `https://cardvault.fabtcg.com/card/ira-scarlet-revenger/JA_HER125-CF`) and note its print ID. Its image is `https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp`.
-2. Make its CDN images with the backend's normal card image pipeline, the same way any new card gets its images:
-
-   ```
-   php zzImageConverter.php https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp <print>
-   ```
-
-   For a Marvel back (`..._BACK`), run it only for the front face (`<print>` without `_BACK`); the framed square uses the front. The back's Full art comes straight from the LSS scan above, cropped in the browser, so there is nothing to convert or upload for it.
+2. The print gets its CDN images when the maintainer runs the backend's `zzCardCodeGenerator.php`. Every FabCube printing of a hero gets a square and crop automatically, named by its image file (for example `HER144-RF`). A print FabCube lacks needs a line in `zzImageConverter.php`'s `$manualHeroImageURLs` list (its LSS image URL => `<print>`), which makes the large hero-banner crop. For a Marvel back (`..._BACK`), add only the front face (`<print>` without `_BACK`); the framed square uses the front. The back's Full art comes straight from the LSS scan above, cropped in the browser, so there is nothing to convert or upload for it.
 3. Add `{ print: '<print>', label: '<English label>' }` to the hero's `alts` in `HERO_ART` (create the entry with `name` and `type` and no `video` if the hero has no video).
 4. Add the label under `DECKS.HERO_ART_PRINTS.<print>` in every `public/locales/*/translation.json`, next to the other prints. The `label` in `HERO_ART` is the English fallback.
 
@@ -85,10 +79,11 @@ Read HERO_ART.md first and follow it.
   the art-window video. Try --out into a temp folder first, check both videos, then write
   into public/. Save both the square crop and the `card` crop in scripts/hero-art-crops.json.
 - Printed alt (if any): <print>, label "<label>". Its CDN images come from the backend's
-  zzImageConverter.php (see HERO_ART.md); add the alts entry and the label to
+  zzCardCodeGenerator.php (see HERO_ART.md); add the alts entry and the label to
   DECKS.HERO_ART_PRINTS in every locale.
 - Add or update the HERO_ART entry in heroArtCatalog.ts with the printed line.
-- Do not touch the backend; the token format already covers new heroes.
+- The token format already covers new heroes. The only backend change is for a print
+  FabCube lacks: add its line to $manualHeroImageURLs in zzImageConverter.php.
 - Run npx tsc --noEmit -p . and npm run lint, then test in a local game (checklist in HERO_ART.md).
 ```
 
