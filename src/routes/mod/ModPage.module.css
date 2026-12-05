@@ -291,6 +291,31 @@
   border-radius: 5px;
 }
 
+.spectatorControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.spectatorControls p {
+  margin: 0;
+}
+
+.spectatorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.spectatorName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .errorMessage {
   background-color: rgba(220, 53, 69, 0.9);
   color: var(--theme-text);

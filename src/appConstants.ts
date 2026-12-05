@@ -506,6 +506,8 @@ export const URL_END_POINT = {
   GET_PLAYER_REPORTS: 'APIs/GetPlayerReports.php',
   DELETE_PLAYER_REPORT: 'APIs/DeletePlayerReport.php',
   DISMISS_BAN_EVADER: 'APIs/DismissBanEvader.php',
+  GET_TOP_SPECTATORS: 'APIs/GetTopSpectators.php',
+  DISMISS_SPECTATOR: 'APIs/DismissSpectator.php',
   SYSTEM_MESSAGE: 'APIs/SystemMessageAPI.php',
   GET_SYSTEM_MESSAGE: 'APIs/GetSystemMessage.php',
   GET_LAST_ACTIVE_GAME: 'APIs/GetLastActiveGame.php',
