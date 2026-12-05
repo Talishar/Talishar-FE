@@ -22,7 +22,6 @@ import {
   BsChevronDown,
   BsPlayCircle,
   BsCompass,
-  BsInfoCircle,
   BsFullscreen,
   BsFullscreenExit,
   BsStars,
@@ -152,20 +151,6 @@ const Header = () => {
           </li>
           {navigationUserName && (
             <li>
-              <NavLink to="/game/load" className={navLinkClass}>
-                {t('HEADER.REPLAYS')}
-              </NavLink>
-            </li>
-          )}
-          {navigationUserName && (
-            <li>
-              <NavLink to="/match-history" className={navLinkClass}>
-                {t('HEADER.MATCH_HISTORY')}
-              </NavLink>
-            </li>
-          )}
-          {navigationUserName && (
-            <li>
               <NavLink to="/user/decks" className={navLinkClass}>
                 {t('HEADER.MY_DECKS')}
               </NavLink>
@@ -174,11 +159,6 @@ const Header = () => {
           <li>
             <NavLink to="/learn" className={navLinkClass}>
               {t('HEADER.LEARN')}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/about" className={navLinkClass}>
-              {t('HEADER.ABOUT')}
             </NavLink>
           </li>
         </ul>
@@ -234,10 +214,22 @@ const Header = () => {
                       </Link>
                     </li>
                     <li>
+                      <Link to="/match-history" onClick={closeUserDropdown}>
+                        <BsClockHistory />{' '}
+                        <span>{t('HEADER.MATCH_HISTORY')}</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/game/load" onClick={closeUserDropdown}>
+                        <BsCollectionPlay /> <span>{t('HEADER.REPLAYS')}</span>
+                      </Link>
+                    </li>
+                    <li>
                       <Link to="/mastery" onClick={closeUserDropdown}>
                         <BsStars /> <span>{t('HEADER.MASTERY')}</span>
                       </Link>
                     </li>
+                    <li className={styles.dropdownDivider} aria-hidden="true" />
                     <li>
                       <Link to="/user/settings" onClick={closeUserDropdown}>
                         <BsGear /> <span>{t('HEADER.SETTINGS')}</span>
@@ -267,6 +259,7 @@ const Header = () => {
                         </Link>
                       </li>
                     )}
+                    <li className={styles.dropdownDivider} aria-hidden="true" />
                     <li>
                       <button type="button" onClick={handleLogOut}>
                         <BsBoxArrowRight /> <span>{t('HEADER.LOGOUT')}</span>
@@ -321,20 +314,6 @@ const Header = () => {
             </li>
             {isLoggedIn && (
               <li>
-                <Link to="/game/load" onClick={closeMobileMenu}>
-                  <BsCollectionPlay /> <span>{t('HEADER.REPLAYS')}</span>
-                </Link>
-              </li>
-            )}
-            {isLoggedIn && (
-              <li>
-                <Link to="/match-history" onClick={closeMobileMenu}>
-                  <BsClockHistory /> <span>{t('HEADER.MATCH_HISTORY')}</span>
-                </Link>
-              </li>
-            )}
-            {isLoggedIn && (
-              <li>
                 <Link to="/user/decks" onClick={closeMobileMenu}>
                   <BsCollection /> <span>{t('HEADER.MY_DECKS')}</span>
                 </Link>
@@ -345,11 +324,7 @@ const Header = () => {
                 <BsBook /> <span>{t('HEADER.LEARN')}</span>
               </Link>
             </li>
-            <li>
-              <Link to="/about" onClick={closeMobileMenu}>
-                <BsInfoCircle /> <span>{t('HEADER.ABOUT')}</span>
-              </Link>
-            </li>
+            <li className={styles.mobileMenuBreak} aria-hidden="true" />
             <li>
               {isLoggedIn ? (
                 <Link to="/user" onClick={closeMobileMenu}>
@@ -380,11 +355,26 @@ const Header = () => {
             )}
             {isLoggedIn && (
               <li>
+                <Link to="/match-history" onClick={closeMobileMenu}>
+                  <BsClockHistory /> <span>{t('HEADER.MATCH_HISTORY')}</span>
+                </Link>
+              </li>
+            )}
+            {isLoggedIn && (
+              <li>
+                <Link to="/game/load" onClick={closeMobileMenu}>
+                  <BsCollectionPlay /> <span>{t('HEADER.REPLAYS')}</span>
+                </Link>
+              </li>
+            )}
+            {isLoggedIn && (
+              <li>
                 <Link to="/mastery" onClick={closeMobileMenu}>
                   <BsStars /> <span>{t('HEADER.MASTERY')}</span>
                 </Link>
               </li>
             )}
+            <li className={styles.mobileMenuBreak} aria-hidden="true" />
             {isLoggedIn && (
               <li>
                 <Link to="/user/settings" onClick={closeMobileMenu}>
@@ -393,13 +383,6 @@ const Header = () => {
               </li>
             )}
             <LanguageSelector variant="mobile" />
-            {isLoggedIn && isMod && (
-              <li>
-                <Link to="/mod" onClick={closeMobileMenu}>
-                  <BsShieldCheck /> <span>{t('HEADER.MOD_PAGE')}</span>
-                </Link>
-              </li>
-            )}
             {document.fullscreenEnabled && (
               <li>
                 <button type="button" onClick={handleFullscreenToggle}>
@@ -410,6 +393,13 @@ const Header = () => {
                       : t('HEADER.FULLSCREEN')}
                   </span>
                 </button>
+              </li>
+            )}
+            {isLoggedIn && isMod && (
+              <li>
+                <Link to="/mod" onClick={closeMobileMenu}>
+                  <BsShieldCheck /> <span>{t('HEADER.MOD_PAGE')}</span>
+                </Link>
               </li>
             )}
             {isLoggedIn && (

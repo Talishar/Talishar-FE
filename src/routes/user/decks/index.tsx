@@ -1056,7 +1056,12 @@ export const DecksPage = () => {
                     className={styles.heroSelect}
                   >
                     <option value="">{t('DECKS.SELECT_HERO')}</option>
-                    {[...HEROES_OF_RATHE]
+                    {HEROES_OF_RATHE.filter(
+                      (hero, index, heroes) =>
+                        heroes.findIndex(
+                          (other) => other.label === hero.label
+                        ) === index
+                    )
                       .sort((a, b) => a.label.localeCompare(b.label))
                       .map((hero) => (
                         <option key={hero.value} value={hero.value}>

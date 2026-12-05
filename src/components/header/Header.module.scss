@@ -421,8 +421,8 @@
 .userDropdownMenu {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: auto;
+  left: auto;
+  right: 0;
   min-width: max(100%, 190px);
   background: color-mix(in srgb, var(--near-black) 92%, transparent);
   backdrop-filter: blur(10px);
@@ -442,6 +442,12 @@
   > li {
     width: 100%;
     height: auto;
+  }
+
+  > li.dropdownDivider {
+    width: auto;
+    height: 1px;
+    margin: 4px 8px;
   }
 
   // The extra navbar class keeps the general `.navBar ul li a` styles from
@@ -551,13 +557,6 @@
   }
 }
 
-@media only screen and (max-width: 1024px) {
-  .navBar .centerNav li a {
-    padding: 0 5px;
-    font-size: 13px;
-    min-width: 0;
-  }
-}
 
 .burgerButton {
   display: none;
@@ -751,6 +750,11 @@
       }
     }
   }
+}
+
+.mobileMenu ul > li.mobileMenuBreak {
+  height: 8px !important;
+  background: rgba(var(--theme-on-surface-rgb), 0.05);
 }
 
 // Rainbow animation for Support Us link
