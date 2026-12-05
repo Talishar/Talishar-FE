@@ -18,6 +18,11 @@ import {
   ReleaseNoteTopic
 } from './releaseNoteTopic';
 import { parseReleaseNote, ParsedReleaseNote } from './releaseNoteContent';
+import {
+  getReleaseNoteMedia,
+  isOnlyMediaLink,
+  ReleaseNoteMedia
+} from './releaseNoteMedia';
 
 const NOTE_COUNT = 6;
 
@@ -25,6 +30,7 @@ interface ReleaseNote {
   message: DiscordMessage;
   topic: ReleaseNoteTopic;
   parsed: ParsedReleaseNote;
+  media: ReleaseNoteMedia[];
 }
 
 const formatDate = (timestamp: string, locale: string) => {
@@ -71,12 +77,46 @@ const TopicTag = ({ topic }: { topic: ReleaseNoteTopic }) => {
   );
 };
 
+const NewsVideo = ({
+  item,
+  title
+}: {
+  item: ReleaseNoteMedia;
+  title: string;
+}) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useLayoutEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.setAttribute('muted', '');
+  }, []);
+
+  return (
+    <video
+      ref={videoRef}
+      src={item.src}
+      width={item.width}
+      height={item.height}
+      autoPlay
+      muted
+      loop
+      playsInline
+      controls={item.kind === 'video'}
+      aria-label={item.kind === 'gif' ? title : undefined}
+      preload="metadata"
+      className={styles.newsMediaItem}
+    />
+  );
+};
+
 const FeaturedNote = ({ note }: { note: ReleaseNote }) => {
   const { t, i18n } = useTranslation();
   const bodyRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [isClamped, setIsClamped] = useState(false);
-  const { message, topic, parsed } = note;
+  const { message, topic, parsed, media } = note;
   const bodyId = `release-note-${message.id}`;
   const title = parsed.title || t(`NEWS.TOPICS.${topic}`);
 
@@ -148,6 +188,32 @@ const FeaturedNote = ({ note }: { note: ReleaseNote }) => {
           {expanded ? t('NEWS.SHOW_LESS') : t('NEWS.READ_MORE')}
         </button>
       )}
+      {media.length > 0 && (
+        <div className={styles.newsMedia}>
+          {media.map((item) =>
+            item.kind === 'image' ? (
+              <a
+                key={item.key}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.newsMediaLink}
+              >
+                <img
+                  src={item.src}
+                  alt={title}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  className={styles.newsMediaItem}
+                />
+              </a>
+            ) : (
+              <NewsVideo key={item.key} item={item} title={title} />
+            )
+          )}
+        </div>
+      )}
       <div className={styles.newsActions}>
         <a
           href={message.url || TALISHAR_DISCORD_URL}
@@ -213,11 +279,18 @@ const News = () => {
 
   const notes = useMemo<ReleaseNote[]>(
     () =>
-      discordMessages.slice(0, NOTE_COUNT).map((message) => ({
-        message,
-        topic: getReleaseNoteTopic(message.content),
-        parsed: parseReleaseNote(stripLeadingEmoji(message.content))
-      })),
+      discordMessages.slice(0, NOTE_COUNT).map((message) => {
+        const media = getReleaseNoteMedia(message).slice(0, 1);
+        const text = isOnlyMediaLink(message.content, media)
+          ? ''
+          : message.content;
+        return {
+          message,
+          topic: getReleaseNoteTopic(text),
+          parsed: parseReleaseNote(stripLeadingEmoji(text)),
+          media
+        };
+      }),
     [discordMessages]
   );
 
