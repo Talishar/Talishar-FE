@@ -280,7 +280,7 @@ const News = () => {
   const notes = useMemo<ReleaseNote[]>(
     () =>
       discordMessages.slice(0, NOTE_COUNT).map((message) => {
-        const media = getReleaseNoteMedia(message);
+        const media = getReleaseNoteMedia(message).slice(0, 1);
         const text = isOnlyMediaLink(message.content, media)
           ? ''
           : message.content;
