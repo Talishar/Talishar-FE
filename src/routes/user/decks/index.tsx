@@ -547,6 +547,9 @@ export const DecksPage = () => {
   const showUpsell = !isSupporter;
   const reducedMotion = useReducedMotionSetting();
   const osReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [missingHeroArt, setMissingHeroArt] = useState<Record<string, true>>(
+    {}
+  );
 
   const renderMasteryFrames = (heroId: string) => {
     const progress = masteryByHero.get(masteryHeroId(heroId));
@@ -645,6 +648,10 @@ export const DecksPage = () => {
         ?.altArts ?? [];
     if (picks.length === 0 && ownedAlts.length === 0) return null;
 
+    const missingKey = (token: string) => `${heroCardId}|${token}`;
+    const shownPicks = picks.filter(
+      (pick) => !missingHeroArt[missingKey(heroArtToken(pick))]
+    );
     const selected = state.altArts[heroCardId];
     const playThumbVideo = !reducedMotion && !osReducedMotion;
     const pickLabel = (pick: HeroArtPick) => {
@@ -721,13 +728,15 @@ export const DecksPage = () => {
               loading="lazy"
               alt={t('DECKS.HERO_ART_CARD')}
               {...hoverProps}
-              className={thumbClass(!selected)}
+              className={thumbClass(
+                !selected || !!missingHeroArt[missingKey(selected)]
+              )}
             />
             <span className={styles.thumbLabel}>
               {t('DECKS.HERO_ART_CARD')}
             </span>
           </button>
-          {picks.map((pick) => {
+          {shownPicks.map((pick) => {
             const token = heroArtToken(pick);
             const label = pickLabel(pick);
             const isSelected = selected === token;
@@ -799,6 +808,11 @@ export const DecksPage = () => {
                       const fallback = heroArtFallback(heroCardId, pick);
                       if (fallback && currentTarget.src !== fallback)
                         currentTarget.setAttribute('src', fallback);
+                      else
+                        setMissingHeroArt((prev) => ({
+                          ...prev,
+                          [missingKey(token)]: true
+                        }));
                     }}
                     draggable={false}
                     loading="lazy"
