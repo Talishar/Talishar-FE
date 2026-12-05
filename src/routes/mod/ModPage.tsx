@@ -23,6 +23,7 @@ import BlockReports from './BlockReports';
 import PlayerReports from './PlayerReports';
 import BanLists from './BanLists';
 import TopSpectators from './TopSpectators';
+import SettingsAdoption from './SettingsAdoption';
 import blockStyles from './BlockReports.module.css';
 
 const MOD_TABS = [
@@ -33,7 +34,8 @@ const MOD_TABS = [
   { id: 'reports', labelKey: 'MOD_PAGE.TAB_REPORTS' },
   { id: 'tools', labelKey: 'MOD_PAGE.TAB_TOOLS' },
   { id: 'health', labelKey: 'MOD_PAGE.TAB_HEALTH' },
-  { id: 'ads', labelKey: 'MOD_PAGE.TAB_ADS' }
+  { id: 'ads', labelKey: 'MOD_PAGE.TAB_ADS' },
+  { id: 'settings', labelKey: 'MOD_PAGE.TAB_SETTINGS' }
 ] as const;
 
 type ModTabId = (typeof MOD_TABS)[number]['id'];
@@ -901,6 +903,8 @@ const ModPage: React.FC = () => {
           {activeTab === 'health' && <GameHealth />}
 
           {activeTab === 'ads' && <AdStats />}
+
+          {activeTab === 'settings' && <SettingsAdoption />}
         </div>
       </div>
     </div>
