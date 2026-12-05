@@ -490,6 +490,7 @@ export const URL_END_POINT = {
   KICK_PLAYER: 'APIs/KickPlayer.php',
   GET_MOD_PAGE_DATA: 'APIs/GetModPageData.php',
   SITE_METRICS: 'APIs/SiteMetrics.php',
+  SETTINGS_METRICS: 'APIs/SettingsMetrics.php',
   GET_MONETIZATION_REPORT: 'APIs/GetMonetizationReport.php',
   GET_GAME_HEALTH_REPORT: 'APIs/GetGameHealthReport.php',
   RESET_ALL_RUST_COUNTERS: 'APIs/ResetAllRustCounters.php',
