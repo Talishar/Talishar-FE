@@ -493,6 +493,7 @@ export const URL_END_POINT = {
   SETTINGS_METRICS: 'APIs/SettingsMetrics.php',
   GET_MONETIZATION_REPORT: 'APIs/GetMonetizationReport.php',
   GET_GAME_HEALTH_REPORT: 'APIs/GetGameHealthReport.php',
+  GET_SETTINGS_ADOPTION_REPORT: 'APIs/GetSettingsAdoptionReport.php',
   RESET_ALL_RUST_COUNTERS: 'APIs/ResetAllRustCounters.php',
   SEARCH_USERNAMES: 'APIs/SearchUsernames.php',
   BAN_PLAYER: 'BanPlayer.php',
