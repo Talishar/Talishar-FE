@@ -44,6 +44,7 @@ import {
 import { prefetchCardKeywords } from 'utils/cardKeywords';
 import { ReplayPlaybackProvider } from './ReplayPlaybackContext';
 import { TOAST_OPTIONS } from 'constants/toastOptions';
+import SettingsSnapshotReporter from 'features/settings/SettingsSnapshotReporter';
 
 const isLoadingErrorPreviewEnabled = () =>
   import.meta.env.DEV &&
@@ -158,6 +159,7 @@ function Play() {
           <CardScaleVariables />
           <TurnChangeSettingsSync />
           <HeroInfoSync />
+          <SettingsSnapshotReporter gameLoaded={!isGameStateLoading} />
           <LandscapeFanFullscreen />
           <GameStateHandler
             onInitialStateReceived={handleInitialStateReceived}
