@@ -3,16 +3,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QUERY_STATUS } from 'appConstants';
 import InitialGameState from 'features/game/InitialGameState';
 import { settingsInitialState } from 'features/options/optionsSlice';
+import { waitFor } from '@testing-library/react';
 import { renderWithProviders } from 'utils/TestUtils';
 import SettingsSnapshotReporter from './SettingsSnapshotReporter';
-import { claimSnapshotDay, sendSettingsSnapshot } from './settingsSnapshot';
+import {
+  claimSnapshotDay,
+  releaseSnapshotDay,
+  sendSettingsSnapshot
+} from './settingsSnapshot';
 
 vi.mock('./settingsSnapshot', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./settingsSnapshot')>();
   return {
     ...actual,
     claimSnapshotDay: vi.fn(() => true),
-    sendSettingsSnapshot: vi.fn()
+    releaseSnapshotDay: vi.fn(),
+    sendSettingsSnapshot: vi.fn(() => Promise.resolve(true))
   };
 });
 
@@ -60,5 +66,21 @@ describe('settings snapshot reporter', () => {
     renderReporter([]);
     expect(claimSnapshotDay).not.toHaveBeenCalled();
     expect(sendSettingsSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('keeps the day when the snapshot got through', async () => {
+    renderReporter(['MuteSound']);
+    await waitFor(() => expect(sendSettingsSnapshot).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(releaseSnapshotDay).not.toHaveBeenCalled();
+  });
+
+  it('frees the day when the snapshot did not get through', async () => {
+    vi.mocked(sendSettingsSnapshot).mockResolvedValueOnce(false);
+    renderReporter(['MuteSound']);
+    await waitFor(() => expect(releaseSnapshotDay).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(releaseSnapshotDay).mock.calls[0][0]).toBe(
+      vi.mocked(claimSnapshotDay).mock.calls[0][0]
+    );
   });
 });

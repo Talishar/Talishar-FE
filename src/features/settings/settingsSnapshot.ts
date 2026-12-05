@@ -123,20 +123,41 @@ export const claimSnapshotDay = (now: Date = new Date()): boolean => {
   }
 };
 
-/** Send and forget, the same way the ad stats are sent. */
-export const sendSettingsSnapshot = (snapshot: SettingsSnapshot) => {
-  const url = `${BACKEND_URL}${URL_END_POINT.SETTINGS_METRICS}`;
-  const body = JSON.stringify(snapshot);
+/**
+ * Takes back the note after a failed send, so the next game tries again. Pass
+ * the same time as to claimSnapshotDay, so a send that fails just after UTC
+ * midnight still frees the right day.
+ */
+export const releaseSnapshotDay = (claimedAt: Date) => {
   try {
-    if (navigator.sendBeacon?.(url, body)) return;
+    if (window.localStorage.getItem(SENT_DAY_KEY) === utcDay(claimedAt)) {
+      window.localStorage.removeItem(SENT_DAY_KEY);
+    }
   } catch {
-    // Fall through to fetch when the beacon is refused.
+    // Nothing to take back.
   }
-  fetch(url, {
-    method: 'POST',
-    body,
-    keepalive: true,
-    credentials: 'omit',
-    mode: 'no-cors'
-  }).catch(() => undefined);
+};
+
+/**
+ * Sends the snapshot without cookies and says whether it reached the server.
+ * With `no-cors` the answer can't be read, but the request still fails when it
+ * never got there (offline, blocked). Unlike the ad stats this doesn't use
+ * navigator.sendBeacon: a beacon always carries the site's cookies and never
+ * tells whether it arrived.
+ */
+export const sendSettingsSnapshot = async (
+  snapshot: SettingsSnapshot
+): Promise<boolean> => {
+  try {
+    await fetch(`${BACKEND_URL}${URL_END_POINT.SETTINGS_METRICS}`, {
+      method: 'POST',
+      body: JSON.stringify(snapshot),
+      keepalive: true,
+      credentials: 'omit',
+      mode: 'no-cors'
+    });
+    return true;
+  } catch {
+    return false;
+  }
 };

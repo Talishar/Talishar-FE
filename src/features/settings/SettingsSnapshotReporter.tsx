@@ -9,6 +9,7 @@ import { useWindowWidth } from 'hooks/useWindowDimensions';
 import {
   buildSettingsSnapshot,
   claimSnapshotDay,
+  releaseSnapshotDay,
   sendSettingsSnapshot
 } from './settingsSnapshot';
 import { useSettingsController } from './useSettingsController';
@@ -39,7 +40,8 @@ const SettingsSnapshotReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
     if (settingsStatus !== QUERY_STATUS.SUCCESS || !hasSettings) return;
     if (triedGameRef.current === gameInfo.gameID) return;
     triedGameRef.current = gameInfo.gameID;
-    if (!claimSnapshotDay()) return;
+    const now = new Date();
+    if (!claimSnapshotDay(now)) return;
     const snapshot = buildSettingsSnapshot(
       {
         surface: 'game',
@@ -49,7 +51,9 @@ const SettingsSnapshotReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
       },
       controller
     );
-    sendSettingsSnapshot(snapshot);
+    sendSettingsSnapshot(snapshot).then((sent) => {
+      if (!sent) releaseSnapshotDay(now);
+    });
   }, [
     gameLoaded,
     isPlaying,

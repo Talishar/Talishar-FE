@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   claimSnapshotDay,
+  releaseSnapshotDay,
+  sendSettingsSnapshot,
+  SettingsSnapshot,
   snapshotDefs,
   snapshotDevice,
   snapshotOrientation,
@@ -166,5 +169,57 @@ describe('once a day', () => {
       });
     expect(claimSnapshotDay(new Date('2026-12-05T10:00:00Z'))).toBe(false);
     setItem.mockRestore();
+  });
+});
+
+describe('taking back the day', () => {
+  beforeEach(() => window.localStorage.removeItem(DAY_KEY));
+
+  it('frees the day after a failed send, so the next game tries again', () => {
+    const claimedAt = new Date('2026-12-05T23:59:59Z');
+    expect(claimSnapshotDay(claimedAt)).toBe(true);
+    releaseSnapshotDay(claimedAt);
+    expect(claimSnapshotDay(new Date('2026-12-05T23:59:59Z'))).toBe(true);
+  });
+
+  it('leaves a newer day alone', () => {
+    window.localStorage.setItem(DAY_KEY, '2026-12-06');
+    releaseSnapshotDay(new Date('2026-12-05T10:00:00Z'));
+    expect(window.localStorage.getItem(DAY_KEY)).toBe('2026-12-06');
+  });
+});
+
+describe('sending', () => {
+  const snapshot: SettingsSnapshot = {
+    d: 'desktop',
+    o: 'landscape',
+    s: [['classicHand', 'off']]
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('posts the snapshot without cookies and reports success', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(sendSettingsSnapshot(snapshot)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('APIs/SettingsMetrics.php'),
+      expect.objectContaining({
+        method: 'POST',
+        credentials: 'omit',
+        body: JSON.stringify(snapshot)
+      })
+    );
+  });
+
+  it('reports a request that never got through', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))
+    );
+    await expect(sendSettingsSnapshot(snapshot)).resolves.toBe(false);
   });
 });
