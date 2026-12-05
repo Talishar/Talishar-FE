@@ -21,7 +21,8 @@ export const emptyMastery = (heroId: string): HeroMasteryProgress => ({
 // Keep in sync with HeroMasteryHeroId() in Talishar/Libraries/HeroMastery.php.
 const MASTERY_HERO_ALIASES: Record<string, string> = {
   OBK406: 'OBK006',
-  OBK407: 'OBK007'
+  OBK407: 'OBK007',
+  HER135: 'MPG001'
 };
 
 export const masteryHeroId = (heroId: string) =>
