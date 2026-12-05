@@ -12,13 +12,36 @@ export interface DiscordReaction {
   };
 }
 
+export interface DiscordAttachment {
+  url: string;
+  proxy_url?: string;
+  content_type?: string;
+  width?: number;
+  height?: number;
+  filename?: string;
+}
+
+export interface DiscordEmbedMedia {
+  url?: string;
+  proxy_url?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface DiscordEmbed {
+  type?: string;
+  url?: string;
+  thumbnail?: DiscordEmbedMedia;
+  video?: DiscordEmbedMedia;
+}
+
 export interface DiscordMessage {
   id: string;
   content: string;
   author: string;
   timestamp: string;
-  embeds: any[];
-  attachments: any[];
+  embeds: DiscordEmbed[];
+  attachments: DiscordAttachment[];
   reactions: DiscordReaction[];
   url?: string | null;
 }

@@ -36,7 +36,7 @@ const decodeEntities = (text: string) =>
 const stripMarkdown = (text: string) =>
   text.replace(/\*\*|__|~~|\|\||`/g, '').replace(/\*(\S.*?\S|\S)\*/g, '$1');
 
-const toPlainText = (html: string) =>
+export const toPlainText = (html: string) =>
   decodeEntities(stripMarkdown(html.replace(/<[^>]+>/g, ''))).trim();
 
 export const renderInlineMarkdown = (html: string) =>
