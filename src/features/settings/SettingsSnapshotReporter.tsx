@@ -23,6 +23,9 @@ const SPECTATOR_PLAYER_ID = 3;
 const SettingsSnapshotReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
   const gameInfo = useAppSelector(getGameInfo, shallowEqual);
   const settingsStatus = useAppSelector(getSettingsStatus);
+  // A failed settings request still ends as SUCCESS with an empty list, and a
+  // real answer always lists every setting, so wait until some arrived.
+  const hasSettings = useAppSelector((state) => state.settings.ids.length > 0);
   const controller = useSettingsController(gameInfo);
   const canUseManualMode = useCanUseManualMode();
   const windowWidth = useWindowWidth();
@@ -33,7 +36,7 @@ const SettingsSnapshotReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
 
   useEffect(() => {
     if (!gameLoaded || !isPlaying) return;
-    if (settingsStatus !== QUERY_STATUS.SUCCESS) return;
+    if (settingsStatus !== QUERY_STATUS.SUCCESS || !hasSettings) return;
     if (triedGameRef.current === gameInfo.gameID) return;
     triedGameRef.current = gameInfo.gameID;
     if (!claimSnapshotDay()) return;
@@ -51,6 +54,7 @@ const SettingsSnapshotReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
     gameLoaded,
     isPlaying,
     settingsStatus,
+    hasSettings,
     gameInfo.gameID,
     canUseManualMode,
     windowWidth,
