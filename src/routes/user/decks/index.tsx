@@ -57,10 +57,12 @@ import {
   heroArtImage,
   heroArtOptions,
   heroArtToken,
+  heroCardVideoSrc,
   heroVideoSrc,
   isHeroArtPath,
   isMarvelFullArt
 } from 'routes/game/components/elements/heroArt/heroArtCatalog';
+import { HeroCardVideo } from 'routes/game/components/elements/heroArt/HeroArt';
 import styles from './decks.module.css';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -651,6 +653,8 @@ export const DecksPage = () => {
           t(
             pick.kind === 'full'
               ? 'DECKS.HERO_ART_FULL'
+              : pick.kind === 'animatedcard'
+              ? 'DECKS.HERO_ART_ANIMATED_CARD'
               : 'DECKS.HERO_ART_ANIMATED'
           )
         ];
@@ -738,7 +742,29 @@ export const DecksPage = () => {
                 aria-pressed={isSelected}
                 title={label.join(' · ')}
               >
-                {pick.kind === 'animated' && playThumbVideo ? (
+                {pick.kind === 'animatedcard' ? (
+                  <span
+                    className={`${thumbClass(isSelected, locked)} ${
+                      styles.cardVideoThumb
+                    }`}
+                    {...hoverProps}
+                  >
+                    <img
+                      src={getCollectionCardImagePath({
+                        path: CARD_SQUARES_PATH,
+                        locale: DEFAULT_LANGUAGE,
+                        cardNumber: heroCardId
+                      })}
+                      className={styles.cardVideoThumbImage}
+                      draggable={false}
+                      loading="lazy"
+                      alt={label.join(' · ')}
+                    />
+                    {playThumbVideo && (
+                      <HeroCardVideo src={heroCardVideoSrc(heroCardId)} />
+                    )}
+                  </span>
+                ) : pick.kind === 'animated' && playThumbVideo ? (
                   <video
                     src={heroVideoSrc(heroCardId)}
                     poster={heroArtImage(heroCardId, pick)}

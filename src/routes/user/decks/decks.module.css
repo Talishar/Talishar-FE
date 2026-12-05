@@ -391,6 +391,20 @@
   max-width: none;
 }
 
+.cardVideoThumb {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.cardVideoThumbImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .frameThumbWrapper {
   box-sizing: border-box;
   display: flex;

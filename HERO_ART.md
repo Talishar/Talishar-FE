@@ -7,6 +7,7 @@ Talishar supporters (Patreon or the Metafy Talishar community) can pick, per dec
 - **Card**: the normal card (the default).
 - **Full art**: a square of the hero's painting with a name/type caption.
 - **Animated**: the hero's fabtcg.com video as a looping full art, fading in over the full art.
+- **Animated card**: the same video plays in the card's art window; the card frame (name, intellect, life) stays.
 - **Printed alts**: alternate paintings (Marvels, PT promos, Japanese/Korean/Māori prints), each as **Framed** or **Full art**.
 
 The pick is made in **My Decks**, in the **Hero Art** row at the top of a deck's panel, and saved with the deck's Save button. Everyone in the game sees it: the opponent, spectators and replays. Hovering the hero always shows the normal card.
@@ -18,7 +19,7 @@ The pick is made in **My Decks**, in the **Hero Art** row at the top of a deck's
 | Catalogue (which heroes have a video, which printed alts exist, English labels) | `src/routes/game/components/elements/heroArt/heroArtCatalog.ts` (`HERO_ART`) |
 | In-game overlay | `src/routes/game/components/elements/heroArt/HeroArt.tsx` |
 | Deck picker row | `src/routes/user/decks/index.tsx` (`renderHeroArtRow`) |
-| Videos (720x720 H.264, no audio) | `public/heroVideos/<slug>.mp4` |
+| Videos (H.264, no audio) | `public/heroVideos/<slug>.mp4` (720x720 full art) and `public/heroVideos/card/<slug>.mp4` (784x600 art window) |
 | Full art | `images.talishar.net/public/crops/<slug>_fullart.webp`: a square as wide as the hero crop, cut from the hero's frameless FabCube printing (art variation `FA`, not `AA`, back face) by the backend's `zzCardCodeGenerator.php`. Heroes without that printing, or before it is uploaded, fall back to the card crop `crops/<slug>_cropped.webp` |
 | Printed alts | the image CDN, like every card: `cardsquares/english/<print>.webp` (framed; Marvel backs use the front face, `<print>` without `_BACK`) and `crops/<print>_cropped.webp` (full art). A Marvel back's Full art is the exception: it comes straight from the LSS scan `legendstory-production-s3-public.s3.amazonaws.com/media/cards/large/<print>.webp`, cropped in the browser to a square as wide as the hero crop |
 | Per-hero video crops | `scripts/hero-art-crops.json` |
@@ -32,6 +33,7 @@ The pick is stored as a deck alt art for the hero's card ID, using a reserved `a
 
 - `heroart:full`
 - `heroart:animated`
+- `heroart:animatedcard`
 - `heroart:framed:<print>`
 - `heroart:fullart:<print>`
 
@@ -41,14 +43,14 @@ The pick is stored as a deck alt art for the hero's card ID, using a reserved `a
 
 - **Saving**: the backend (`APIs/SaveDeckCosmetics.php`) accepts a `heroart:` token only from a logged-in supporter and only for a hero card. Non-supporters' tokens are dropped silently, so a lapsed supporter can still save playmats and card backs.
 - **In game**: `BuildGameState.php` drops a player's `heroart:` tokens unless that player's `IsPatron` flag is set in the game file. A lapsed subscription stops showing in new games.
-- **Viewer settings**: the account "Alternate Art" setting off shows every hero as the normal card. The device setting **Animated Hero Art** (Settings, Card visuals) turns the video off; the full art stays. Reduced motion and a tapped hero also stop the video. Levia's blood-debt ability shows her normal card.
+- **Viewer settings**: the account "Alternate Art" setting off shows every hero as the normal card. The device setting **Animated Hero Art** (Settings, Card visuals) turns the video off; the full art stays. Reduced motion and a tapped hero also stop the video. Levia's blood-debt ability shows her normal card. Animated card shows the normal card whenever the video is off.
 
 Only the videos live in this repo. Every picture comes from the image CDN, except a Marvel back's Full art, which is read straight from the LSS large scan.
 
 ## Add a new hero video by hand
 
 1. Get the hero's video. Each fabtcg.com hero page (open it in a real browser; the site blocks plain downloads) contains one `cdn.fabtcg.com` mp4 link. The CDN link itself downloads fine.
-2. Run the script (ffmpeg must be on PATH, or set `FFMPEG` to its path):
+2. Run the script twice, once as below and once more with `--card` (ffmpeg must be on PATH, or set `FFMPEG` to its path):
 
    ```
    node scripts/hero-art.mjs video <slug> <source.mp4 or url> --cx 0.7 --cy 0.5 --zoom 1 --name "Hero Name" --type "Class Hero"
@@ -57,7 +59,8 @@ Only the videos live in this repo. Every picture comes from the image CDN, excep
    - `--cx` / `--cy` place the centre of the square crop (0 to 1 across the source frame), `--zoom` crops tighter (1 = full height), `--flip` mirrors it.
    - Values saved in `scripts/hero-art-crops.json` are used when you leave the flags out. Add the new hero there once you are happy with the crop.
    - Add `--out <dir>` to write somewhere else first and check the result.
-3. The script writes `public/heroVideos/<slug>.mp4`, then prints the catalogue line. Paste it into `HERO_ART` in `heroArtCatalog.ts`, keeping the list alphabetical.
+   - `--card` makes the 784x600 art-window video. Its `--cx` / `--cy` / `--zoom` place the art-window crop and default to the hero's `card` entry in `scripts/hero-art-crops.json`; `--flip` and the hero's `flip` apply to both.
+3. The script writes `public/heroVideos/<slug>.mp4` (with `--card`, `public/heroVideos/card/<slug>.mp4`), then prints the catalogue line. Paste it into `HERO_ART` in `heroArtCatalog.ts`, keeping the list alphabetical.
 
 ## Add a printed alt
 
@@ -77,9 +80,10 @@ Only the videos live in this repo. Every picture comes from the image CDN, excep
 ```
 In Talishar-FE, add supporter hero art for <hero name> (slug <slug>).
 Read HERO_ART.md first and follow it.
-- Video: <source mp4 or url>. Run scripts/hero-art.mjs video with a crop that keeps
-  the hero's face and upper body in the square; try --out into a temp folder first,
-  check the video, then write into public/. Save the crop in scripts/hero-art-crops.json.
+- Video: <source mp4 or url>. Run scripts/hero-art.mjs video twice: once for the square,
+  with a crop that keeps the hero's face and upper body in it, and once with --card for
+  the art-window video. Try --out into a temp folder first, check both videos, then write
+  into public/. Save both the square crop and the `card` crop in scripts/hero-art-crops.json.
 - Printed alt (if any): <print>, label "<label>". Its CDN images come from the backend's
   zzImageConverter.php (see HERO_ART.md); add the alts entry and the label to
   DECKS.HERO_ART_PRINTS in every locale.
@@ -91,7 +95,7 @@ Read HERO_ART.md first and follow it.
 ## Checklist
 
 - [ ] `HERO_ART` entry added in `heroArtCatalog.ts` (name, type, `video: true` and/or `alts`).
-- [ ] Video in `public/heroVideos` for a video hero; CDN square exists for each printed alt, and a CDN crop for each printed alt that is not a Marvel back (`_BACK`).
+- [ ] Both videos for a video hero, in `public/heroVideos` and `public/heroVideos/card`; CDN square exists for each printed alt, and a CDN crop for each printed alt that is not a Marvel back (`_BACK`).
 - [ ] Printed alt labels added to `DECKS.HERO_ART_PRINTS` in all locales.
-- [ ] Crop saved in `scripts/hero-art-crops.json` (video heroes).
-- [ ] In a local game, as a supporter: pick each new option in My Decks, save, start a game, and check the hero square for you, your opponent and a spectator; hover shows the normal card; tapping the hero stops the video and shows the full art.
+- [ ] Crops saved in `scripts/hero-art-crops.json` (video heroes), including the `card` entry.
+- [ ] In a local game, as a supporter: pick each new option in My Decks, save, start a game, and check the hero square for you, your opponent and a spectator; hover shows the normal card; tapping the hero stops the video and shows the full art for Animated and the normal card for Animated card.
