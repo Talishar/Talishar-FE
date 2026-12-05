@@ -60,8 +60,19 @@ export interface TopSpectator {
   gameCount: number;
 }
 
+export type TopSpectatorRange = 1 | 7 | 14;
+
+export interface TopSpectatorsResponse {
+  days: TopSpectatorRange;
+  spectators: TopSpectator[] | null;
+  error?: string;
+}
+
+export interface DismissSpectatorRequest {
+  username: string;
+}
+
 export interface ModPageDataResponse {
-  topSpectators?: TopSpectator[] | null;
   bannedPlayers: string[];
   bannedIPs: string[];
   recentAccounts: string[];

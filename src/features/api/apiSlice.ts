@@ -96,6 +96,9 @@ import {
   BanIPDirectRequest,
   UnbanIPRequest,
   DismissBanEvaderRequest,
+  DismissSpectatorRequest,
+  TopSpectatorRange,
+  TopSpectatorsResponse,
   BanPlayerByNameRequest,
   CloseGameRequest,
   DeleteUsernameRequest,
@@ -276,7 +279,8 @@ export const apiSlice = createApi({
     'RecentGames',
     'HeroMastery',
     'PlayerReports',
-    'BlockReports'
+    'BlockReports',
+    'TopSpectators'
   ],
   refetchOnFocus: false,
   refetchOnReconnect: false,
@@ -825,6 +829,22 @@ export const apiSlice = createApi({
       },
       providesTags: [{ type: 'ModPageData', id: 'LIST' }]
     }),
+    getTopSpectators: builder.query<TopSpectatorsResponse, TopSpectatorRange>({
+      query: (days) => ({
+        url: URL_END_POINT.GET_TOP_SPECTATORS,
+        method: 'GET',
+        params: { days },
+        responseHandler: parseResponse
+      }),
+      providesTags: ['TopSpectators']
+    }),
+    dismissSpectator: builder.mutation<
+      { success?: boolean; error?: string },
+      DismissSpectatorRequest
+    >({
+      query: (body) => postJson(URL_END_POINT.DISMISS_SPECTATOR, body),
+      invalidatesTags: ['TopSpectators']
+    }),
     getAdReport: builder.query<AdReportResponse, AdReportRange>({
       query: (days) => ({
         url: URL_END_POINT.GET_MONETIZATION_REPORT,
@@ -1309,6 +1329,8 @@ export const {
   useSubmitLobbyInputMutation,
   useKickPlayerMutation,
   useGetModPageDataQuery,
+  useGetTopSpectatorsQuery,
+  useDismissSpectatorMutation,
   useGetAdReportQuery,
   useGetGameHealthReportQuery,
   useResetAllRustCountersMutation,
