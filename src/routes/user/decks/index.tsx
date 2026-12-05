@@ -53,6 +53,7 @@ import { useMediaQuery } from 'hooks/useMediaQuery';
 import {
   HERO_ART,
   HeroArtPick,
+  duplicatesOwnedAlt,
   heroArtFallback,
   heroArtImage,
   heroArtOptions,
@@ -649,10 +650,13 @@ export const DecksPage = () => {
     if (picks.length === 0 && ownedAlts.length === 0) return null;
 
     const missingKey = (token: string) => `${heroCardId}|${token}`;
-    const shownPicks = picks.filter(
-      (pick) => !missingHeroArt[missingKey(heroArtToken(pick))]
-    );
     const selected = state.altArts[heroCardId];
+    const shownPicks = picks.filter(
+      (pick) =>
+        !missingHeroArt[missingKey(heroArtToken(pick))] &&
+        (heroArtToken(pick) === selected ||
+          !duplicatesOwnedAlt(heroCardId, pick, ownedAlts))
+    );
     const playThumbVideo = !reducedMotion && !osReducedMotion;
     const pickLabel = (pick: HeroArtPick) => {
       if (!('print' in pick))

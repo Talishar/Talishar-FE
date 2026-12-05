@@ -6,7 +6,7 @@ type HeroArtEntry = {
   name: string;
   type: string;
   video?: true;
-  alts?: { print: string; label: string }[];
+  alts?: { print: string; label: string; sameArt?: string }[];
 };
 
 export const HERO_ART: Record<string, HeroArtEntry> = {
@@ -178,7 +178,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Ira, Scarlet Revenger',
     type: 'Ninja Hero',
     video: true,
-    alts: [{ print: 'JA_HER125-CF_BACK', label: 'Japanese alt art' }]
+    alts: [
+      {
+        print: 'JA_HER125-CF_BACK',
+        label: 'Japanese alt art',
+        sameArt: 'HER125-T'
+      }
+    ]
   },
   iyslander_stormbind: {
     name: 'Iyslander, Stormbind',
@@ -255,7 +261,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Malice, Domina of the Dead',
     type: 'Shadow Necromancer Hero',
     video: true,
-    alts: [{ print: 'KO_HER171-MV_BACK', label: 'Korean alt art' }]
+    alts: [
+      {
+        print: 'KO_HER171-MV_BACK',
+        label: 'Korean alt art',
+        sameArt: 'GEM184-MV'
+      }
+    ]
   },
   marlynn_treasure_hunter: {
     name: 'Marlynn, Treasure Hunter',
@@ -286,7 +298,9 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Olympia, Prized Fighter',
     type: 'Warrior Hero',
     video: true,
-    alts: [{ print: 'HER170', label: 'PT Las Vegas promo' }]
+    alts: [
+      { print: 'HER170', label: 'PT Las Vegas promo', sameArt: 'HER170-T' }
+    ]
   },
   oscilio_constella_intelligence: {
     name: 'Oscilio, Constella Intelligence',
@@ -339,7 +353,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Ser Boltyn, Breaker of Dawn',
     type: 'Light Warrior Hero',
     video: true,
-    alts: [{ print: 'CON005-MV_BACK', label: 'Convention Marvel' }]
+    alts: [
+      {
+        print: 'CON005-MV_BACK',
+        label: 'Convention Marvel',
+        sameArt: 'CON005-MV'
+      }
+    ]
   },
   shiyana_diamond_gemini: {
     name: 'Shiyana, Diamond Gemini',
@@ -391,7 +411,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Vynnset, Iron Maiden',
     type: 'Shadow Runeblade Hero',
     video: true,
-    alts: [{ print: 'CON007-MV_BACK', label: 'Convention Marvel' }]
+    alts: [
+      {
+        print: 'CON007-MV_BACK',
+        label: 'Convention Marvel',
+        sameArt: 'CON007-MV'
+      }
+    ]
   },
   yoji_royal_protector: {
     name: 'Yoji, Royal Protector',
@@ -489,3 +515,15 @@ export const heroArtOptions = (cardId: string): HeroArtPick[] => {
   }
   return picks;
 };
+
+export const duplicatesOwnedAlt = (
+  cardId: string,
+  pick: HeroArtPick,
+  ownedAlts: string[]
+) =>
+  pick.kind === 'framed' &&
+  ownedAlts.some((altPath) =>
+    HERO_ART[cardId]?.alts?.some(
+      (alt) => alt.print === pick.print && alt.sameArt === altPath
+    )
+  );
