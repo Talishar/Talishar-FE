@@ -73,6 +73,23 @@
   opacity: 1;
 }
 
+.tapped {
+  animation: tapTurn 0.3s;
+  transform: rotate(90deg);
+}
+
+@keyframes tapTurn {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(45deg);
+  }
+  100% {
+    transform: rotate(90deg);
+  }
+}
+
 .caption {
   position: absolute;
   left: 0;
