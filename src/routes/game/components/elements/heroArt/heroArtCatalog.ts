@@ -6,7 +6,7 @@ type HeroArtEntry = {
   name: string;
   type: string;
   video?: true;
-  alts?: { print: string; label: string; sameArt?: string }[];
+  alts?: { print: string; label: string; sameArt?: string[] }[];
 };
 
 export const HERO_ART: Record<string, HeroArtEntry> = {
@@ -136,7 +136,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Enigma, Ledger of Ancestry',
     type: 'Mystic Illusionist Hero',
     video: true,
-    alts: [{ print: 'JA_MST025-MVA_BACK', label: 'Japanese Marvel' }]
+    alts: [
+      {
+        print: 'JA_MST025-MVA_BACK',
+        label: 'Japanese Marvel',
+        sameArt: ['HER116-T']
+      }
+    ]
   },
   fai_rising_rebellion: {
     name: 'Fai, Rising Rebellion',
@@ -167,7 +173,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Gravy Bones, Shipwrecked Looter',
     type: 'Pirate Necromancer Hero',
     video: true,
-    alts: [{ print: 'JA_HER161-RF', label: 'PT Yokohama promo (JP)' }]
+    alts: [
+      {
+        print: 'JA_HER161-RF',
+        label: 'PT Yokohama promo (JP)',
+        sameArt: ['AGB001-T']
+      }
+    ]
   },
   hala_bladesaint_of_the_vow: {
     name: 'Hala, Bladesaint of the Vow',
@@ -182,7 +194,7 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
       {
         print: 'JA_HER125-CF_BACK',
         label: 'Japanese alt art',
-        sameArt: 'HER125-T'
+        sameArt: ['HER124-T', 'HER125-T']
       }
     ]
   },
@@ -265,7 +277,7 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
       {
         print: 'KO_HER171-MV_BACK',
         label: 'Korean alt art',
-        sameArt: 'GEM184-MV'
+        sameArt: ['GEM184-MV']
       }
     ]
   },
@@ -299,7 +311,7 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     type: 'Warrior Hero',
     video: true,
     alts: [
-      { print: 'HER170', label: 'PT Las Vegas promo', sameArt: 'HER170-T' }
+      { print: 'HER170', label: 'PT Las Vegas promo', sameArt: ['HER170-T'] }
     ]
   },
   oscilio_constella_intelligence: {
@@ -316,7 +328,13 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
     name: 'Pleiades, Superstar',
     type: 'Revered Guardian Hero',
     video: true,
-    alts: [{ print: 'MI_SUP009-MV_BACK', label: 'Māori alt art' }]
+    alts: [
+      {
+        print: 'MI_SUP009-MV_BACK',
+        label: 'Māori alt art',
+        sameArt: ['HER153-T']
+      }
+    ]
   },
   prism_awakener_of_sol: {
     name: 'Prism, Awakener of Sol',
@@ -357,7 +375,7 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
       {
         print: 'CON005-MV_BACK',
         label: 'Convention Marvel',
-        sameArt: 'CON005-MV'
+        sameArt: ['CON005-MV']
       }
     ]
   },
@@ -415,7 +433,7 @@ export const HERO_ART: Record<string, HeroArtEntry> = {
       {
         print: 'CON007-MV_BACK',
         label: 'Convention Marvel',
-        sameArt: 'CON007-MV'
+        sameArt: ['CON007-MV']
       }
     ]
   },
@@ -524,6 +542,6 @@ export const duplicatesOwnedAlt = (
   pick.kind === 'framed' &&
   ownedAlts.some((altPath) =>
     HERO_ART[cardId]?.alts?.some(
-      (alt) => alt.print === pick.print && alt.sameArt === altPath
+      (alt) => alt.print === pick.print && !!alt.sameArt?.includes(altPath)
     )
   );
