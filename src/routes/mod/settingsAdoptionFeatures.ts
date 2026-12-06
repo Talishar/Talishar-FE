@@ -1,8 +1,8 @@
 import { FORCED_LAYOUT } from 'routes/game/play/forcedLayout/forcedLayout';
 
 // The features the moderator Settings tab follows (anonymous Adoption stats).
-// The browser snapshot already sends every setting in settingsRegistry.ts, so
-// following a new one only takes a new entry here.
+// The browser snapshot sends only these settings, so add a new feature here on
+// the day it ships: days before its entry exists are not counted.
 
 export interface AdoptionFeature {
   /** Setting key, as in settingsRegistry.ts and the snapshot. */

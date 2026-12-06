@@ -1,13 +1,14 @@
 // Anonymous settings usage (Adoption): once a day, at the start of the first
-// game, the browser reports which value each setting has, plus the device type
-// and screen orientation. Nothing identifies the player. The server side is
-// APIs/SettingsMetrics.php and Libraries/SettingsStats.php.
+// game, the browser reports which value each setting on the moderator Settings
+// tab's list has, plus the device type and screen orientation. Nothing
+// identifies the player. The server side is APIs/SettingsMetrics.php and
+// Libraries/SettingsStats.php, which stores one event row per setting.
 import { BACKEND_URL, URL_END_POINT } from 'appConstants';
 import { frameHost } from 'routes/game/play/forcedLayout/forcedLayout';
+import { ADOPTION_FEATURE_KEYS } from 'routes/mod/settingsAdoptionFeatures';
 import {
   RadioDef,
   SETTINGS_DEFS,
-  SETTINGS_GROUPS,
   SettingsContext,
   SliderDef,
   ToggleDef
@@ -35,13 +36,6 @@ const SENT_DAY_KEY = 'talishar.settingsSnapshotDay';
 // Phones are about 360-430 px on the short side, the smallest tablets 600+.
 const PHONE_MAX_SHORT_SIDE = 600;
 
-// Privacy choices are left out on purpose.
-const PRIVACY_GROUPS = new Set(
-  SETTINGS_GROUPS.filter((group) => group.tab === 'privacy').map(
-    (group) => group.id
-  )
-);
-
 // With the forced mobile layout the game runs in a phone-sized frame, so the
 // frame's own orientation says nothing about the real screen. Both read the
 // page around it.
@@ -60,8 +54,8 @@ export const snapshotOrientation = (): SnapshotOrientation =>
     : 'portrait';
 
 /**
- * Toggles, radios and sliders the player can see here. Theme, card language
- * and border colors are left out, and so is anything hidden on this device,
+ * Only the settings the Settings tab follows (settingsAdoptionFeatures.ts), and
+ * only toggles, radios and sliders. Anything hidden on this device is left out,
  * so a missing button doesn't count as "off".
  */
 export const snapshotDefs = (ctx: SettingsContext): SnapshotDef[] =>
@@ -70,7 +64,7 @@ export const snapshotDefs = (ctx: SettingsContext): SnapshotDef[] =>
       (def.kind === 'toggle' ||
         def.kind === 'radio' ||
         def.kind === 'slider') &&
-      !PRIVACY_GROUPS.has(def.group) &&
+      ADOPTION_FEATURE_KEYS.includes(def.key) &&
       (def.visible?.(ctx) ?? true)
   );
 

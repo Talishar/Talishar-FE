@@ -19,6 +19,7 @@ import {
   SliderDef,
   ToggleDef
 } from './settingsRegistry';
+import { ADOPTION_FEATURE_KEYS } from 'routes/mod/settingsAdoptionFeatures';
 
 const DAY_KEY = 'talishar.settingsSnapshotDay';
 
@@ -90,20 +91,31 @@ describe('settings snapshot values', () => {
 });
 
 describe('settings in a snapshot', () => {
-  it('leaves out privacy choices and anything that is not a toggle, radio or slider', () => {
+  it('sends only the settings the Settings tab follows', () => {
+    const sent = snapshotDefs(playerContext).map((def) => def.key);
+    const visibleListed = SETTINGS_DEFS.filter(
+      (def) =>
+        ADOPTION_FEATURE_KEYS.includes(def.key) &&
+        (def.visible?.(playerContext) ?? true)
+    ).map((def) => def.key);
+
+    expect(sent).toEqual(visibleListed);
+    expect(sent).toContain('classicHand');
+    expect(sent).toContain('forcedMobileLayout');
+  });
+
+  it('never sends a setting outside the list, privacy choices included', () => {
     const privacyGroups = new Set(
       SETTINGS_GROUPS.filter((group) => group.tab === 'privacy').map(
         (group) => group.id
       )
     );
-    const defs = snapshotDefs(playerContext);
+    const sent = snapshotDefs(playerContext);
 
-    expect(defs.length).toBeGreaterThan(20);
-    expect(defs.some((def) => privacyGroups.has(def.group))).toBe(false);
-    expect(
-      defs.every((def) => ['toggle', 'radio', 'slider'].includes(def.kind))
-    ).toBe(true);
-    expect(defs.map((def) => def.key)).toContain('classicHand');
+    expect(sent.some((def) => privacyGroups.has(def.group))).toBe(false);
+    ['leftHanded', 'soundVolume', 'streamerMode', 'holdPriority'].forEach(
+      (key) => expect(sent.map((def) => def.key)).not.toContain(key)
+    );
   });
 
   it('leaves out settings hidden on this device', () => {
