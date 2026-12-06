@@ -15,6 +15,7 @@ import type {
   ValueType
 } from 'recharts/types/component/DefaultTooltipContent';
 import { useGetSettingsAdoptionReportQuery } from 'features/api/apiSlice';
+import { REPORTED_KEYS } from 'features/settings/settingsSnapshot';
 import {
   SettingsAdoptionRange,
   SettingsAdoptionRow
@@ -27,6 +28,9 @@ import {
   ADOPTION_FEATURES,
   ADOPTION_FEATURE_KEYS
 } from './settingsAdoptionFeatures';
+import SettingsBreakdown from './SettingsBreakdown';
+import SettingsDailyPlayers from './SettingsDailyPlayers';
+import SettingsSegmented from './SettingsSegmented';
 import {
   DailyPoint,
   DeviceFilter,
@@ -90,40 +94,6 @@ const SeriesSwatch = ({ index }: { index: number }) => {
   );
 };
 
-const Segmented = <T extends string | number>({
-  label,
-  options,
-  value,
-  onChange
-}: {
-  label: string;
-  options: { id: T; text: string }[];
-  value: T;
-  onChange: (next: T) => void;
-}) => (
-  <div
-    className={`${tableStyles.segmented} ${styles.segmentedWrap}`}
-    role="group"
-    aria-label={label}
-  >
-    {options.map((option) => (
-      <button
-        key={option.id}
-        type="button"
-        aria-pressed={value === option.id}
-        className={
-          value === option.id
-            ? `${tableStyles.segment} ${tableStyles.segmentActive}`
-            : tableStyles.segment
-        }
-        onClick={() => onChange(option.id)}
-      >
-        {option.text}
-      </button>
-    ))}
-  </div>
-);
-
 const SettingsAdoption: React.FC = () => {
   const { t } = useTranslation();
   const [range, setRange] = useState<SettingsAdoptionRange>(7);
@@ -134,22 +104,30 @@ const SettingsAdoption: React.FC = () => {
       days: range,
       settings: ADOPTION_FEATURE_KEYS
     });
+  // Period totals keep the 90-day answer small.
+  const { data: periodData, isError: periodIsError } =
+    useGetSettingsAdoptionReportQuery({
+      days: range,
+      settings: REPORTED_KEYS,
+      by: 'period'
+    });
 
   const rows = useMemo(
     () => filterRows(data?.rows ?? NO_ROWS, device, orientation),
     [data, device, orientation]
   );
+  const periodRows = useMemo(
+    () => filterRows(periodData?.rows ?? NO_ROWS, device, orientation),
+    [periodData, device, orientation]
+  );
   const usage = useMemo(() => periodUsage(rows, ADOPTION_FEATURES), [rows]);
+  const days = useMemo(
+    () => (data ? periodDays(data.since, data.days) : []),
+    [data]
+  );
   const points = useMemo(
-    () =>
-      data
-        ? dailyPoints(
-            rows,
-            ADOPTION_FEATURES,
-            periodDays(data.since, data.days)
-          )
-        : [],
-    [data, rows]
+    () => (data ? dailyPoints(rows, ADOPTION_FEATURES, days) : []),
+    [data, rows, days]
   );
   // Every snapshot reports the fanned-hand setting, so the largest total is
   // the number of snapshots.
@@ -170,6 +148,12 @@ const SettingsAdoption: React.FC = () => {
   ) : snapshots === 0 ? (
     <p className={tableStyles.empty}>{t('MOD_PAGE.SETTINGS_EMPTY')}</p>
   ) : null;
+  const breakdownStatus =
+    periodIsError || !!periodData?.error ? (
+      <p className={tableStyles.empty}>{t('MOD_PAGE.SETTINGS_LOAD_FAILED')}</p>
+    ) : !periodData ? (
+      <p className={tableStyles.empty}>{t('MOD_PAGE.LOADING')}</p>
+    ) : null;
 
   const renderTooltip = ({
     active,
@@ -191,6 +175,9 @@ const SettingsAdoption: React.FC = () => {
                 {typeof value === 'number'
                   ? t('MOD_PAGE.SETTINGS_CHART_POINT', {
                       percent: formatShare(value / 100),
+                      using: Number(
+                        point[`${feature.key}_u`] ?? 0
+                      ).toLocaleString(),
                       count: Number(
                         point[`${feature.key}_n`] ?? 0
                       ).toLocaleString()
@@ -208,7 +195,7 @@ const SettingsAdoption: React.FC = () => {
     <div className={blockStyles.tabStack}>
       <div className={styles.toolbar}>
         <div className={tableStyles.controls}>
-          <Segmented
+          <SettingsSegmented
             label={t('MOD_PAGE.SETTINGS_RANGE')}
             options={RANGES.map((days) => ({
               id: days,
@@ -220,7 +207,7 @@ const SettingsAdoption: React.FC = () => {
             value={range}
             onChange={setRange}
           />
-          <Segmented
+          <SettingsSegmented
             label={t('MOD_PAGE.SETTINGS_DEVICE')}
             options={DEVICES.map((option) => ({
               id: option.id,
@@ -229,7 +216,7 @@ const SettingsAdoption: React.FC = () => {
             value={device}
             onChange={setDevice}
           />
-          <Segmented
+          <SettingsSegmented
             label={t('MOD_PAGE.SETTINGS_ORIENTATION')}
             options={ORIENTATIONS.map((option) => ({
               id: option.id,
@@ -361,7 +348,10 @@ const SettingsAdoption: React.FC = () => {
                           </span>
                         </td>
                         <td className={tableStyles.numeric}>
-                          {formatShare(shareOf(featureUsage))}
+                          {t('MOD_PAGE.SETTINGS_SHARE_COUNT', {
+                            percent: formatShare(shareOf(featureUsage)),
+                            count: featureUsage.using.toLocaleString()
+                          })}
                         </td>
                         <td className={tableStyles.numeric}>
                           {featureUsage.total.toLocaleString()}
@@ -382,6 +372,16 @@ const SettingsAdoption: React.FC = () => {
           <li>{t('MOD_PAGE.SETTINGS_NOTE_ORIENTATION')}</li>
         </ul>
       </section>
+
+      {!status && (
+        <SettingsDailyPlayers
+          rows={rows}
+          days={days}
+          device={device}
+          orientation={orientation}
+        />
+      )}
+      <SettingsBreakdown rows={periodRows} status={breakdownStatus} />
     </div>
   );
 };
