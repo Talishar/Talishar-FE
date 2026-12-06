@@ -34,6 +34,11 @@ const MOD_USERNAMES = [
   'Bluffkin1'
 ];
 
+// May open the moderator page, but only its Settings tab (anonymous settings
+// stats), without being a moderator. Should match GetSettingsStatsViewerList()
+// in the backend's includes/ModeratorList.inc.php.
+const SETTINGS_STATS_USERNAMES = ['norgentum', 'Blighter'];
+
 export default function useAuth() {
   const { t } = useTranslation();
   const currentUserId = useAppSelector(selectCurrentUser);
@@ -125,6 +130,12 @@ export default function useAuth() {
     ? MOD_USERNAMES.includes(data.loggedInUserName ?? '')
     : reduxIsMod;
 
+  const userName = data?.isUserLoggedIn
+    ? data.loggedInUserName
+    : currentUserName;
+  const canViewSettingsStats =
+    isMod || (isLoggedIn && SETTINGS_STATS_USERNAMES.includes(userName ?? ''));
+
   // Add a timeout for auth check - if it doesn't complete within 5 seconds, assume user isn't logged in
   // This prevents infinite loading state when cookies are rejected due to SameSite policy
   useEffect(() => {
@@ -178,6 +189,7 @@ export default function useAuth() {
     error,
     isPatron,
     isMod,
+    canViewSettingsStats,
     metafyId,
     metafyHash,
     metafyTimestamp,

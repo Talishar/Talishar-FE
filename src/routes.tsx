@@ -142,7 +142,7 @@ const LoggedInGuard = ({
 };
 
 const ModGuard = ({ children }: { children: JSX.Element }) => {
-  const { isLoggedIn, isMod, isLoading, error } = useAuth();
+  const { isLoggedIn, canViewSettingsStats, isLoading, error } = useAuth();
   const { t } = useTranslation();
 
   // Don't redirect while loading auth status on page refresh
@@ -155,7 +155,8 @@ const ModGuard = ({ children }: { children: JSX.Element }) => {
     );
   }
 
-  if (!isLoggedIn || !isMod) {
+  // Moderators, plus the few users who may see only the Settings tab.
+  if (!isLoggedIn || !canViewSettingsStats) {
     return (
       <Navigate
         to={{

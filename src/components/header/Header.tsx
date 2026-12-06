@@ -47,7 +47,7 @@ const Header = () => {
   const {
     isLoggedIn,
     isLoading: isAuthLoading,
-    isMod,
+    canViewSettingsStats,
     currentUserName,
     currentDisplayName,
     logOut
@@ -252,7 +252,7 @@ const Header = () => {
                         </button>
                       </li>
                     )}
-                    {isMod && (
+                    {canViewSettingsStats && (
                       <li>
                         <Link to="/mod" onClick={closeUserDropdown}>
                           <BsShieldCheck /> <span>{t('HEADER.MOD_PAGE')}</span>
@@ -395,7 +395,7 @@ const Header = () => {
                 </button>
               </li>
             )}
-            {isLoggedIn && isMod && (
+            {isLoggedIn && canViewSettingsStats && (
               <li>
                 <Link to="/mod" onClick={closeMobileMenu}>
                   <BsShieldCheck /> <span>{t('HEADER.MOD_PAGE')}</span>

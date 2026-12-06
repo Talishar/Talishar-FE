@@ -228,3 +228,30 @@ export interface GameHealthReportResponse {
   cards: SuspectCardStat[];
   error?: string;
 }
+
+export type SettingsAdoptionRange = 1 | 7 | 14 | 30 | 90;
+export type SettingsAdoptionDevice = 'phone' | 'tablet' | 'desktop';
+export type SettingsAdoptionOrientation = 'portrait' | 'landscape';
+
+/** How many browsers had this value on this day (one snapshot per browser per day). */
+export interface SettingsAdoptionRow {
+  day: string;
+  setting: string;
+  value: string;
+  device: SettingsAdoptionDevice;
+  orientation: SettingsAdoptionOrientation;
+  browsers: number;
+}
+
+export interface SettingsAdoptionRequest {
+  days: SettingsAdoptionRange;
+  settings: string[];
+}
+
+export interface SettingsAdoptionReportResponse {
+  days: SettingsAdoptionRange;
+  since: string;
+  settings: string[];
+  rows: SettingsAdoptionRow[];
+  error?: string;
+}

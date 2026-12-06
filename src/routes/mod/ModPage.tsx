@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './ModPage.module.css';
+import useAuth from 'hooks/useAuth';
 import { toast } from 'react-hot-toast';
 import {
   useGetModPageDataQuery,
@@ -23,6 +24,7 @@ import BlockReports from './BlockReports';
 import PlayerReports from './PlayerReports';
 import BanLists from './BanLists';
 import TopSpectators from './TopSpectators';
+import SettingsAdoption from './SettingsAdoption';
 import blockStyles from './BlockReports.module.css';
 
 const MOD_TABS = [
@@ -33,7 +35,8 @@ const MOD_TABS = [
   { id: 'reports', labelKey: 'MOD_PAGE.TAB_REPORTS' },
   { id: 'tools', labelKey: 'MOD_PAGE.TAB_TOOLS' },
   { id: 'health', labelKey: 'MOD_PAGE.TAB_HEALTH' },
-  { id: 'ads', labelKey: 'MOD_PAGE.TAB_ADS' }
+  { id: 'ads', labelKey: 'MOD_PAGE.TAB_ADS' },
+  { id: 'settings', labelKey: 'MOD_PAGE.TAB_SETTINGS' }
 ] as const;
 
 type ModTabId = (typeof MOD_TABS)[number]['id'];
@@ -57,10 +60,16 @@ const ModPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  // Settings stats viewers who aren't moderators get only the Settings tab.
+  const { isMod } = useAuth();
+  const visibleTabs = isMod
+    ? MOD_TABS
+    : MOD_TABS.filter((tab) => tab.id === 'settings');
+
   const requestedTab = searchParams.get('tab');
-  const activeTab: ModTabId = MOD_TABS.some((tab) => tab.id === requestedTab)
+  const activeTab: ModTabId = visibleTabs.some((tab) => tab.id === requestedTab)
     ? (requestedTab as ModTabId)
-    : 'moderation';
+    : visibleTabs[0].id;
 
   const selectTab = (tab: ModTabId) => {
     const next = new URLSearchParams(searchParams);
@@ -69,16 +78,16 @@ const ModPage: React.FC = () => {
   };
 
   const handleTabKeyDown = (event: React.KeyboardEvent) => {
-    const index = MOD_TABS.findIndex((tab) => tab.id === activeTab);
+    const index = visibleTabs.findIndex((tab) => tab.id === activeTab);
     let next = index;
-    if (event.key === 'ArrowRight') next = (index + 1) % MOD_TABS.length;
+    if (event.key === 'ArrowRight') next = (index + 1) % visibleTabs.length;
     else if (event.key === 'ArrowLeft')
-      next = (index - 1 + MOD_TABS.length) % MOD_TABS.length;
+      next = (index - 1 + visibleTabs.length) % visibleTabs.length;
     else if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = MOD_TABS.length - 1;
+    else if (event.key === 'End') next = visibleTabs.length - 1;
     else return;
     event.preventDefault();
-    const nextTab = MOD_TABS[next];
+    const nextTab = visibleTabs[next];
     selectTab(nextTab.id);
     tabRefs.current[nextTab.id]?.focus();
   };
@@ -88,7 +97,7 @@ const ModPage: React.FC = () => {
     data: modPageData,
     isLoading,
     refetch
-  } = useGetModPageDataQuery(undefined);
+  } = useGetModPageDataQuery(undefined, { skip: !isMod });
 
   const [banByIP, { isLoading: isBanningByIP }] = useBanPlayerByIPMutation();
   const [banIPDirect, { isLoading: isBanningIPDirect }] =
@@ -383,7 +392,7 @@ const ModPage: React.FC = () => {
           aria-label={t('MOD_PAGE.MODERATOR_PANEL')}
           onKeyDown={handleTabKeyDown}
         >
-          {MOD_TABS.map((tab) => (
+          {visibleTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -901,6 +910,8 @@ const ModPage: React.FC = () => {
           {activeTab === 'health' && <GameHealth />}
 
           {activeTab === 'ads' && <AdStats />}
+
+          {activeTab === 'settings' && <SettingsAdoption />}
         </div>
       </div>
     </div>
