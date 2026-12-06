@@ -1563,11 +1563,6 @@
       },
       "VISIBILITY": "Visibility"
     },
-    "FANNED_HAND_TIP": {
-      "CLOSE": "Close",
-      "GOT_IT": "Got it",
-      "TEXT": "Your hand is now fanned, so cards sit and animate differently on hover. You can switch back to the classic hand in Settings → Interface."
-    },
     "FULLSCREEN": "Fullscreen",
     "HIDE_ARENA": "Hide Arena",
     "HOLD_PRIORITY_LABEL": "Hold Priority",

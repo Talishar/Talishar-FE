@@ -1351,11 +1351,6 @@
       },
       "VISIBILITY": "可见性"
     },
-    "FANNED_HAND_TIP": {
-      "CLOSE": "关闭",
-      "GOT_IT": "知道了",
-      "TEXT": "您的手牌现在以扇形展开，悬停时卡牌的位置和动画都不一样了。可以在设置 → 界面中切换回经典手牌。"
-    },
     "FULLSCREEN": "全屏",
     "HIDE_ARENA": "隐藏竞技场",
     "HOLD_PRIORITY_LABEL": "保留优先权",
