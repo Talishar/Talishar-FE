@@ -100,6 +100,7 @@ import {
   TopSpectatorRange,
   TopSpectatorsResponse,
   BanPlayerByNameRequest,
+  UnbanPlayerRequest,
   CloseGameRequest,
   DeleteUsernameRequest,
   ResetAllRustCountersResponse,
@@ -909,6 +910,15 @@ export const apiSlice = createApi({
         'BlockReports'
       ]
     }),
+    unbanPlayer: builder.mutation<any, UnbanPlayerRequest>({
+      query: ({ playerToUnban }) =>
+        postJson(URL_END_POINT.BAN_PLAYER, { playerToUnban }),
+      invalidatesTags: [
+        { type: 'ModPageData', id: 'LIST' },
+        'PlayerReports',
+        'BlockReports'
+      ]
+    }),
     deleteUsername: builder.mutation<
       DeleteAccountAPIResponse,
       DeleteUsernameRequest
@@ -1339,6 +1349,7 @@ export const {
   useUnbanIPMutation,
   useDismissBanEvaderMutation,
   useBanPlayerByNameMutation,
+  useUnbanPlayerMutation,
   useDeleteUsernameMutation,
   useCloseGameMutation,
   useSearchUsernamesQuery,

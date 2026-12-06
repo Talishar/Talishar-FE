@@ -5,7 +5,8 @@ import {
   useBanIPDirectMutation,
   useDismissBanEvaderMutation,
   useGetModPageDataQuery,
-  useUnbanIPMutation
+  useUnbanIPMutation,
+  useUnbanPlayerMutation
 } from 'features/api/apiSlice';
 import { LinkedAccount } from 'interface/API/ModPageAPI';
 import tableStyles from './ModTable.module.css';
@@ -125,6 +126,8 @@ const BanLists: React.FC = () => {
   const { ban, isBanning } = useBanPlayer();
   const [banIPDirect, { isLoading: isBanningIP }] = useBanIPDirectMutation();
   const [unbanIPMutation, { isLoading: isUnbanningIP }] = useUnbanIPMutation();
+  const [unbanPlayerMutation, { isLoading: isUnbanningPlayer }] =
+    useUnbanPlayerMutation();
   const [dismissEvader, { isLoading: isDismissing }] =
     useDismissBanEvaderMutation();
 
@@ -218,6 +221,24 @@ const BanLists: React.FC = () => {
     }
   };
 
+  const unbanPlayer = async (player: BannedPlayerRow) => {
+    const bannedIPCount = player.ips.filter((ip) => bannedIPSet.has(ip)).length;
+    let prompt = t('BAN_LISTS.UNBAN_PLAYER_CONFIRM', { username: player.name });
+    if (bannedIPCount > 0)
+      prompt +=
+        '\n\n' + t('BAN_LISTS.UNBAN_PLAYER_IPS_STAY', { count: bannedIPCount });
+    if (!window.confirm(prompt)) return;
+    try {
+      const result = await unbanPlayerMutation({
+        playerToUnban: player.name
+      }).unwrap();
+      if (result?.status === 'error') throw { data: { error: result.message } };
+      toast.success(t('BAN_LISTS.PLAYER_UNBANNED', { username: player.name }));
+    } catch (err: any) {
+      toast.error(err?.data?.error || t('BAN_LISTS.PLAYER_UNBAN_FAILED'));
+    }
+  };
+
   const dismiss = async (evader: Evader) => {
     try {
       const result = await dismissEvader({
@@ -246,7 +267,19 @@ const BanLists: React.FC = () => {
     <span key={ip} className={banStyles.ipChip}>
       <span className={banStyles.ip}>{ip}</span>
       {bannedIPSet.has(ip) ? (
-        <span className={banStyles.chipNote}>{t('BLOCK_REPORTS.BANNED')}</span>
+        <>
+          <span className={banStyles.chipNote}>
+            {t('BLOCK_REPORTS.BANNED')}
+          </span>
+          <button
+            type="button"
+            className={banStyles.chipButton}
+            onClick={() => unbanIP(ip)}
+            disabled={isUnbanningIP}
+          >
+            {t('BAN_LISTS.UNBAN_IP')}
+          </button>
+        </>
       ) : (
         <button
           type="button"
@@ -540,21 +573,31 @@ const BanLists: React.FC = () => {
                             )}
                           </td>
                           <td>
-                            <button
-                              type="button"
-                              className={styles.actionButton}
-                              onClick={() =>
-                                setExpandedPlayers((current) =>
-                                  toggleKey(current, player.name)
-                                )
-                              }
-                              disabled={player.ips.length === 0}
-                              aria-expanded={open}
-                            >
-                              {t('BAN_LISTS.IPS', {
-                                count: player.ips.length
-                              })}
-                            </button>
+                            <div className={styles.actions}>
+                              <button
+                                type="button"
+                                className={styles.actionButton}
+                                onClick={() =>
+                                  setExpandedPlayers((current) =>
+                                    toggleKey(current, player.name)
+                                  )
+                                }
+                                disabled={player.ips.length === 0}
+                                aria-expanded={open}
+                              >
+                                {t('BAN_LISTS.IPS', {
+                                  count: player.ips.length
+                                })}
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.actionButton}
+                                onClick={() => unbanPlayer(player)}
+                                disabled={isUnbanningPlayer}
+                              >
+                                {t('BAN_LISTS.UNBAN_PLAYER')}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                         {open && (

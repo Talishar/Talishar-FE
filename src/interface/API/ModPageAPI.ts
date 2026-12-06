@@ -17,6 +17,10 @@ export interface BanPlayerByNameRequest {
   playerToBan: string;
 }
 
+export interface UnbanPlayerRequest {
+  playerToUnban: string;
+}
+
 export interface DeleteUsernameRequest {
   usernameToDelete: string;
 }

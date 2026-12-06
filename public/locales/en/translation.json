@@ -199,7 +199,13 @@
     "UNBAN_IP": "Unban",
     "UNBAN_IP_CONFIRM": "Remove {{ip}} from the IP ban list?",
     "IP_UNBANNED": "Unbanned IP {{ip}}",
-    "IP_UNBAN_FAILED": "Could not unban this IP."
+    "IP_UNBAN_FAILED": "Could not unban this IP.",
+    "UNBAN_PLAYER": "Unban",
+    "UNBAN_PLAYER_CONFIRM": "Unban {{username}}? They will be able to play on Talishar again.",
+    "UNBAN_PLAYER_IPS_STAY_one": "{{count}} of their IPs is still on the IP ban list, so their games stay hidden until you unban it.",
+    "UNBAN_PLAYER_IPS_STAY_other": "{{count}} of their IPs are still on the IP ban list, so their games stay hidden until you unban them.",
+    "PLAYER_UNBANNED": "Unbanned {{username}}",
+    "PLAYER_UNBAN_FAILED": "Could not unban this player."
   },
   "BLOCK_REPORTS": {
     "ACTIONS": "Actions",
