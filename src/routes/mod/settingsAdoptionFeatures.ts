@@ -1,8 +1,6 @@
 import { FORCED_LAYOUT } from 'routes/game/play/forcedLayout/forcedLayout';
 
 // The features the moderator Settings tab follows (anonymous Adoption stats).
-// The browser snapshot sends only these settings, so add a new feature here on
-// the day it ships: days before its entry exists are not counted.
 
 export interface AdoptionFeature {
   /** Setting key, as in settingsRegistry.ts and the snapshot. */
@@ -28,6 +26,12 @@ export const ADOPTION_FEATURES: AdoptionFeature[] = [
     key: 'forcedMobileLayout',
     using: [String(FORCED_LAYOUT.PHONE), String(FORCED_LAYOUT.TABLET)],
     labelKey: 'MOD_PAGE.SETTINGS_FEATURE_FORCED_LAYOUT'
+  },
+  {
+    // Sent as the label reads, so "on" is animated.
+    key: 'animatedHeroArt',
+    using: ['on'],
+    labelKey: 'MOD_PAGE.SETTINGS_FEATURE_ANIMATED_HERO_ART'
   }
 ];
 

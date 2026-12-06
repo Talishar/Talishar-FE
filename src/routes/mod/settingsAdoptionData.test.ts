@@ -61,7 +61,8 @@ describe('settings adoption shares', () => {
     expect(shares(checkRows)).toEqual({
       classicHand: '70%',
       autoLandscapeMobile: '50%',
-      forcedMobileLayout: '9%'
+      forcedMobileLayout: '9%',
+      animatedHeroArt: '-'
     });
     expect(
       periodUsage(checkRows, ADOPTION_FEATURES).get('classicHand')
@@ -85,6 +86,7 @@ describe('settings adoption shares', () => {
     expect([...usage.values()]).toEqual([
       { using: 0, total: 0 },
       { using: 0, total: 0 },
+      { using: 0, total: 0 },
       { using: 0, total: 0 }
     ]);
   });
@@ -98,12 +100,14 @@ describe('settings adoption shares', () => {
     expect(shares(filterRows(checkRows, 'phone', 'all'))).toEqual({
       classicHand: '75%',
       autoLandscapeMobile: '50%',
-      forcedMobileLayout: '0%'
+      forcedMobileLayout: '0%',
+      animatedHeroArt: '-'
     });
     expect(shares(filterRows(checkRows, 'desktop', 'all'))).toEqual({
       classicHand: '70%',
       autoLandscapeMobile: '-',
-      forcedMobileLayout: '10%'
+      forcedMobileLayout: '10%',
+      animatedHeroArt: '-'
     });
     expect(filterRows(checkRows, 'all', 'portrait')).toEqual([]);
   });

@@ -871,10 +871,10 @@ export const apiSlice = createApi({
       SettingsAdoptionReportResponse,
       SettingsAdoptionRequest
     >({
-      query: ({ days, settings }) => ({
+      query: ({ days, settings, by }) => ({
         url: URL_END_POINT.GET_SETTINGS_ADOPTION_REPORT,
         method: 'GET',
-        params: { days, settings: settings.join(',') },
+        params: { days, settings: settings.join(','), ...(by ? { by } : {}) },
         responseHandler: parseResponse
       })
     }),
