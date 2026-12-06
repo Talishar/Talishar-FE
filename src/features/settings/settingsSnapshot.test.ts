@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   claimSnapshotDay,
   releaseSnapshotDay,
+  REPORTED_DEFS,
   sendSettingsSnapshot,
   SettingsSnapshot,
   snapshotDefs,
@@ -19,7 +20,6 @@ import {
   SliderDef,
   ToggleDef
 } from './settingsRegistry';
-import { ADOPTION_FEATURE_KEYS } from 'routes/mod/settingsAdoptionFeatures';
 
 const DAY_KEY = 'talishar.settingsSnapshotDay';
 
@@ -91,20 +91,19 @@ describe('settings snapshot values', () => {
 });
 
 describe('settings in a snapshot', () => {
-  it('sends only the settings the Settings tab follows', () => {
+  it('sends every visible toggle, radio and slider outside the Privacy tab', () => {
     const sent = snapshotDefs(playerContext).map((def) => def.key);
-    const visibleListed = SETTINGS_DEFS.filter(
-      (def) =>
-        ADOPTION_FEATURE_KEYS.includes(def.key) &&
-        (def.visible?.(playerContext) ?? true)
+    const visibleReported = REPORTED_DEFS.filter(
+      (def) => def.visible?.(playerContext) ?? true
     ).map((def) => def.key);
 
-    expect(sent).toEqual(visibleListed);
+    expect(sent).toEqual(visibleReported);
     expect(sent).toContain('classicHand');
-    expect(sent).toContain('forcedMobileLayout');
+    expect(sent).toContain('animatedHeroArt');
+    expect(sent).toContain('holdPriority');
   });
 
-  it('never sends a setting outside the list, privacy choices included', () => {
+  it('never sends privacy choices, theme, card language or border colors', () => {
     const privacyGroups = new Set(
       SETTINGS_GROUPS.filter((group) => group.tab === 'privacy').map(
         (group) => group.id
@@ -113,7 +112,7 @@ describe('settings in a snapshot', () => {
     const sent = snapshotDefs(playerContext);
 
     expect(sent.some((def) => privacyGroups.has(def.group))).toBe(false);
-    ['leftHanded', 'soundVolume', 'streamerMode', 'holdPriority'].forEach(
+    ['streamerMode', 'theme', 'cardsLanguage', 'cardBorderColors'].forEach(
       (key) => expect(sent.map((def) => def.key)).not.toContain(key)
     );
   });

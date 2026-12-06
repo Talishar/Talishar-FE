@@ -246,6 +246,7 @@ export interface SettingsAdoptionRow {
 export interface SettingsAdoptionRequest {
   days: SettingsAdoptionRange;
   settings: string[];
+  by?: 'period';
 }
 
 export interface SettingsAdoptionReportResponse {
@@ -253,5 +254,6 @@ export interface SettingsAdoptionReportResponse {
   since: string;
   settings: string[];
   rows: SettingsAdoptionRow[];
+  by?: 'day' | 'period';
   error?: string;
 }
