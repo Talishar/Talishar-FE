@@ -1519,11 +1519,6 @@
       },
       "VISIBILITY": "Visibilidad"
     },
-    "FANNED_HAND_TIP": {
-      "CLOSE": "Cerrar",
-      "GOT_IT": "Entendido",
-      "TEXT": "Ahora tu mano se muestra en abanico: ¡han cambiado la animación al pasar el ratón y la posición de las cartas! Puedes volver a la mano clásica cuando quieras en Ajustes → Interfaz."
-    },
     "FULLSCREEN": "Pantalla completa",
     "HIDE_ARENA": "Ocultar arena",
     "HOLD_PRIORITY_LABEL": "Mantener prioridad",

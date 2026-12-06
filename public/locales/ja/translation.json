@@ -1351,11 +1351,6 @@
       },
       "VISIBILITY": "公開範囲"
     },
-    "FANNED_HAND_TIP": {
-      "CLOSE": "閉じる",
-      "GOT_IT": "わかりました",
-      "TEXT": "手札が扇形表示になり、ホバー時のカードの位置と動きが変わりました。設定 → インターフェースからクラシック表示に戻せます。"
-    },
     "FULLSCREEN": "全画面",
     "HIDE_ARENA": "アリーナを隠す",
     "HOLD_PRIORITY_LABEL": "優先権を保持",

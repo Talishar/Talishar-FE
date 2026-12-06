@@ -1374,11 +1374,6 @@
       },
       "VISIBILITY": "Visibilité"
     },
-    "FANNED_HAND_TIP": {
-      "CLOSE": "Fermer",
-      "GOT_IT": "Compris",
-      "TEXT": "Votre main est maintenant en éventail : les cartes sont placées et animées autrement au survol. Vous pouvez revenir à la main classique dans Paramètres → Interface."
-    },
     "FULLSCREEN": "Plein écran",
     "HIDE_ARENA": "Masquer l'arène",
     "HOLD_PRIORITY_LABEL": "Maintenir la priorité",
