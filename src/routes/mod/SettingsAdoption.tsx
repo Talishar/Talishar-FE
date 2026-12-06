@@ -186,7 +186,7 @@ const SettingsAdoption: React.FC = () => {
               <span className={styles.tooltipValue}>
                 {typeof value === 'number'
                   ? t('MOD_PAGE.SETTINGS_CHART_POINT', {
-                      percent: `${Math.round(value)}%`,
+                      percent: formatShare(value / 100),
                       count: Number(
                         point[`${feature.key}_n`] ?? 0
                       ).toLocaleString()

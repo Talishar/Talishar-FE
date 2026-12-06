@@ -146,3 +146,15 @@ describe('settings adoption days', () => {
     expect(points[6].forcedMobileLayout_n).toBe(14);
   });
 });
+
+describe('formatShare', () => {
+  it('never rounds a share to "nobody" or "everyone" when it is neither', () => {
+    expect(formatShare(null)).toBe('-');
+    expect(formatShare(0)).toBe('0%');
+    expect(formatShare(0.003)).toBe('<1%');
+    expect(formatShare(0.5)).toBe('50%');
+    expect(formatShare(0.994)).toBe('99%');
+    expect(formatShare(299 / 300)).toBe('>99%');
+    expect(formatShare(1)).toBe('100%');
+  });
+});

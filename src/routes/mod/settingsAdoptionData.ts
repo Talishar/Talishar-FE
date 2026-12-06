@@ -98,8 +98,11 @@ export const dailyPoints = (
   });
 };
 
+// Rounding alone would show a share of 0.3% as "0%" and 99.7% as "100%", which
+// read as "nobody" and "everyone" while the snapshot count says otherwise.
 export const formatShare = (share: number | null): string => {
   if (share === null) return '-';
   if (share > 0 && share < 0.005) return '<1%';
+  if (share < 1 && share >= 0.995) return '>99%';
   return `${Math.round(share * 100)}%`;
 };
