@@ -54,14 +54,17 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
 
   const playVideo =
     (pick.kind === 'animated' || pick.kind === 'animatedcard') &&
-    !tapped &&
     !reduced &&
     !osReduced &&
     !videoOff;
 
   if (pick.kind === 'animatedcard') {
     return playVideo ? (
-      <HeroCardVideo key={cardId + token} src={heroCardVideoSrc(cardId)} />
+      <HeroCardVideo
+        key={cardId + token}
+        src={heroCardVideoSrc(cardId)}
+        tapped={tapped}
+      />
     ) : null;
   }
 
@@ -73,6 +76,7 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
       video={playVideo ? heroVideoSrc(cardId) : undefined}
       marvel={isMarvelFullArt(pick)}
       caption={pick.kind === 'framed' ? undefined : entry}
+      tapped={tapped}
     />
   );
 }
@@ -82,20 +86,25 @@ function Art({
   fallback,
   video,
   marvel,
-  caption
+  caption,
+  tapped
 }: {
   image: string;
   fallback?: string;
   video?: string;
   marvel?: boolean;
   caption?: { name: string; type: string };
+  tapped?: boolean;
 }) {
   const [src, setSrc] = useState(image);
   const [failed, setFailed] = useState(false);
   if (failed && !video) return null;
 
   return (
-    <div className={styles.heroArt} aria-hidden>
+    <div
+      className={classNames(styles.heroArt, { [styles.tapped]: tapped })}
+      aria-hidden
+    >
       {!failed && (
         <img
           src={src}
@@ -119,9 +128,18 @@ function Art({
   );
 }
 
-export function HeroCardVideo({ src }: { src: string }) {
+export function HeroCardVideo({
+  src,
+  tapped
+}: {
+  src: string;
+  tapped?: boolean;
+}) {
   return (
-    <div className={styles.heroArt} aria-hidden>
+    <div
+      className={classNames(styles.heroArt, { [styles.tapped]: tapped })}
+      aria-hidden
+    >
       <Video src={src} inCard />
     </div>
   );
