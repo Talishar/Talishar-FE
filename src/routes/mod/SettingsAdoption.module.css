@@ -4,6 +4,12 @@
   gap: 0.6rem;
 }
 
+/* Five periods, or the Spanish device names, don't fit a phone in one row. */
+.segmentedWrap {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 .chart {
   display: flex;
   flex-direction: column;

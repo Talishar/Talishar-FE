@@ -101,7 +101,11 @@ const Segmented = <T extends string | number>({
   value: T;
   onChange: (next: T) => void;
 }) => (
-  <div className={tableStyles.segmented} role="group" aria-label={label}>
+  <div
+    className={`${tableStyles.segmented} ${styles.segmentedWrap}`}
+    role="group"
+    aria-label={label}
+  >
     {options.map((option) => (
       <button
         key={option.id}
