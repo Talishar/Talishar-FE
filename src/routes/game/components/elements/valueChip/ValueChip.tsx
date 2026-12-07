@@ -2,10 +2,8 @@ import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Card } from 'features/Card';
-import { useCookieString } from 'utils/cookieStore';
 import attackSymbol from '../../../../../img/symbols/symbol-attack.png';
 import defSymbol from '../../../../../img/symbols/symbol-defense.png';
-import { HIDE_EQUIPMENT_VALUES_COOKIE } from './equipmentValuePreference';
 import { VALUE_GLYPHS } from './valueGlyphs';
 import styles from './ValueChip.module.css';
 
@@ -13,8 +11,7 @@ const TAB = 'M0 -36.7H171.4L240.8 38.8L195.9 85.7H0Z';
 
 export const ValueChip = ({ card }: { card?: Card }) => {
   const { t } = useTranslation();
-  const hidden = useCookieString(HIDE_EQUIPMENT_VALUES_COOKIE) === 'true';
-  if (hidden || !card || card.facing === 'DOWN') return null;
+  if (!card || card.facing === 'DOWN') return null;
   const isPower = card.powerValue !== undefined;
   const printed = isPower ? card.powerValue : card.blockValue;
   if (printed === undefined) return null;
