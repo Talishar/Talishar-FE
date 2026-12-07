@@ -2,6 +2,7 @@ import { Fragment, useState, useRef, useEffect } from 'react';
 import styles from './GameFilter.module.scss';
 import { IoFunnel } from 'react-icons/io5';
 import { useTranslation } from 'react-i18next';
+import { createPortal } from 'react-dom';
 import { useOutsideClick } from 'hooks/useOutsideClick';
 
 // Utility functions for persisting filters to local storage
@@ -61,6 +62,8 @@ const GameFilter = <T extends string>({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const formatOptions = formatRows.flatMap((row) =>
     [row.casual, row.competitive].filter(
@@ -71,28 +74,32 @@ const GameFilter = <T extends string>({
   // Initial stuff to allow the lang to change
   const { t } = useTranslation();
 
-  useOutsideClick(dropdownRef, () => setIsOpen(false));
+  useOutsideClick([dropdownRef, panelRef, backdropRef], () => setIsOpen(false));
 
   const updateDropdownPosition = () => {
     if (isOpen && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
       const isMobile = window.innerWidth < 768;
+      const top = rect.bottom + 8;
+      const maxHeight = `${Math.max(window.innerHeight - top - 8, 160)}px`;
 
       if (isMobile) {
         // On mobile, position dropdown centered on screen
         setDropdownStyle({
-          top: `${rect.bottom + 8}px`,
+          top: `${top}px`,
           left: '1em',
           right: '1em',
           width: 'calc(100vw - 2em)',
-          maxWidth: 'calc(100vw - 2em)'
+          maxWidth: 'calc(100vw - 2em)',
+          maxHeight
         });
       } else {
         // On desktop, position dropdown relative to the button
         setDropdownStyle({
-          top: `${rect.bottom + 8}px`,
+          top: `${top}px`,
           left: `${Math.max(16, rect.right - 370)}px`,
-          maxWidth: '90vw'
+          maxWidth: '90vw',
+          maxHeight
         });
       }
     }
@@ -100,6 +107,7 @@ const GameFilter = <T extends string>({
 
   useEffect(() => {
     updateDropdownPosition();
+    if (isOpen) panelRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
   // Recalculate position whenever button position might change
@@ -268,119 +276,127 @@ const GameFilter = <T extends string>({
         )}
       </button>
 
-      {isOpen && (
-        <>
-          <div className={styles.backdrop} onClick={() => setIsOpen(false)} />
-          <div
-            className={styles.dropdown}
-            style={dropdownStyle}
-            role="dialog"
-            aria-label={t('GAME_FILTER.FILTER_GAMES')}
-          >
-            {sortOptions && sortValue !== undefined && onSortChange && (
+      {isOpen &&
+        createPortal(
+          <>
+            <div
+              ref={backdropRef}
+              className={styles.backdrop}
+              onClick={() => setIsOpen(false)}
+            />
+            <div
+              ref={panelRef}
+              tabIndex={-1}
+              className={styles.dropdown}
+              style={dropdownStyle}
+              role="dialog"
+              aria-label={t('GAME_FILTER.FILTER_GAMES')}
+            >
+              {sortOptions && sortValue !== undefined && onSortChange && (
+                <div className={styles.section}>
+                  <div className={styles.sectionHeader}>
+                    <h5 className={styles.sectionTitle}>
+                      {t('GAME_FILTER.SORT')}
+                    </h5>
+                  </div>
+                  <div className={styles.segmented} role="radiogroup">
+                    {sortOptions.map((option) => (
+                      <button
+                        type="button"
+                        key={option.value}
+                        role="radio"
+                        aria-checked={sortValue === option.value}
+                        className={`${styles.segment}${
+                          sortValue === option.value
+                            ? ` ${styles.segmentActive}`
+                            : ''
+                        }`}
+                        onClick={() => onSortChange(option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className={styles.section}>
                 <div className={styles.sectionHeader}>
                   <h5 className={styles.sectionTitle}>
-                    {t('GAME_FILTER.SORT')}
+                    {t('GAME_FILTER.FORMATS')}
                   </h5>
-                </div>
-                <div className={styles.segmented} role="radiogroup">
-                  {sortOptions.map((option) => (
+                  <div className={styles.headerActions}>
                     <button
                       type="button"
-                      key={option.value}
-                      role="radio"
-                      aria-checked={sortValue === option.value}
-                      className={`${styles.segment}${
-                        sortValue === option.value
-                          ? ` ${styles.segmentActive}`
-                          : ''
-                      }`}
-                      onClick={() => onSortChange(option.value)}
+                      className={styles.headerActionBtn}
+                      onClick={handleSelectAll}
+                      disabled={allFormatsSelected}
                     >
-                      {option.label}
+                      {t('GAME_FILTER.SELECT_ALL')}
                     </button>
+                    <button
+                      type="button"
+                      className={styles.headerActionBtn}
+                      onClick={handleSelectNone}
+                      disabled={selectedOptionCount === 0}
+                    >
+                      {t('GAME_FILTER.SELECT_NONE')}
+                    </button>
+                  </div>
+                </div>
+                <div className={styles.formatGrid} role="group">
+                  <span />
+                  <span className={styles.columnHeader}>
+                    {t('GAME_FILTER.CASUAL')}
+                  </span>
+                  <span className={styles.columnHeader}>
+                    {t('GAME_FILTER.COMPETITIVE')}
+                  </span>
+                  {formatRows.map((row) => (
+                    <Fragment key={row.label}>
+                      <span
+                        className={styles.rowLabel}
+                        data-compact-tooltip={row.label}
+                      >
+                        {row.label}
+                      </span>
+                      {[row.casual, row.competitive].map((format, ix) => {
+                        if (!format) return <span key={ix} />;
+                        const isChecked = isFormatSelected(format);
+                        const count = getFormatCount(format);
+                        return (
+                          <label key={format.value} className={styles.cell}>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              aria-label={format.label}
+                              onChange={() =>
+                                handleFormatChange(
+                                  format.value,
+                                  format.groupValues
+                                )
+                              }
+                            />
+                            {count !== undefined && (
+                              <span
+                                className={`${styles.cellCount}${
+                                  count === 0 ? ` ${styles.cellCountZero}` : ''
+                                }`}
+                              >
+                                {count}
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </Fragment>
                   ))}
                 </div>
               </div>
-            )}
-
-            <div className={styles.section}>
-              <div className={styles.sectionHeader}>
-                <h5 className={styles.sectionTitle}>
-                  {t('GAME_FILTER.FORMATS')}
-                </h5>
-                <div className={styles.headerActions}>
-                  <button
-                    type="button"
-                    className={styles.headerActionBtn}
-                    onClick={handleSelectAll}
-                    disabled={allFormatsSelected}
-                  >
-                    {t('GAME_FILTER.SELECT_ALL')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.headerActionBtn}
-                    onClick={handleSelectNone}
-                    disabled={selectedOptionCount === 0}
-                  >
-                    {t('GAME_FILTER.SELECT_NONE')}
-                  </button>
-                </div>
-              </div>
-              <div className={styles.formatGrid} role="group">
-                <span />
-                <span className={styles.columnHeader}>
-                  {t('GAME_FILTER.CASUAL')}
-                </span>
-                <span className={styles.columnHeader}>
-                  {t('GAME_FILTER.COMPETITIVE')}
-                </span>
-                {formatRows.map((row) => (
-                  <Fragment key={row.label}>
-                    <span
-                      className={styles.rowLabel}
-                      data-compact-tooltip={row.label}
-                    >
-                      {row.label}
-                    </span>
-                    {[row.casual, row.competitive].map((format, ix) => {
-                      if (!format) return <span key={ix} />;
-                      const isChecked = isFormatSelected(format);
-                      const count = getFormatCount(format);
-                      return (
-                        <label key={format.value} className={styles.cell}>
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            aria-label={format.label}
-                            onChange={() =>
-                              handleFormatChange(
-                                format.value,
-                                format.groupValues
-                              )
-                            }
-                          />
-                          {count !== undefined && (
-                            <span
-                              className={`${styles.cellCount}${
-                                count === 0 ? ` ${styles.cellCountZero}` : ''
-                              }`}
-                            >
-                              {count}
-                            </span>
-                          )}
-                        </label>
-                      );
-                    })}
-                  </Fragment>
-                ))}
-              </div>
             </div>
-          </div>
-        </>
-      )}
+          </>,
+          document.body
+        )}
     </div>
   );
 };
