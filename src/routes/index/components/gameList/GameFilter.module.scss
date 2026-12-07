@@ -121,11 +121,23 @@
   left: auto;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &:focus {
+    outline: none;
+  }
 
   @media (max-width: 768px) {
     min-width: calc(100vw - 2em);
     left: 1em !important;
     right: 1em !important;
+  }
+}
+
+@media only screen and (max-width: 768px) and (orientation: portrait) {
+  .dropdown {
+    line-height: normal;
   }
 }
 
@@ -243,8 +255,6 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   column-gap: 0.25em;
-  max-height: 50vh;
-  overflow-y: auto;
   margin: 0 -0.35em;
   font-size: 0.85em;
 }
