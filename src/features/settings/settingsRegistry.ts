@@ -1,6 +1,5 @@
 import * as optConst from 'features/options/constants';
 import { DISABLE_EQUIPMENT_GEM_BUTTONS_COOKIE } from 'routes/game/components/elements/gemSlider/equipmentGemPreference';
-import { HIDE_EQUIPMENT_VALUES_COOKIE } from 'routes/game/components/elements/valueChip/equipmentValuePreference';
 import { DISABLE_ANIMATED_HERO_ART_COOKIE } from 'routes/game/components/elements/heroArt/heroArtCatalog';
 import { CLASSIC_HAND_COOKIE } from 'routes/game/components/zones/playerHand/fanLayout';
 import { SORT_ZONES_BY_DEFAULT_COOKIE } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
@@ -503,17 +502,6 @@ export const SETTINGS_DEFS: SettingDef[] = [
     visible: () => canLockLandscape()
   },
   {
-    kind: 'toggle',
-    key: 'equipmentValues',
-    group: 'appearance',
-    labelKey: 'SETTINGS.EQUIPMENT_VALUES_MOBILE',
-    tooltipKey: 'SETTINGS.EQUIPMENT_VALUES_MOBILE_TOOLTIP',
-    storage: 'device',
-    name: HIDE_EQUIPMENT_VALUES_COOKIE,
-    invert: true,
-    defaultOn: true
-  },
-  {
     kind: 'radio',
     key: 'forcedMobileLayout',
     group: 'forcedMobileLayout',
@@ -603,17 +591,6 @@ export const SETTINGS_DEFS: SettingDef[] = [
     labelKey: 'SETTINGS.ALTERNATE_ART',
     storage: 'account',
     name: optConst.DISABLE_ALT_ARTS,
-    invert: true,
-    defaultOn: true
-  },
-  {
-    kind: 'toggle',
-    key: 'layerGoAgainIcon',
-    group: 'cardVisuals',
-    labelKey: 'SETTINGS.LAYER_GO_AGAIN_ICON',
-    tooltipKey: 'SETTINGS.LAYER_GO_AGAIN_ICON_TOOLTIP',
-    storage: 'account',
-    name: optConst.HIDE_LAYER_GO_AGAIN,
     invert: true,
     defaultOn: true
   },

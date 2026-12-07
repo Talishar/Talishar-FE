@@ -1950,8 +1950,6 @@
     "CLASSIC_HAND_TOOLTIP": "在所有设备上将手牌显示为普通的一排卡牌，而不是扇形。",
     "AUTO_LANDSCAPE_MOBILE": "手机上自动横屏",
     "AUTO_LANDSCAPE_MOBILE_TOOLTIP": "在竖屏下首次点击时将游戏转为横屏。适用于手机上的扇形手牌。",
-    "EQUIPMENT_VALUES_MOBILE": "手机上显示防御和力量值",
-    "EQUIPMENT_VALUES_MOBILE_TOOLTIP": "在手机和平板上，于卡牌角落显示装备的印刷防御值和武器的印刷力量值。",
     "FORCE_MOBILE_LAYOUT": "强制移动端布局",
     "FORCE_MOBILE_LAYOUT_OPTIONS": {
       "NO": "否",
@@ -2057,8 +2055,6 @@
       "TEXT_SIZE": "文字大小",
       "TEXT_SIZE_TOOLTIP": "在浏览器缩放的基础上缩放文字。"
     },
-    "LAYER_GO_AGAIN_ICON": "层上显示再动图标",
-    "LAYER_GO_AGAIN_ICON_TOOLTIP": "当攻击位于当前层窗口中时，显示再动图标。",
     "HERO_INTRO_ANIMATION": "英雄开场动画",
     "ANIMATED_HERO_ART": "英雄动态卡图",
     "ANIMATED_HERO_ART_TOOLTIP": "播放支持者选择的英雄动态卡图。关闭后将改为显示静态全图。",

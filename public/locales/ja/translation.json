@@ -1950,8 +1950,6 @@
     "CLASSIC_HAND_TOOLTIP": "すべてのデバイスで、手札を扇形ではなくカードの横一列で表示します。",
     "AUTO_LANDSCAPE_MOBILE": "モバイルで自動的に横向き",
     "AUTO_LANDSCAPE_MOBILE_TOOLTIP": "縦向きで最初にタップしたときにゲームを横向きにします。モバイルの扇形の手札と組み合わせて使えます。",
-    "EQUIPMENT_VALUES_MOBILE": "モバイルで防御値とパワーを表示",
-    "EQUIPMENT_VALUES_MOBILE_TOOLTIP": "スマートフォンとタブレットで、装備の印刷された防御値と武器の印刷されたパワーをカードの隅に表示します。",
     "FORCE_MOBILE_LAYOUT": "モバイルレイアウトを強制",
     "FORCE_MOBILE_LAYOUT_OPTIONS": {
       "NO": "いいえ",
@@ -2057,8 +2055,6 @@
       "TEXT_SIZE": "文字サイズ",
       "TEXT_SIZE_TOOLTIP": "ブラウザのズームに加えて文字を拡大縮小します。"
     },
-    "LAYER_GO_AGAIN_ICON": "レイヤーにゴーアゲインのアイコン",
-    "LAYER_GO_AGAIN_ICON_TOOLTIP": "アクティブレイヤーのウィンドウにある攻撃にゴーアゲインのアイコンを表示します。",
     "HERO_INTRO_ANIMATION": "ヒーロー登場アニメーション",
     "ANIMATED_HERO_ART": "ヒーローのアニメーションアート",
     "ANIMATED_HERO_ART_TOOLTIP": "サポーターが選んだヒーローのアニメーションアートを再生します。オフにすると静止したフルアートを表示します。",

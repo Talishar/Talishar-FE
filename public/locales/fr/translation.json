@@ -1997,8 +1997,6 @@
     "CLASSIC_HAND_TOOLTIP": "Affiche votre main en simple rangée de cartes au lieu de l’éventail, sur tous les appareils.",
     "AUTO_LANDSCAPE_MOBILE": "Paysage automatique sur mobile",
     "AUTO_LANDSCAPE_MOBILE_TOOLTIP": "Passe la partie en paysage dès votre premier appui en portrait. Fonctionne avec la main en éventail sur mobile.",
-    "EQUIPMENT_VALUES_MOBILE": "Valeurs de défense et de puissance sur mobile",
-    "EQUIPMENT_VALUES_MOBILE_TOOLTIP": "Affiche la défense imprimée des équipements et la puissance imprimée des armes dans le coin de la carte, sur téléphone et tablette.",
     "FORCE_MOBILE_LAYOUT": "Forcer la disposition mobile",
     "FORCE_MOBILE_LAYOUT_OPTIONS": {
       "NO": "Non",
@@ -2104,8 +2102,6 @@
       "TEXT_SIZE": "Taille du texte",
       "TEXT_SIZE_TOOLTIP": "Agrandit le texte en plus du zoom du navigateur."
     },
-    "LAYER_GO_AGAIN_ICON": "Icône Go again sur les couches",
-    "LAYER_GO_AGAIN_ICON_TOOLTIP": "Affiche une icône go again sur les attaques lorsqu'elles sont dans la fenêtre des couches actives.",
     "HERO_INTRO_ANIMATION": "Animation d'intro des héros",
     "ANIMATED_HERO_ART": "Illustration animée du héros",
     "ANIMATED_HERO_ART_TOOLTIP": "Lit l'illustration animée du héros choisie par les supporters. Désactivez pour afficher l'illustration complète fixe à la place.",

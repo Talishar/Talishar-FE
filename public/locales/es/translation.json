@@ -2504,8 +2504,6 @@
     "CLASSIC_HAND_TOOLTIP": "Muestra tu mano como una fila simple de cartas en lugar de en abanico, en todos los dispositivos.",
     "AUTO_LANDSCAPE_MOBILE": "Horizontal automático en móvil",
     "AUTO_LANDSCAPE_MOBILE_TOOLTIP": "Gira la partida a horizontal con tu primer toque en vertical. Funciona con la mano en abanico en móvil.",
-    "EQUIPMENT_VALUES_MOBILE": "Valores de defensa y poder en móvil",
-    "EQUIPMENT_VALUES_MOBILE_TOOLTIP": "Muestra la defensa impresa del equipo y el poder impreso de las armas en la esquina de la carta en teléfonos y tabletas.",
     "FORCE_MOBILE_LAYOUT": "Forzar diseño móvil",
     "FORCE_MOBILE_LAYOUT_OPTIONS": {
       "NO": "No",
@@ -2538,8 +2536,6 @@
       "TEXT_SIZE": "Tamaño del texto",
       "TEXT_SIZE_TOOLTIP": "Escala el texto además del zoom del navegador."
     },
-    "LAYER_GO_AGAIN_ICON": "Icono de go again en las capas",
-    "LAYER_GO_AGAIN_ICON_TOOLTIP": "Muestra un icono de go again en los ataques mientras están en la ventana de capas activas.",
     "HERO_INTRO_ANIMATION": "Animación de introducción del héroe",
     "ANIMATED_HERO_ART": "Arte animado del héroe",
     "ANIMATED_HERO_ART_TOOLTIP": "Reproduce el arte animado del héroe elegido por los mecenas. Desactívalo para mostrar el arte completo estático.",
