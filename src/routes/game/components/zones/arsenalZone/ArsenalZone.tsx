@@ -9,12 +9,14 @@ import styles from './ArsenalZone.module.css';
 import { useTranslation } from 'react-i18next';
 import DestroyAnimation from '../../elements/destroyAnimation/DestroyAnimation';
 import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
+import { useShowsLandscapeFan } from '../playerHand/useShowsLandscapeFan';
 
 const EXTRA_ARSENAL_ZONE_CARDS = new Set(['new_horizon']);
 
 function ArsenalZone(prop: Displayrow) {
   const { isPlayer } = prop;
   const { t } = useTranslation();
+  const showsLandscapeFan = useShowsLandscapeFan();
 
   const arsenalCards = useAppSelector((state: RootState) => {
     return isPlayer
@@ -124,7 +126,7 @@ function ArsenalZone(prop: Displayrow) {
     </div>
   );
 
-  if (hasExtraZone) {
+  if (hasExtraZone && !showsLandscapeFan) {
     const slots = [cards.slice(0, 1), cards.slice(1)];
     return (
       <div
