@@ -38,6 +38,7 @@ import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
 import { parseDeckPut, deckPutKey } from './deckPut';
+import { parseHandDraw, handDrawKey } from './handDraw';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
 import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
 import { parseSharpen, sharpenKey } from './sharpen';
@@ -583,6 +584,18 @@ function mergeReceivedGameState(
   } else if (putKey !== prevGame.deckPutKey) {
     state.deckPut = parseDeckPut(payload, prevGame.deckPut?.id ?? 0);
     state.deckPutKey = putKey;
+  }
+  const drawKey = handDrawKey(payload);
+  if (drawKey === undefined) {
+    state.handDraw = null;
+    state.handDrawKey = undefined;
+  } else if (drawKey !== prevGame.handDrawKey) {
+    state.handDraw = parseHandDraw(
+      payload,
+      prevGame.handDraw?.id ?? 0,
+      state.gameInfo.playerID
+    );
+    state.handDrawKey = drawKey;
   }
   const flipKey = heroFlipKey(payload);
   if (flipKey === undefined) {
@@ -1191,6 +1204,16 @@ export const gameSlice = createSlice({
       );
       state.deckPut = flights.length ? { ...state.deckPut, flights } : null;
     },
+    landHandDraw: (
+      state,
+      action: PayloadAction<{ id: number; keys: string[] }>
+    ) => {
+      if (state.handDraw?.id !== action.payload.id) return;
+      const flights = state.handDraw.flights.filter(
+        (f) => !action.payload.keys.includes(f.key)
+      );
+      state.handDraw = flights.length ? { ...state.handDraw, flights } : null;
+    },
     landHeroFlip: (state, action: PayloadAction<{ id: number }>) => {
       if (state.heroFlip?.id === action.payload.id) state.heroFlip = null;
     },
@@ -1478,6 +1501,7 @@ export const {
   setArsenalDestroy,
   landArsenalFromDeck,
   landDeckPut,
+  landHandDraw,
   landHeroFlip,
   landRiptideSpikes,
   landSharpen,

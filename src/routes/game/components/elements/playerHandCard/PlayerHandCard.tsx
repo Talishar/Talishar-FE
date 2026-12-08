@@ -463,6 +463,14 @@ export const PlayerHandCard = React.memo(
     const previewOwner = useId();
     const ownsPreview = useOwnsCardPreview(previewOwner);
 
+    const drawUid = card?.uniqueId;
+    const drawHidden = useAppSelector(
+      (state) =>
+        !!drawUid &&
+        drawUid !== '-' &&
+        !!state.game.handDraw?.flights.some((f) => f.uid === drawUid)
+    );
+
     if (card === undefined) {
       return <div className={styles.handCard}></div>;
     }
@@ -827,7 +835,8 @@ export const PlayerHandCard = React.memo(
               [styles.shuffleAccentB]: shuffleRevision % 2 === 1,
               [styles.contentHidden]: isReturning && !isDragging,
               [styles.fanMeld]: isFannedMeld,
-              [styles.fanWide]: isWideHover
+              [styles.fanWide]: isWideHover,
+              [styles.drawHidden]: drawHidden
             }
           )}
           style={{

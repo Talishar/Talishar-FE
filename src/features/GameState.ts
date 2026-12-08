@@ -8,6 +8,7 @@ import Player from './Player';
 import { PlayerPresence } from './PlayerPresence';
 import type { ArsenalFromDeck } from './game/arsenalFromDeck';
 import type { DeckPut } from './game/deckPut';
+import type { HandDraw } from './game/handDraw';
 import type { HeroFlip } from './game/heroFlip';
 import type { RiptideSpikes } from './game/riptideSpikes';
 import type { Sharpen } from './game/sharpen';
@@ -186,6 +187,8 @@ export default interface GameState {
   arsenalFromDeckKey?: string;
   deckPut?: DeckPut | null;
   deckPutKey?: string;
+  handDraw?: HandDraw | null;
+  handDrawKey?: string;
   heroFlip?: HeroFlip | null;
   heroFlipKey?: string;
   riptideSpikes?: RiptideSpikes | null;

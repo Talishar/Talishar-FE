@@ -19,6 +19,7 @@ import HeroFlip from '../elements/heroFlip/HeroFlip';
 import RiptideSpikes from '../elements/riptideSpikes/RiptideSpikes';
 import Sharpen from '../elements/sharpen/Sharpen';
 import DeckPut from '../elements/deckPut/DeckPut';
+import HandDraw from '../elements/handDraw/HandDraw';
 import { useLeftHanded } from 'features/settings/handedness';
 
 export interface playAreaDimensions {
@@ -44,6 +45,7 @@ export const Board = React.memo(function Board() {
         <RiptideSpikes />
         <Sharpen />
         <DeckPut />
+        <HandDraw />
         <AmbientParticles />
         <ManualModePanel />
         <OpponentBoardGrid swapPlayers={isSpectatorViewingPlayer2} />
@@ -70,6 +72,7 @@ export const Board = React.memo(function Board() {
       <RiptideSpikes />
       <Sharpen />
       <DeckPut />
+      <HandDraw />
       <GridBoard />
     </>
   );
