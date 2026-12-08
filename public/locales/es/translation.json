@@ -2528,7 +2528,6 @@
       "GAME_LOG": "Registro de la partida",
       "MATCH_CONTROLS": "Controles de la partida",
       "NOTIFICATIONS": "Notificaciones",
-      "SHORTCUTS": "Atajos",
       "SIZING": "Tamaño e intensidad",
       "SOUND": "Sonido",
       "STATS_SHARING": "Compartir estadísticas",
@@ -2557,7 +2556,6 @@
     "MANUAL_TUNIC_MODE_TOOLTIP": "Gasta tú mismo los contadores de Fyendal's Spring Tunic en lugar de que Talishar los añada y los gaste automáticamente.",
     "MANUAL_VALDA_MODE": "Modo manual de Valda",
     "MANUAL_VALDA_MODE_TOOLTIP": "Crea las fichas Seismic Surge de Valda haciendo clic en tu héroe en lugar de que Talishar detenga el turno de tu rival con cada disparador de robo.",
-    "MIDDLE_CLICK_PASSES": "Pasar con el clic central",
     "MIRROR_OPPONENT_BOARD": "Reflejar el tablero del rival",
     "MIRROR_PLAYER_BOARD": "Reflejar tu tablero",
     "NO_SEARCH_RESULTS": "Ningún ajuste coincide con \"{{query}}\".",
@@ -2589,7 +2587,6 @@
       "SHUFFLE": "Sonido al barajar"
     },
     "SOUND_VOLUME": "Volumen",
-    "SPACE_PASSES": "Pasar con la barra espaciadora",
     "STREAMER_MODE": "Modo streamer",
     "TABS": {
       "GAMEPLAY": "Juego",
