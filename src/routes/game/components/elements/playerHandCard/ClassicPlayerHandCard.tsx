@@ -12,7 +12,7 @@ import {
 } from 'react-icons/gi';
 import { Card } from 'features/Card';
 import styles from './ClassicPlayerHandCard.module.css';
-import { useAppDispatch } from 'app/Hooks';
+import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { LONG_PRESS_TIMER } from 'appConstants';
 import classNames from 'classnames';
 import CardImage from '../cardImage/CardImage';
@@ -140,6 +140,15 @@ export const PlayerHandCard = React.memo(
           [styles.border9]: card?.borderColor == '9'
         }),
       [card?.borderColor]
+    );
+
+    const isHandCard = !isArsenal && !isBanished && !isGraveyard;
+    const drawUid = card?.uniqueId;
+    const handUid = isHandCard && drawUid && drawUid !== '-' ? drawUid : null;
+    const drawHidden = useAppSelector(
+      (state) =>
+        !!handUid &&
+        !!state.game.handDraw?.flights.some((f) => f.uid === handUid)
     );
 
     if (card === undefined) {
@@ -339,12 +348,14 @@ export const PlayerHandCard = React.memo(
         <motion.div
           ref={cardElRef}
           data-is-dragging={isDragging}
+          data-hand-uid={handUid ?? undefined}
           layout={enableLayoutAnimation && !isDragging ? 'position' : false}
           drag={!disableDrag}
           className={classNames(styles.handCard, {
             [styles.shuffleAccentA]:
               shuffleRevision > 0 && shuffleRevision % 2 === 0,
-            [styles.shuffleAccentB]: shuffleRevision % 2 === 1
+            [styles.shuffleAccentB]: shuffleRevision % 2 === 1,
+            [styles.drawHidden]: drawHidden
           })}
           style={{
             x: dragX,

@@ -106,3 +106,7 @@
     transition: none;
   }
 }
+
+.drawHidden {
+  visibility: hidden !important;
+}

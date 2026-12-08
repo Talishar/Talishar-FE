@@ -137,6 +137,13 @@ const HandZone = React.memo(function HandZone(prop: Player) {
     });
   }, [handCards]);
 
+  const drawHiddenIndices = useAppSelector((state: RootState) => {
+    const f = state.game.handDraw?.flights.filter(
+      (x) => x.player === zonePlayerID
+    );
+    return f?.length ? `,${f.map((x) => x.slot).join(',')},` : '';
+  });
+
   const displayRow = classNames(
     styles.handZone,
     isPlayer ? styles.isPlayer : styles.isOpponent,
@@ -194,7 +201,16 @@ const HandZone = React.memo(function HandZone(prop: Player) {
       }
     >
       {handCards.map((card: Card, index: number) => (
-        <CardDisplay card={card} key={cardKeys[index]} isPlayer={isPlayer} />
+        <CardDisplay
+          card={card}
+          key={cardKeys[index]}
+          isPlayer={isPlayer}
+          containerClassName={
+            drawHiddenIndices.includes(`,${index},`)
+              ? styles.drawHidden
+              : undefined
+          }
+        />
       ))}
     </div>
   );

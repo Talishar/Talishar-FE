@@ -40,6 +40,7 @@ const InitialGameState: GameState = {
   equipDestroy: {},
   arsenalFromDeck: null,
   heroFlip: null,
+  handDraw: null,
   riptideSpikes: null,
   sharpen: null,
   damagePopups: {
@@ -372,6 +373,7 @@ export const OfflineTestingGameState: GameState = {
   equipDestroy: {},
   arsenalFromDeck: null,
   heroFlip: null,
+  handDraw: null,
   riptideSpikes: null,
   sharpen: null
 };
