@@ -2596,7 +2596,6 @@
       "GAME_LOG": "Game Log",
       "MATCH_CONTROLS": "Match Controls",
       "NOTIFICATIONS": "Notifications",
-      "SHORTCUTS": "Shortcuts",
       "SIZING": "Size & Intensity",
       "SOUND": "Sound",
       "STATS_SHARING": "Stats Sharing",
@@ -2629,7 +2628,6 @@
     "MANUAL_TUNIC_MODE_TOOLTIP": "Spend Fyendal's Spring Tunic counters yourself instead of Talishar charging and spending them automatically.",
     "MANUAL_VALDA_MODE": "Manual Valda Mode",
     "MANUAL_VALDA_MODE_TOOLTIP": "Create Valda's Seismic Surge tokens by clicking your hero instead of Talishar stopping your opponent's turn for each draw trigger.",
-    "MIDDLE_CLICK_PASSES": "Middle Click Passes",
     "MIRROR_OPPONENT_BOARD": "Mirror Opponent Board",
     "MIRROR_PLAYER_BOARD": "Mirror Player Board",
     "NO_SEARCH_RESULTS": "No settings match \"{{query}}\".",
@@ -2661,7 +2659,6 @@
       "SHUFFLE": "Shuffle Sound"
     },
     "SOUND_VOLUME": "Volume",
-    "SPACE_PASSES": "Space Bar Passes",
     "STREAMER_MODE": "Streamer Mode",
     "TABS": {
       "GAMEPLAY": "Gameplay",

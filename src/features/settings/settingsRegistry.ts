@@ -27,10 +27,6 @@ import {
   SOUND_VOLUME_MAX,
   SOUND_VOLUME_MIN
 } from './soundPreferences';
-import {
-  DISABLE_MIDDLE_CLICK_PASS_COOKIE,
-  DISABLE_SPACE_PASS_COOKIE
-} from './passShortcutPreferences';
 import { HIDE_LOG_NOISE_COOKIE } from './gameLogPreferences';
 import { LEFT_HANDED_COOKIE } from './handedness';
 import {
@@ -159,11 +155,6 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     id: 'matchControls',
     tab: 'gameplay',
     labelKey: 'SETTINGS.GROUPS.MATCH_CONTROLS'
-  },
-  {
-    id: 'shortcuts',
-    tab: 'gameplay',
-    labelKey: 'SETTINGS.GROUPS.SHORTCUTS'
   },
   {
     id: 'cardModes',
@@ -397,30 +388,6 @@ export const SETTINGS_DEFS: SettingDef[] = [
     name: optConst.MANUAL_MODE,
     defaultOn: false,
     visible: (ctx) => !ctx.isSpectator && ctx.canUseManualMode
-  },
-  {
-    kind: 'toggle',
-    key: 'spacePasses',
-    group: 'shortcuts',
-    labelKey: 'SETTINGS.SPACE_PASSES',
-    storage: 'device',
-    name: DISABLE_SPACE_PASS_COOKIE,
-    accountName: 'DisableSpacePass',
-    invert: true,
-    defaultOn: true,
-    visible: inAMatch
-  },
-  {
-    kind: 'toggle',
-    key: 'middleClickPasses',
-    group: 'shortcuts',
-    labelKey: 'SETTINGS.MIDDLE_CLICK_PASSES',
-    storage: 'device',
-    name: DISABLE_MIDDLE_CLICK_PASS_COOKIE,
-    accountName: 'DisableMiddleClickPass',
-    invert: true,
-    defaultOn: true,
-    visible: inAMatch
   },
   {
     kind: 'toggle',

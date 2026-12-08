@@ -13,7 +13,6 @@ import { shallowEqual } from 'react-redux';
 import { getGameInfo } from 'features/game/GameSlice';
 import { AiOutlinePlus, AiOutlineMinus } from 'react-icons/ai';
 import useGameSound from 'hooks/useGameSound';
-import usePassShortcuts from 'hooks/usePassShortcuts';
 import usePromptPassGuard from 'hooks/usePromptPassGuard';
 import passTurnSound from 'sounds/prioritySound.wav';
 import { createPortal } from 'react-dom';
@@ -222,7 +221,6 @@ export function PassTurnDisplay() {
   const isReplay = useAppSelector(
     (state: RootState) => state.game.gameInfo.isReplay
   );
-  const { spacePasses, middleClickPasses } = usePassShortcuts();
   const isPromptPassGuarded = usePromptPassGuard();
 
   const dispatch = useAppDispatch();
@@ -251,12 +249,8 @@ export function PassTurnDisplay() {
     }
   };
 
-  useShortcut(DEFAULT_SHORTCUTS.PASS_TURN, onPassTurn, isReplay || spacePasses);
-  useShortcut(
-    DEFAULT_SHORTCUTS.PASS_MIDDLE_CLICK,
-    onPassTurn,
-    isReplay || middleClickPasses
-  );
+  useShortcut(DEFAULT_SHORTCUTS.PASS_TURN, onPassTurn);
+  useShortcut(DEFAULT_SHORTCUTS.PASS_MIDDLE_CLICK, onPassTurn);
 
   const clickYes = (e: any) => {
     e.preventDefault();

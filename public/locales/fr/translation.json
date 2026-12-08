@@ -2094,7 +2094,6 @@
       "GAME_LOG": "Journal de partie",
       "MATCH_CONTROLS": "Contrôles de partie",
       "NOTIFICATIONS": "Notifications",
-      "SHORTCUTS": "Raccourcis",
       "SIZING": "Taille et intensité",
       "SOUND": "Son",
       "STATS_SHARING": "Partage des statistiques",
@@ -2117,7 +2116,6 @@
     "MANUAL_TUNIC_MODE_TOOLTIP": "Dépensez vous-même les marqueurs de Fyendal's Spring Tunic au lieu que Talishar les charge et les dépense automatiquement.",
     "MANUAL_VALDA_MODE": "Mode Valda manuel",
     "MANUAL_VALDA_MODE_TOOLTIP": "Créez les jetons Seismic Surge de Valda en cliquant sur votre héros au lieu que Talishar interrompe le tour de votre adversaire à chaque déclenchement de pioche.",
-    "MIDDLE_CLICK_PASSES": "Le clic du milieu passe",
     "NO_SEARCH_RESULTS": "Aucun paramètre ne correspond à « {{query}} ».",
     "PARTICLE_EFFECTS": "Effets de particules",
     "PRIORITY_NOTIFICATION_BODY": "Talishar attend votre action.",
@@ -2134,7 +2132,6 @@
       "SHUFFLE": "Son de mélange"
     },
     "SOUND_VOLUME": "Volume",
-    "SPACE_PASSES": "La barre d'espace passe",
     "TABS": {
       "GAMEPLAY": "Jeu",
       "CARD_SPECIFIC": "Spécifique aux cartes",

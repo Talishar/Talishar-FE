@@ -2047,7 +2047,6 @@
       "GAME_LOG": "游戏日志",
       "MATCH_CONTROLS": "对局控制",
       "NOTIFICATIONS": "通知",
-      "SHORTCUTS": "快捷键",
       "SIZING": "大小与强度",
       "SOUND": "声音",
       "STATS_SHARING": "统计共享",
@@ -2072,7 +2071,6 @@
     "MANUAL_TUNIC_MODE_TOOLTIP": "由您自己消耗 Fyendal's Spring Tunic 的指示物，而不是由 Talishar 自动充能和消耗。",
     "MANUAL_VALDA_MODE": "手动 Valda 模式",
     "MANUAL_VALDA_MODE_TOOLTIP": "通过点击您的英雄来生成 Valda 的 Seismic Surge 衍生物，而不是让 Talishar 在每次抽牌触发时中断对手的回合。",
-    "MIDDLE_CLICK_PASSES": "中键点击放弃",
     "NO_SEARCH_RESULTS": "没有与“{{query}}”匹配的设置。",
     "PARTICLE_EFFECTS": "粒子特效",
     "PRIORITY_NOTIFICATION_BODY": "Talishar 正在等待您行动。",
@@ -2089,7 +2087,6 @@
       "SHUFFLE": "洗牌音效"
     },
     "SOUND_VOLUME": "音量",
-    "SPACE_PASSES": "空格键放弃",
     "TABS": {
       "GAMEPLAY": "游戏玩法",
       "CARD_SPECIFIC": "特定卡牌",

@@ -2047,7 +2047,6 @@
       "GAME_LOG": "ゲームログ",
       "MATCH_CONTROLS": "試合の操作",
       "NOTIFICATIONS": "通知",
-      "SHORTCUTS": "ショートカット",
       "SIZING": "サイズと濃さ",
       "SOUND": "サウンド",
       "STATS_SHARING": "統計の共有",
@@ -2072,7 +2071,6 @@
     "MANUAL_TUNIC_MODE_TOOLTIP": "TalisharにFyendal's Spring Tunicのカウンターを自動で貯めて使わせる代わりに、自分で使います。",
     "MANUAL_VALDA_MODE": "Valdaの手動モード",
     "MANUAL_VALDA_MODE_TOOLTIP": "ドローの誘発ごとにTalisharが相手のターンを止める代わりに、ヒーローをクリックしてValdaのSeismic Surgeトークンを生成します。",
-    "MIDDLE_CLICK_PASSES": "中クリックでパス",
     "NO_SEARCH_RESULTS": "「{{query}}」に一致する設定はありません。",
     "PARTICLE_EFFECTS": "パーティクルエフェクト",
     "PRIORITY_NOTIFICATION_BODY": "Talisharがあなたの操作を待っています。",
@@ -2089,7 +2087,6 @@
       "SHUFFLE": "シャッフル音"
     },
     "SOUND_VOLUME": "音量",
-    "SPACE_PASSES": "スペースキーでパス",
     "TABS": {
       "GAMEPLAY": "ゲームプレイ",
       "CARD_SPECIFIC": "カード固有",
