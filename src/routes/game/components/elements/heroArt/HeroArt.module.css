@@ -38,6 +38,7 @@
 .video {
   opacity: 0;
   transition: opacity 400ms ease;
+  transform: rotate(0.01deg);
 }
 
 .cardVideo {
