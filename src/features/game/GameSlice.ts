@@ -342,7 +342,9 @@ const FALLBACK_GAME_INFO_FIELDS = [
   'deckLink',
   'canCustomizeDeck',
   'deckCardBackId',
-  'deckPlaymatId'
+  'deckPlaymatId',
+  'yourHeroCardNumber',
+  'opponentHeroCardNumber'
 ] as const;
 
 const mergePlayer = (prev: Player, incoming: Player | undefined): Player => {
