@@ -25,6 +25,7 @@ import PlayerReports from './PlayerReports';
 import BanLists from './BanLists';
 import TopSpectators from './TopSpectators';
 import SettingsAdoption from './SettingsAdoption';
+import ProfilePages from './ProfilePages';
 import blockStyles from './BlockReports.module.css';
 
 const MOD_TABS = [
@@ -36,7 +37,8 @@ const MOD_TABS = [
   { id: 'tools', labelKey: 'MOD_PAGE.TAB_TOOLS' },
   { id: 'health', labelKey: 'MOD_PAGE.TAB_HEALTH' },
   { id: 'ads', labelKey: 'MOD_PAGE.TAB_ADS' },
-  { id: 'settings', labelKey: 'MOD_PAGE.TAB_SETTINGS' }
+  { id: 'settings', labelKey: 'MOD_PAGE.TAB_SETTINGS' },
+  { id: 'profile', labelKey: 'MOD_PAGE.TAB_PROFILE' }
 ] as const;
 
 type ModTabId = (typeof MOD_TABS)[number]['id'];
@@ -60,11 +62,12 @@ const ModPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // Settings stats viewers who aren't moderators get only the Settings tab.
+  // Settings stats viewers who aren't moderators get only the Settings and
+  // Profile tabs.
   const { isMod } = useAuth();
   const visibleTabs = isMod
     ? MOD_TABS
-    : MOD_TABS.filter((tab) => tab.id === 'settings');
+    : MOD_TABS.filter((tab) => tab.id === 'settings' || tab.id === 'profile');
 
   const requestedTab = searchParams.get('tab');
   const activeTab: ModTabId = visibleTabs.some((tab) => tab.id === requestedTab)
@@ -912,6 +915,8 @@ const ModPage: React.FC = () => {
           {activeTab === 'ads' && <AdStats />}
 
           {activeTab === 'settings' && <SettingsAdoption />}
+
+          {activeTab === 'profile' && <ProfilePages />}
         </div>
       </div>
     </div>

@@ -111,6 +111,8 @@ import {
   GameHealthReportResponse,
   SettingsAdoptionReportResponse,
   SettingsAdoptionRequest,
+  PageVisitsReportResponse,
+  PageVisitsRequest,
 } from 'interface/API/ModPageAPI';
 import { FriendListAPIResponse } from 'interface/API/FriendListAPI.php';
 import { GameInviteAPIResponse } from 'interface/API/GameInviteAPI.php';
@@ -878,6 +880,18 @@ export const apiSlice = createApi({
         responseHandler: parseResponse
       })
     }),
+    getPageVisitsReport: builder.query<
+      PageVisitsReportResponse,
+      PageVisitsRequest
+    >({
+      query: ({ days }) => ({
+        url: URL_END_POINT.GET_PAGE_VISITS_REPORT,
+        method: 'GET',
+        params: { days },
+        responseHandler: parseResponse
+      }),
+      keepUnusedDataFor: 0
+    }),
     resetAllRustCounters: builder.mutation<ResetAllRustCountersResponse, void>({
       query: () => ({
         url: URL_END_POINT.RESET_ALL_RUST_COUNTERS,
@@ -1357,6 +1371,7 @@ export const {
   useGetAdReportQuery,
   useGetGameHealthReportQuery,
   useGetSettingsAdoptionReportQuery,
+  useGetPageVisitsReportQuery,
   useResetAllRustCountersMutation,
   useBanPlayerByIPMutation,
   useBanIPDirectMutation,

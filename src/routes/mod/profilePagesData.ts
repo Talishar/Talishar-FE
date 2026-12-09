@@ -1,0 +1,179 @@
+import { PageVisitKey } from 'features/settings/pageVisits';
+import {
+  PageVisitsRow,
+  SettingsAdoptionDevice
+} from 'interface/API/ModPageAPI';
+
+export const PROFILE_PAGES: { key: PageVisitKey; labelKey: string }[] = [
+  { key: 'profile', labelKey: 'HEADER.PROFILE' },
+  { key: 'match-history', labelKey: 'HEADER.MATCH_HISTORY' },
+  { key: 'replays', labelKey: 'HEADER.REPLAYS' },
+  { key: 'mastery', labelKey: 'HEADER.MASTERY' }
+];
+
+export const PROFILE_DEVICES: SettingsAdoptionDevice[] = [
+  'phone',
+  'tablet',
+  'desktop'
+];
+
+export type PageMeasure = 'players' | 'visits';
+
+export interface PageSummary {
+  page: PageVisitKey;
+  labelKey: string;
+  playersPerDay: number;
+  visitsPerPlayer: number | null;
+  weeklyChange: number | null;
+  dailyPlayers: number[];
+}
+
+export type DeviceDay = {
+  day: string;
+  weekend: boolean;
+} & Record<SettingsAdoptionDevice, number>;
+
+export type DeviceShares = Record<SettingsAdoptionDevice, number>;
+
+export const rowsInDays = (
+  rows: PageVisitsRow[],
+  days: string[]
+): PageVisitsRow[] => {
+  const inRange = new Set(days);
+  return rows.filter((row) => inRange.has(row.day));
+};
+
+const daysWithData = (rows: PageVisitsRow[]) =>
+  new Set(
+    rows.filter((row) => row.visits + row.players > 0).map((row) => row.day)
+  );
+
+// Days with data only; today is left out once an earlier day has data, so
+// release day still shows numbers.
+export const averagingDays = (
+  rows: PageVisitsRow[],
+  days: string[]
+): Set<string> => {
+  const withData = daysWithData(rows);
+  const completeDays = days.slice(0, -1);
+  const pool = completeDays.some((day) => withData.has(day))
+    ? completeDays
+    : days;
+  return new Set(pool.filter((day) => withData.has(day)));
+};
+
+export const averagePerDay = (
+  rows: PageVisitsRow[],
+  page: PageVisitKey,
+  measure: PageMeasure,
+  days: Set<string>
+): number => {
+  if (days.size === 0) return 0;
+  let total = 0;
+  rows.forEach((row) => {
+    if (row.page === page && days.has(row.day)) total += row[measure];
+  });
+  return total / days.size;
+};
+
+const totalOf = (
+  rows: PageVisitsRow[],
+  page: PageVisitKey,
+  measure: PageMeasure
+) =>
+  rows.reduce((sum, row) => (row.page === page ? sum + row[measure] : sum), 0);
+
+// Last 7 complete UTC days against the 7 before them, each week averaged over
+// its days with data; null when either week has none.
+const weeklyChange = (
+  reportRows: PageVisitsRow[],
+  reportDays: string[],
+  page: PageVisitKey
+): number | null => {
+  if (reportDays.length < 15) return null;
+  const weekAverage = (week: string[]) => {
+    const weekRows = rowsInDays(reportRows, week);
+    return averagePerDay(weekRows, page, 'players', daysWithData(weekRows));
+  };
+  const lastWeek = reportDays.slice(-8, -1);
+  const previousWeek = reportDays.slice(-15, -8);
+  if (
+    daysWithData(rowsInDays(reportRows, lastWeek)).size === 0 ||
+    daysWithData(rowsInDays(reportRows, previousWeek)).size === 0
+  ) {
+    return null;
+  }
+  const previous = weekAverage(previousWeek);
+  return previous > 0 ? weekAverage(lastWeek) / previous - 1 : null;
+};
+
+export const pageSummaries = (
+  reportRows: PageVisitsRow[],
+  reportDays: string[],
+  days: string[]
+): PageSummary[] => {
+  const rows = rowsInDays(reportRows, days);
+  const average = averagingDays(rows, days);
+  return PROFILE_PAGES.map(({ key, labelKey }) => {
+    const players = totalOf(rows, key, 'players');
+    const perDay = new Map<string, number>(days.map((day) => [day, 0]));
+    rows.forEach((row) => {
+      if (row.page === key) {
+        perDay.set(row.day, (perDay.get(row.day) ?? 0) + row.players);
+      }
+    });
+    return {
+      page: key,
+      labelKey,
+      playersPerDay: averagePerDay(rows, key, 'players', average),
+      visitsPerPlayer:
+        players > 0 ? totalOf(rows, key, 'visits') / players : null,
+      weeklyChange: weeklyChange(reportRows, reportDays, key),
+      dailyPlayers: Array.from(perDay.values())
+    };
+  }).sort((a, b) => b.playersPerDay - a.playersPerDay);
+};
+
+export const deviceDays = (
+  rows: PageVisitsRow[],
+  page: PageVisitKey,
+  measure: PageMeasure,
+  days: string[]
+): DeviceDay[] => {
+  const byDay = new Map<string, DeviceDay>(
+    days.map((day) => {
+      const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+      return [
+        day,
+        {
+          day,
+          weekend: weekday === 0 || weekday === 6,
+          phone: 0,
+          tablet: 0,
+          desktop: 0
+        }
+      ];
+    })
+  );
+  rows.forEach((row) => {
+    const point = row.page === page ? byDay.get(row.day) : undefined;
+    if (point) point[row.device] += row[measure];
+  });
+  return Array.from(byDay.values());
+};
+
+export const deviceShares = (points: DeviceDay[]): DeviceShares | null => {
+  const totals: DeviceShares = { phone: 0, tablet: 0, desktop: 0 };
+  points.forEach((point) => {
+    PROFILE_DEVICES.forEach((device) => {
+      totals[device] += point[device];
+    });
+  });
+  const all = totals.phone + totals.tablet + totals.desktop;
+  if (all === 0) return null;
+  return {
+    phone: totals.phone / all,
+    tablet: totals.tablet / all,
+    desktop: totals.desktop / all
+  };
+};
