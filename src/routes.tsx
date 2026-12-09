@@ -35,6 +35,7 @@ import SyncedSettings from 'features/settings/SyncedSettings';
 import CardBorderColorVars from 'features/settings/CardBorderColorVars';
 import AccessibilityVars from 'features/settings/AccessibilityVars';
 import AdAnalyticsTracker from 'components/ads/AdAnalyticsTracker';
+import PageVisitReporter from 'features/settings/PageVisitReporter';
 import {
   ForcedLayoutFrameBridge,
   ForcedLayoutGate
@@ -194,6 +195,7 @@ export const router = createRouter(
             <SyncedSettings />
             <CardBorderColorVars />
             <AdAnalyticsTracker />
+            <PageVisitReporter />
             <AccessibilityVars>
               <Outlet />
             </AccessibilityVars>

@@ -1,0 +1,138 @@
+.selectedRow > th,
+.selectedRow > td {
+  background: rgba(var(--theme-on-surface-rgb), 0.05) !important;
+}
+
+/* The shared table rules style body cells only as td. */
+tr:last-child > .rowHead {
+  border-bottom: 0;
+}
+
+tr:hover > .rowHead {
+  background: rgba(var(--theme-on-surface-rgb), 0.03);
+}
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: auto !important;
+  min-height: 2.75rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--theme-text) !important;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pageButton:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.bigCell {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sparkCell {
+  text-align: center !important;
+}
+
+.sparkCell svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.average {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.averageValue {
+  color: var(--theme-text);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.averageText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.averageLabel {
+  color: var(--theme-text);
+  font-size: 0.85rem;
+}
+
+.averageNote {
+  color: var(--theme-text-secondary);
+  font-size: 0.8rem;
+}
+
+.mix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 20rem;
+  max-width: 100%;
+}
+
+.mixBar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 3px;
+  background: rgba(var(--theme-on-surface-rgb), 0.08);
+  overflow: hidden;
+}
+
+.mixBar > span {
+  flex-basis: 0;
+  border-radius: 3px;
+}
+
+.mixLegend {
+  justify-content: flex-end;
+}
+
+.share {
+  color: var(--theme-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipTotal {
+  margin-top: 0.15rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}

@@ -1,5 +1,7 @@
 // Mod Page API interfaces
 
+import { PageVisitKey } from 'features/settings/pageVisits';
+
 export interface BanPlayerByIPRequest {
   ipToBan: string;
   playerNumberToBan: string;
@@ -255,5 +257,25 @@ export interface SettingsAdoptionReportResponse {
   settings: string[];
   rows: SettingsAdoptionRow[];
   by?: 'day' | 'period';
+  error?: string;
+}
+
+export interface PageVisitsRow {
+  day: string;
+  page: PageVisitKey;
+  device: SettingsAdoptionDevice;
+  orientation: SettingsAdoptionOrientation;
+  visits: number;
+  players: number;
+}
+
+export interface PageVisitsRequest {
+  days: SettingsAdoptionRange;
+}
+
+export interface PageVisitsReportResponse {
+  days: SettingsAdoptionRange;
+  since: string;
+  rows: PageVisitsRow[];
   error?: string;
 }
