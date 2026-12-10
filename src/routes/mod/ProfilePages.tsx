@@ -161,7 +161,7 @@ const ProfilePages: React.FC = () => {
   );
   const shares = useMemo(() => deviceShares(points), [points]);
   const average = useMemo(
-    () => averagePerDay(rows, page, measure, averagingDays(rows, days)),
+    () => averagePerDay(rows, page, measure, averagingDays(rows, days, page)),
     [rows, page, measure, days]
   );
   const selected = summaries.find((summary) => summary.page === page);
