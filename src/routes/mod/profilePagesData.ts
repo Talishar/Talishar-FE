@@ -24,7 +24,7 @@ export interface PageSummary {
   page: PageVisitKey;
   labelKey: string;
   playersPerDay: number;
-  visitsPerPlayer: number | null;
+  share: number | null;
   weeklyChange: number | null;
   dailyPlayers: number[];
 }
@@ -80,12 +80,40 @@ export const averagePerDay = (
   return total / days.size;
 };
 
-const totalOf = (
+const playersOn = (
   rows: PageVisitsRow[],
   page: PageVisitKey,
-  measure: PageMeasure
+  days: Set<string>
 ) =>
-  rows.reduce((sum, row) => (row.page === page ? sum + row[measure] : sum), 0);
+  rows.reduce(
+    (sum, row) =>
+      row.page === page && days.has(row.day) ? sum + row.players : sum,
+    0
+  );
+
+const fullSiteDays = (
+  reportRows: PageVisitsRow[],
+  reportDays: string[],
+  days: string[]
+): Set<string> => {
+  const counted = new Set(
+    reportRows
+      .filter((row) => row.page === 'site' && row.players > 0)
+      .map((row) => row.day)
+  );
+  const firstSiteDay = Array.from(counted).sort()[0];
+  if (
+    firstSiteDay !== undefined &&
+    reportDays.length > 0 &&
+    firstSiteDay > reportDays[0]
+  ) {
+    counted.delete(firstSiteDay);
+  }
+  const full = new Set(days.filter((day) => counted.has(day)));
+  const today = days[days.length - 1];
+  if (full.size > 1) full.delete(today);
+  return full;
+};
 
 // Last 7 complete UTC days against the 7 before them, each week averaged over
 // the page's days with data; null when either week has none.
@@ -122,8 +150,9 @@ export const pageSummaries = (
   days: string[]
 ): PageSummary[] => {
   const rows = rowsInDays(reportRows, days);
+  const siteDays = fullSiteDays(reportRows, reportDays, days);
+  const sitePlayers = playersOn(rows, 'site', siteDays);
   return PROFILE_PAGES.map(({ key, labelKey }) => {
-    const players = totalOf(rows, key, 'players');
     const perDay = new Map<string, number>(days.map((day) => [day, 0]));
     rows.forEach((row) => {
       if (row.page === key) {
@@ -139,8 +168,8 @@ export const pageSummaries = (
         'players',
         averagingDays(rows, days, key)
       ),
-      visitsPerPlayer:
-        players > 0 ? totalOf(rows, key, 'visits') / players : null,
+      share:
+        sitePlayers > 0 ? playersOn(rows, key, siteDays) / sitePlayers : null,
       weeklyChange: weeklyChange(reportRows, reportDays, key),
       dailyPlayers: Array.from(perDay.values())
     };

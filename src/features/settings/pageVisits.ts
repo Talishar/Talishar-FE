@@ -10,7 +10,8 @@ export type PageVisitKey =
   | 'match-history'
   | 'replays'
   | 'mastery'
-  | 'decks';
+  | 'decks'
+  | 'site';
 
 export interface PageVisit {
   p: PageVisitKey;
