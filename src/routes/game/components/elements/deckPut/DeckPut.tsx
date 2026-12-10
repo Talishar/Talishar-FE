@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landDeckPut } from 'features/game/GameSlice';
+import { useAnimTurn } from 'features/game/animQueue';
 import { DeckPut as DeckPutAnim } from 'features/game/deckPut';
 import { getDeckPutSource } from 'features/game/deckPutSources';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
@@ -89,11 +90,12 @@ export default function DeckPut() {
   const anim = useAppSelector((state: RootState) => state.game.deckPut);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return anim ? (
+  const myTurn = useAnimTurn('deckPut');
+  return anim && myTurn ? (
     <DeckPutRun
       key={anim.id}
       anim={anim}
-      reduced={reducedSetting || osReduced}
+      reduced={reducedSetting || osReduced || document.hidden}
     />
   ) : null;
 }

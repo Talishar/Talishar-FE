@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landSharpen } from 'features/game/GameSlice';
+import { useAnimTurn } from 'features/game/animQueue';
 import { Sharpen as SharpenAnim } from 'features/game/sharpen';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -41,11 +42,12 @@ export default function Sharpen() {
   const anim = useAppSelector((state: RootState) => state.game.sharpen);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return anim ? (
+  const myTurn = useAnimTurn('sharpen');
+  return anim && myTurn ? (
     <SharpenRun
       key={anim.id}
       anim={anim}
-      reduced={reducedSetting || osReduced}
+      reduced={reducedSetting || osReduced || document.hidden}
     />
   ) : null;
 }
