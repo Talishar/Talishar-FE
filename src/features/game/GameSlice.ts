@@ -42,6 +42,7 @@ import { parseHandDraw, handDrawKey } from './handDraw';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
 import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
 import { parseSharpen, sharpenKey } from './sharpen';
+import { orderAnimQueue, type AnimQueueEntry } from './animQueue';
 
 const CHAT_RE = /<span[^>]*>(.*?):\s<\/span>/;
 
@@ -566,9 +567,9 @@ function mergeReceivedGameState(
   // events deliberately NOT identity-preserved: identical consecutive
   // event arrays are distinct occurrences (e.g. the same animation twice)
   state.events = payload.events;
+  const started: AnimQueueEntry[] = [];
   const deckKey = arsenalFromDeckKey(payload);
   if (deckKey === undefined) {
-    state.arsenalFromDeck = null;
     state.arsenalFromDeckKey = undefined;
   } else if (deckKey !== prevGame.arsenalFromDeckKey) {
     state.arsenalFromDeck = parseArsenalFromDeck(
@@ -576,18 +577,19 @@ function mergeReceivedGameState(
       prevGame.arsenalFromDeck?.id ?? 0
     );
     state.arsenalFromDeckKey = deckKey;
+    if (state.arsenalFromDeck)
+      started.push({ slot: 'arsenalFromDeck', id: state.arsenalFromDeck.id });
   }
   const putKey = deckPutKey(payload);
   if (putKey === undefined) {
-    state.deckPut = null;
     state.deckPutKey = undefined;
   } else if (putKey !== prevGame.deckPutKey) {
     state.deckPut = parseDeckPut(payload, prevGame.deckPut?.id ?? 0);
     state.deckPutKey = putKey;
+    if (state.deckPut) started.push({ slot: 'deckPut', id: state.deckPut.id });
   }
   const drawKey = handDrawKey(payload);
   if (drawKey === undefined) {
-    state.handDraw = null;
     state.handDrawKey = undefined;
   } else if (drawKey !== prevGame.handDrawKey) {
     state.handDraw = parseHandDraw(
@@ -596,18 +598,20 @@ function mergeReceivedGameState(
       state.gameInfo.playerID
     );
     state.handDrawKey = drawKey;
+    if (state.handDraw)
+      started.push({ slot: 'handDraw', id: state.handDraw.id });
   }
   const flipKey = heroFlipKey(payload);
   if (flipKey === undefined) {
-    state.heroFlip = null;
     state.heroFlipKey = undefined;
   } else if (flipKey !== prevGame.heroFlipKey) {
     state.heroFlip = parseHeroFlip(payload, prevGame.heroFlip?.id ?? 0);
     state.heroFlipKey = flipKey;
+    if (state.heroFlip)
+      started.push({ slot: 'heroFlip', id: state.heroFlip.id });
   }
   const spikesKey = riptideSpikesKey(payload);
   if (spikesKey === undefined) {
-    state.riptideSpikes = null;
     state.riptideSpikesKey = undefined;
   } else if (spikesKey !== prevGame.riptideSpikesKey) {
     state.riptideSpikes = parseRiptideSpikes(
@@ -615,15 +619,18 @@ function mergeReceivedGameState(
       prevGame.riptideSpikes?.id ?? 0
     );
     state.riptideSpikesKey = spikesKey;
+    if (state.riptideSpikes)
+      started.push({ slot: 'riptideSpikes', id: state.riptideSpikes.id });
   }
   const sharpKey = sharpenKey(payload);
   if (sharpKey === undefined) {
-    state.sharpen = null;
     state.sharpenKey = undefined;
   } else if (sharpKey !== prevGame.sharpenKey) {
     state.sharpen = parseSharpen(payload, prevGame.sharpen?.id ?? 0);
     state.sharpenKey = sharpKey;
+    if (state.sharpen) started.push({ slot: 'sharpen', id: state.sharpen.id });
   }
+  if (started.length) state.animQueue = orderAnimQueue(payload.events, started);
   state.landmark = preserveIdentities(prevGame.landmark, payload.landmark);
 
   for (const field of FALLBACK_GAME_INFO_FIELDS) {
@@ -941,6 +948,19 @@ export const gameSlice = createSlice({
         // Clear recently played history from previous game
         state.gameDynamicInfo.recentlyPlayed = [];
         state.cardListZoneSortChoices = undefined;
+        state.arsenalFromDeck = null;
+        state.arsenalFromDeckKey = undefined;
+        state.deckPut = null;
+        state.deckPutKey = undefined;
+        state.handDraw = null;
+        state.handDrawKey = undefined;
+        state.heroFlip = null;
+        state.heroFlipKey = undefined;
+        state.riptideSpikes = null;
+        state.riptideSpikesKey = undefined;
+        state.sharpen = null;
+        state.sharpenKey = undefined;
+        state.animQueue = undefined;
       }
 
       return state;

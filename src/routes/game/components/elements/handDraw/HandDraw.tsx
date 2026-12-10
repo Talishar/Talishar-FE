@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landHandDraw } from 'features/game/GameSlice';
+import { useAnimTurn } from 'features/game/animQueue';
 import { HandDraw as HandDrawAnim } from 'features/game/handDraw';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -119,11 +120,12 @@ export default function HandDraw() {
   const anim = useAppSelector((state: RootState) => state.game.handDraw);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return anim ? (
+  const myTurn = useAnimTurn('handDraw');
+  return anim && myTurn ? (
     <HandDrawRun
       key={anim.id}
       anim={anim}
-      reduced={reducedSetting || osReduced}
+      reduced={reducedSetting || osReduced || document.hidden}
     />
   ) : null;
 }
