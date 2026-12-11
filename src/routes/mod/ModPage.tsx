@@ -37,8 +37,8 @@ const MOD_TABS = [
   { id: 'tools', labelKey: 'MOD_PAGE.TAB_TOOLS' },
   { id: 'health', labelKey: 'MOD_PAGE.TAB_HEALTH' },
   { id: 'ads', labelKey: 'MOD_PAGE.TAB_ADS' },
-  { id: 'settings', labelKey: 'MOD_PAGE.TAB_SETTINGS' },
-  { id: 'profile', labelKey: 'MOD_PAGE.TAB_PROFILE' }
+  { id: 'profile', labelKey: 'MOD_PAGE.TAB_PROFILE' },
+  { id: 'settings', labelKey: 'MOD_PAGE.TAB_SETTINGS' }
 ] as const;
 
 type ModTabId = (typeof MOD_TABS)[number]['id'];

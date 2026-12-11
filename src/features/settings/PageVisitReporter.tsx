@@ -18,6 +18,17 @@ const PageVisitReporter = () => {
     // Waiting for the login check keeps the guard's redirect of a logged-out
     // visitor from counting.
     if (isLoading || !isLoggedIn) return;
+    const now = new Date();
+    if (claimPageVisitDay('site', now)) {
+      sendPageVisit({
+        p: 'site',
+        f: true,
+        d: snapshotDevice(),
+        o: snapshotOrientation()
+      }).then((sent) => {
+        if (!sent) releasePageVisitDay('site', now);
+      });
+    }
     const page = pageVisitKey(pathname);
     if (!page) {
       countedPathRef.current = null;
@@ -27,7 +38,6 @@ const PageVisitReporter = () => {
     // the same page: one open counts once.
     if (countedPathRef.current === pathname) return;
     countedPathRef.current = pathname;
-    const now = new Date();
     const first = claimPageVisitDay(page, now);
     sendPageVisit({
       p: page,

@@ -5,7 +5,13 @@ import {
   utcDay
 } from './settingsSnapshot';
 
-export type PageVisitKey = 'profile' | 'match-history' | 'replays' | 'mastery';
+export type PageVisitKey =
+  | 'profile'
+  | 'match-history'
+  | 'replays'
+  | 'mastery'
+  | 'decks'
+  | 'site';
 
 export interface PageVisit {
   p: PageVisitKey;
@@ -22,7 +28,8 @@ const PAGE_PATHS: Record<string, PageVisitKey> = {
   '/user/profile': 'profile',
   '/match-history': 'match-history',
   '/game/load': 'replays',
-  '/mastery': 'mastery'
+  '/mastery': 'mastery',
+  '/user/decks': 'decks'
 };
 
 export const pageVisitKey = (pathname: string): PageVisitKey | null => {
