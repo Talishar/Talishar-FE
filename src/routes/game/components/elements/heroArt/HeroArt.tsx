@@ -13,7 +13,9 @@ import {
   DISABLE_ANIMATED_HERO_ART_COOKIE,
   HERO_ART,
   heroArtFallback,
+  heroArtHidden,
   heroArtImage,
+  heroArtVideoPlays,
   heroCardVideoSrc,
   heroVideoSrc,
   isMarvelFullArt,
@@ -32,9 +34,7 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
   );
   const leviaAbility = useAppSelector((state: RootState) => {
     const player = isPlayer ? state.game.playerOne : state.game.playerTwo;
-    return (
-      !!player.bloodDebtImmune && cardId === 'levia_shadowborn_abomination'
-    );
+    return !!cardId && heroArtHidden(cardId, player.bloodDebtImmune);
   });
   const { altArts, opponentAltArts, altArtsDisabled } = useAppSelector(
     selectCardImagePreferences
@@ -52,11 +52,7 @@ export default function HeroArt({ isPlayer }: { isPlayer?: boolean }) {
 
   if (!cardId || !pick || !entry || leviaAbility) return null;
 
-  const playVideo =
-    (pick.kind === 'animated' || pick.kind === 'animatedcard') &&
-    !reduced &&
-    !osReduced &&
-    !videoOff;
+  const playVideo = heroArtVideoPlays(pick, { reduced, osReduced, videoOff });
 
   if (pick.kind === 'animatedcard') {
     return playVideo ? (

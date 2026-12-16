@@ -1,0 +1,116 @@
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.75rem;
+}
+
+.big {
+  display: flex;
+  flex: 0 0 14rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 100%;
+}
+
+.bigShare {
+  color: var(--theme-text);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigText {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.bigOf {
+  font-variant-numeric: tabular-nums;
+}
+
+.delta {
+  color: var(--theme-text-secondary);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigNote {
+  margin: auto 0 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.chart {
+  flex: 1 1 18rem;
+}
+
+/* The shared table is sized for wide reports; these fit a phone. */
+table.compactTable {
+  min-width: 32rem;
+}
+
+.measure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.measureName {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.measureSub {
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.valueNote {
+  display: block;
+  color: var(--theme-text-secondary);
+  font-size: 0.7rem;
+}
+
+.shareHead {
+  width: 40%;
+}
+
+.shareCell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.shareTrack {
+  flex: 1 1 auto;
+  height: 10px;
+  border-radius: 5px;
+  background: #4a525c;
+  overflow: hidden;
+}
+
+.shareFill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #e8e3dc;
+}
+
+.shareValue {
+  flex: 0 0 2.75rem;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fewRow > th,
+.fewRow > td {
+  opacity: 0.7;
+}
