@@ -279,3 +279,46 @@ export interface PageVisitsReportResponse {
   rows: PageVisitsRow[];
   error?: string;
 }
+
+export type HeroArtReportDays = 14 | 30;
+
+/** Supporters' first games of the day; `animated` is a subset of `played`. */
+export interface HeroArtPlayedRow {
+  day: string;
+  device: SettingsAdoptionDevice;
+  orientation: SettingsAdoptionOrientation;
+  played: number;
+  animated: number;
+}
+
+export interface HeroArtDecksRow {
+  day: string;
+  players: number;
+}
+
+export interface HeroArtHeroRow {
+  hero: string;
+  on: number;
+  off: number;
+}
+
+export interface HeroArtVideoRow {
+  day: string;
+  device: SettingsAdoptionDevice;
+  on: number;
+  off: number;
+}
+
+export interface HeroArtReportRequest {
+  days: HeroArtReportDays;
+}
+
+export interface HeroArtReportResponse {
+  days: number;
+  since: string;
+  played: HeroArtPlayedRow[];
+  decks: HeroArtDecksRow[];
+  heroes: { day: string | null; rows: HeroArtHeroRow[] };
+  video: HeroArtVideoRow[];
+  error?: string;
+}
