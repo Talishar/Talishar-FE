@@ -11,6 +11,7 @@ import {
 } from 'routes/game/components/elements/cardImage/CardImage';
 import {
   DISABLE_ANIMATED_HERO_ART_COOKIE,
+  HERO_ART,
   heroArtHidden,
   heroArtVideoPlays,
   parseHeroArt
@@ -18,8 +19,11 @@ import {
 import { useCookieString } from 'utils/cookieStore';
 import { useReducedMotionSetting } from './accessibility';
 import {
+  HeroArtMark,
   claimHeroArtDay,
+  claimHeroArtGame,
   releaseHeroArtDay,
+  releaseHeroArtGame,
   sendHeroArtMark
 } from './heroArtDay';
 import { snapshotDevice, snapshotOrientation } from './settingsSnapshot';
@@ -67,19 +71,35 @@ const HeroArtReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
         osReduced,
         videoOff
       });
+    const game = gameInfo.gameGUID || String(gameInfo.gameID);
+    if (!claimHeroArtGame(game)) return;
     const now = new Date();
-    const played = claimHeroArtDay('played', now);
-    const withAnimation = animated && claimHeroArtDay('animated', now);
-    if (!played && !withAnimation) return;
+    const claim = (mark: HeroArtMark, wanted = true) =>
+      wanted && claimHeroArtDay(mark, now);
+    const marks = {
+      p: claim('played'),
+      a: claim('animated', animated),
+      pw: claim('playedWeek'),
+      aw: claim('animatedWeek', animated),
+      pm: claim('playedMonth'),
+      am: claim('animatedMonth', animated)
+    };
+    const hero = HERO_ART[cardId]?.video ? cardId : undefined;
+    if (!Object.values(marks).some(Boolean) && !hero) return;
     sendHeroArtMark({
-      p: played,
-      a: withAnimation,
+      ...marks,
+      ...(hero ? { h: hero, g: animated } : {}),
       d: snapshotDevice(),
       o: snapshotOrientation()
     }).then((sent) => {
       if (sent) return;
-      if (played) releaseHeroArtDay('played', now);
-      if (withAnimation) releaseHeroArtDay('animated', now);
+      releaseHeroArtGame(game);
+      if (marks.p) releaseHeroArtDay('played', now);
+      if (marks.a) releaseHeroArtDay('animated', now);
+      if (marks.pw) releaseHeroArtDay('playedWeek', now);
+      if (marks.aw) releaseHeroArtDay('animatedWeek', now);
+      if (marks.pm) releaseHeroArtDay('playedMonth', now);
+      if (marks.am) releaseHeroArtDay('animatedMonth', now);
     });
   }, [
     gameLoaded,
@@ -89,6 +109,7 @@ const HeroArtReporter = ({ gameLoaded }: { gameLoaded: boolean }) => {
     settingsStatus,
     hasSettings,
     gameInfo.gameID,
+    gameInfo.gameGUID,
     altArts,
     altArtsDisabled,
     bloodDebtImmune,
