@@ -32,10 +32,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.delta {
+.periodLabel {
   color: var(--theme-text-secondary);
   font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .bigNote {
@@ -49,68 +48,53 @@
   flex: 1 1 18rem;
 }
 
-/* The shared table is sized for wide reports; these fit a phone. */
-table.compactTable {
-  min-width: 32rem;
+/* The shared table is sized for wide reports; four short columns fit a phone. */
+table.heroTable {
+  min-width: 0;
 }
 
-.measure {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.measureName {
+.heroName {
   font-size: 0.95rem;
   font-weight: 600;
-}
-
-.measureSub {
-  color: var(--theme-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 400;
-  white-space: normal;
-}
-
-.valueNote {
-  display: block;
-  color: var(--theme-text-secondary);
-  font-size: 0.7rem;
-}
-
-.shareHead {
-  width: 40%;
-}
-
-.shareCell {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.shareTrack {
-  flex: 1 1 auto;
-  height: 10px;
-  border-radius: 5px;
-  background: #4a525c;
-  overflow: hidden;
-}
-
-.shareFill {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-  background: #e8e3dc;
+  overflow-wrap: anywhere;
 }
 
 .shareValue {
-  flex: 0 0 2.75rem;
-  text-align: right;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .fewRow > th,
 .fewRow > td {
   opacity: 0.7;
+}
+
+.fewNote {
+  margin: 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .headline {
+    flex-direction: column;
+  }
+
+  .big,
+  .chart {
+    flex: none;
+    width: 100%;
+  }
+
+  .bigShare {
+    font-size: 3rem;
+  }
+
+  table.heroTable th,
+  table.heroTable td {
+    padding: 0.5rem 0.45rem;
+  }
+
+  table.heroTable thead th {
+    white-space: normal;
+  }
 }

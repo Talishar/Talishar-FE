@@ -1,26 +1,25 @@
 import {
-  HeroArtDecksRow,
-  HeroArtHeroRow,
+  HeroArtGameRow,
+  HeroArtPeriodRow,
   HeroArtPlayedRow,
-  HeroArtReportDays,
-  HeroArtVideoRow,
   SettingsAdoptionDevice
 } from 'interface/API/ModPageAPI';
 import { HERO_ART } from 'routes/game/components/elements/heroArt/heroArtCatalog';
 
-export type HeroArtRange = 7 | 14 | 30;
+export type HeroArtPeriod = 'day' | 'week' | 'month';
 export type HeroArtDevice = 'all' | SettingsAdoptionDevice;
-export type HeroSort = 'least' | 'most';
 
-export const HERO_ART_RANGES: HeroArtRange[] = [7, 14, 30];
-export const FEW_PLAYERS = 5;
+export const HERO_ART_PERIODS: HeroArtPeriod[] = ['day', 'week', 'month'];
+const FEW_GAMES = 5;
 
-// The 7-day range still needs the week before it for the weekly change.
-export const reportDaysFor = (range: HeroArtRange): HeroArtReportDays =>
-  range === 30 ? 30 : 14;
+const BUCKET_COUNTS: Record<HeroArtPeriod, number> = {
+  day: 30,
+  week: 12,
+  month: 6
+};
 
-export interface PlayedDay {
-  day: string;
+export interface PeriodBucket {
+  start: string;
   weekend: boolean;
   played: number;
   animated: number;
@@ -29,52 +28,56 @@ export interface PlayedDay {
 
 export interface Headline {
   share: number | null;
-  animatedPerDay: number;
-  playedPerDay: number;
+  animated: number;
+  played: number;
 }
 
-export interface DecksSummary {
-  last: number | null;
-  change: number | null;
-  daily: number[];
-}
-
-export interface VideoOff {
-  share: number | null;
-  byDevice: Record<SettingsAdoptionDevice, number | null>;
-  change: number | null;
-  daily: number[];
-}
-
-export interface HeroShare {
+export interface HeroGames {
   hero: string;
   name: string;
   on: number;
-  players: number;
+  games: number;
   share: number;
   few: boolean;
 }
 
 const DAY_MS = 86400000;
 
-const shiftDay = (day: string, by: number) =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + by * DAY_MS)
-    .toISOString()
-    .slice(0, 10);
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-export const playedDays = (
-  rows: HeroArtPlayedRow[],
-  days: string[],
+const bucketStarts = (period: HeroArtPeriod, now: Date): string[] => {
+  const count = BUCKET_COUNTS[period];
+  const today = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  );
+  return Array.from({ length: count }, (_, index) => {
+    const back = count - 1 - index;
+    if (period === 'day') return isoDay(today - back * DAY_MS);
+    if (period === 'week') {
+      const monday = today - ((now.getUTCDay() + 6) % 7) * DAY_MS;
+      return isoDay(monday - back * 7 * DAY_MS);
+    }
+    return isoDay(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
+  });
+};
+
+export const periodBuckets = (
+  period: HeroArtPeriod,
+  now: Date,
+  played: HeroArtPlayedRow[],
+  periods: HeroArtPeriodRow[],
   device: HeroArtDevice
-): PlayedDay[] => {
-  const byDay = new Map<string, PlayedDay>(
-    days.map((day) => {
-      const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+): PeriodBucket[] => {
+  const byStart = new Map<string, PeriodBucket>(
+    bucketStarts(period, now).map((start) => {
+      const weekday = new Date(`${start}T00:00:00Z`).getUTCDay();
       return [
-        day,
+        start,
         {
-          day,
-          weekend: weekday === 0 || weekday === 6,
+          start,
+          weekend: period === 'day' && (weekday === 0 || weekday === 6),
           played: 0,
           animated: 0,
           without: 0
@@ -82,142 +85,73 @@ export const playedDays = (
       ];
     })
   );
+  const rows =
+    period === 'day'
+      ? played.map((row) => ({ ...row, start: row.day }))
+      : periods.filter((row) => row.period === period);
   rows.forEach((row) => {
-    const point = byDay.get(row.day);
-    if (!point || (device !== 'all' && row.device !== device)) return;
-    point.played += row.played;
-    point.animated += row.animated;
-    point.without = Math.max(0, point.played - point.animated);
+    const bucket = byStart.get(row.start);
+    if (!bucket || (device !== 'all' && row.device !== device)) return;
+    bucket.played += row.played;
+    bucket.animated += row.animated;
+    bucket.without = Math.max(0, bucket.played - bucket.animated);
   });
-  return Array.from(byDay.values());
+  return Array.from(byStart.values());
 };
 
-// Days with games; today, still in progress, is left out once an earlier day
-// has games, so it doesn't pull the daily numbers down.
-const countedDays = (points: PlayedDay[]): PlayedDay[] => {
-  const withGames = points.filter((point) => point.played > 0);
-  const today = points[points.length - 1];
-  return withGames.length > 1 && withGames.includes(today)
-    ? withGames.filter((point) => point !== today)
-    : withGames;
+export const headline = (buckets: PeriodBucket[]): Headline => {
+  const current = buckets[buckets.length - 1];
+  const played = current?.played ?? 0;
+  const animated = current?.animated ?? 0;
+  return { share: played > 0 ? animated / played : null, animated, played };
 };
 
-const sumOf = (points: PlayedDay[], key: 'played' | 'animated') =>
-  points.reduce((sum, point) => sum + point[key], 0);
+const shortNameCounts = Object.values(HERO_ART).reduce((counts, entry) => {
+  const short = entry.name.split(',')[0];
+  counts.set(short, (counts.get(short) ?? 0) + 1);
+  return counts;
+}, new Map<string, number>());
 
-export const headline = (points: PlayedDay[]): Headline => {
-  const counted = countedDays(points);
-  const played = sumOf(counted, 'played');
-  const animated = sumOf(counted, 'animated');
-  return {
-    share: played > 0 ? animated / played : null,
-    animatedPerDay: counted.length > 0 ? animated / counted.length : 0,
-    playedPerDay: counted.length > 0 ? played / counted.length : 0
-  };
+/** "Dr. Mortimer"; the full name when another hero shares the short one. */
+const heroShortName = (cardId: string): string => {
+  const name = HERO_ART[cardId]?.name ?? cardId;
+  const short = name.split(',')[0];
+  return (shortNameCounts.get(short) ?? 0) > 1 ? name : short;
 };
 
-const shareOfWeek = (points: PlayedDay[]): number | null => {
-  const played = sumOf(points, 'played');
-  return played > 0 ? sumOf(points, 'animated') / played : null;
-};
-
-export const weeklyDelta = (reportPoints: PlayedDay[]): number | null => {
-  if (reportPoints.length < 14) return null;
-  const last = shareOfWeek(reportPoints.slice(-7));
-  const previous = shareOfWeek(reportPoints.slice(-14, -7));
-  return last === null || previous === null ? null : (last - previous) * 100;
-};
-
-export const decksSummary = (
-  rows: HeroArtDecksRow[],
-  days: string[]
-): DecksSummary => {
-  const byDay = new Map(rows.map((row) => [row.day, row.players]));
-  const inRange = days.filter((day) => byDay.has(day));
-  const lastDay = inRange[inRange.length - 1];
-  if (lastDay === undefined) return { last: null, change: null, daily: [] };
-  const last = byDay.get(lastDay) ?? 0;
-  const weekBefore = byDay.get(shiftDay(lastDay, -7));
-  return {
-    last,
-    change: weekBefore === undefined ? null : last - weekBefore,
-    daily: inRange.map((day) => byDay.get(day) ?? 0)
-  };
-};
-
-type OnOff = { on: number; off: number };
-
-const offShare = ({ on, off }: OnOff) =>
-  on + off > 0 ? off / (on + off) : null;
-
-const sumVideo = (rows: HeroArtVideoRow[], days: string[]): OnOff => {
-  const inDays = new Set(days);
-  return rows.reduce(
-    (sum, row) =>
-      inDays.has(row.day)
-        ? { on: sum.on + row.on, off: sum.off + row.off }
-        : sum,
-    { on: 0, off: 0 }
-  );
-};
-
-// Summed over the whole range, today included, as the Settings tab sums its
-// snapshot rows, so both tabs show the same share for the same range.
-export const videoOff = (
-  rows: HeroArtVideoRow[],
-  reportDays: string[],
-  days: string[]
-): VideoOff => {
-  const forDevice = (device: SettingsAdoptionDevice) =>
-    offShare(
-      sumVideo(
-        rows.filter((row) => row.device === device),
-        days
-      )
-    );
-  const last = offShare(sumVideo(rows, reportDays.slice(-7)));
-  const previous = offShare(sumVideo(rows, reportDays.slice(-14, -7)));
-  return {
-    share: offShare(sumVideo(rows, days)),
-    byDevice: {
-      phone: forDevice('phone'),
-      tablet: forDevice('tablet'),
-      desktop: forDevice('desktop')
-    },
-    change:
-      reportDays.length < 14 || last === null || previous === null
-        ? null
-        : (last - previous) * 100,
-    daily: days.flatMap((day) => {
-      const share = offShare(sumVideo(rows, [day]));
-      return share === null ? [] : [share * 100];
-    })
-  };
-};
-
-export const heroShares = (
-  rows: HeroArtHeroRow[],
-  sort: HeroSort
-): HeroShare[] =>
-  rows
-    .flatMap((row): HeroShare[] => {
-      const entry = HERO_ART[row.hero];
-      const players = row.on + row.off;
-      if (!entry?.video || players <= 0) return [];
+// The report holds games from the earlier of this week's Monday and the 1st,
+// so each period keeps the rows from its own start.
+export const heroGames = (
+  rows: HeroArtGameRow[],
+  start: string | undefined
+): HeroGames[] => {
+  if (start === undefined) return [];
+  const byHero = new Map<string, { on: number; off: number }>();
+  rows.forEach((row) => {
+    if (row.day < start || !HERO_ART[row.hero]?.video) return;
+    const sum = byHero.get(row.hero) ?? { on: 0, off: 0 };
+    byHero.set(row.hero, { on: sum.on + row.on, off: sum.off + row.off });
+  });
+  return Array.from(byHero.entries())
+    .flatMap(([hero, { on, off }]): HeroGames[] => {
+      const games = on + off;
+      if (on <= 0) return [];
       return [
         {
-          hero: row.hero,
-          name: entry.name,
-          on: row.on,
-          players,
-          share: row.on / players,
-          few: players < FEW_PLAYERS
+          hero,
+          name: heroShortName(hero),
+          on,
+          games,
+          share: on / games,
+          few: games < FEW_GAMES
         }
       ];
     })
     .sort(
       (a, b) =>
-        (sort === 'least' ? a.share - b.share : 0) ||
-        b.players - a.players ||
+        Number(a.few) - Number(b.few) ||
+        b.share - a.share ||
+        b.games - a.games ||
         a.name.localeCompare(b.name)
     );
+};

@@ -280,8 +280,6 @@ export interface PageVisitsReportResponse {
   error?: string;
 }
 
-export type HeroArtReportDays = 14 | 30;
-
 /** Supporters' first games of the day; `animated` is a subset of `played`. */
 export interface HeroArtPlayedRow {
   day: string;
@@ -291,34 +289,28 @@ export interface HeroArtPlayedRow {
   animated: number;
 }
 
-export interface HeroArtDecksRow {
-  day: string;
-  players: number;
+/** Supporters' first games of the week or month, stored on its first day. */
+export interface HeroArtPeriodRow {
+  period: 'week' | 'month';
+  start: string;
+  device: SettingsAdoptionDevice;
+  orientation: SettingsAdoptionOrientation;
+  played: number;
+  animated: number;
 }
 
-export interface HeroArtHeroRow {
+/** Supporters' games with this hero, with (`on`) and without animation. */
+export interface HeroArtGameRow {
+  day: string;
   hero: string;
   on: number;
   off: number;
 }
 
-export interface HeroArtVideoRow {
-  day: string;
-  device: SettingsAdoptionDevice;
-  on: number;
-  off: number;
-}
-
-export interface HeroArtReportRequest {
-  days: HeroArtReportDays;
-}
-
 export interface HeroArtReportResponse {
-  days: number;
   since: string;
   played: HeroArtPlayedRow[];
-  decks: HeroArtDecksRow[];
-  heroes: { day: string | null; rows: HeroArtHeroRow[] };
-  video: HeroArtVideoRow[];
+  periods: HeroArtPeriodRow[];
+  games: HeroArtGameRow[];
   error?: string;
 }
