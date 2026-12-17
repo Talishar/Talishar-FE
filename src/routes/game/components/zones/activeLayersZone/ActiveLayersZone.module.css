@@ -478,3 +478,28 @@
   width: max(calc(var(--card-size) * 0.2), 20px);
   font-size: 8px;
 }
+
+@media (max-height: 500px) and (min-width: 769px) {
+  :global(body.fanLandscapeHand):has([data-left-handed]) .activeLayersBox {
+    left: max(
+      20%,
+      calc(
+        env(safe-area-inset-left, 0px) + var(--fan-rail-width) + 2.63 *
+          var(--side-card-size) + var(--board-gap) + 8px
+      )
+    );
+  }
+}
+
+@media (max-height: 500px) and (max-width: 768px) {
+  :global(body.fanLandscapeHand):has([data-left-handed]) .activeLayersBox {
+    translate: calc(
+        -50% + 4px + (
+            env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) +
+              var(--fan-rail-width) + 1.63 * var(--side-card-size) -
+              var(--board-gap)
+          ) / 2
+      )
+      0;
+  }
+}

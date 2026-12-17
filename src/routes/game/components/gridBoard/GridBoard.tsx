@@ -31,6 +31,7 @@ import LandmarkZone from '../zones/LandmarkZone';
 
 import styles from './GridBoard.module.css';
 import { useCookieString } from 'utils/cookieStore';
+import { useLeftHanded } from 'features/settings/handedness';
 import ExperimentalTurnWidget from '../elements/experimentalTurnWidget';
 import TurnWidget, {
   TurnWidgetVitals
@@ -56,6 +57,7 @@ const ChainPromptTopBarSlot = () => {
 const GridBoard = () => {
   const experimental = useCookieString('experimental');
   const showsLandscapeFan = useShowsLandscapeFan();
+  const leftHanded = useLeftHanded();
   const isSpectatorViewingPlayer2 = useAppSelector(selectIsP2View);
   const isMirroredOpponent = useAppSelector(
     (state: RootState) =>
@@ -102,7 +104,10 @@ const GridBoard = () => {
   return (
     <>
       <ManualModePanel />
-      <div className={gridBoardClass}>
+      <div
+        className={gridBoardClass}
+        data-left-handed={showsLandscapeFan && leftHanded ? '' : undefined}
+      >
         {showsLandscapeFan && (
           <>
             <div className={styles.fanOpponentName}>

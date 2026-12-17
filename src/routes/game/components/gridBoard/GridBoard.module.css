@@ -904,6 +904,55 @@
   left: calc(var(--board-gap) - 2px - 0.05 * var(--side-card-size));
 }
 
+@media (max-height: 500px) {
+  :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] {
+    --fan-lh-reserve: calc(
+      0.63 * var(--side-card-size) + 12px - 2 * var(--board-gap)
+    );
+    --fan-lh-shift: calc(
+      var(--fan-side-w) + var(--board-gap) + var(--fan-lh-reserve)
+    );
+  }
+
+  :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] > .combatChain {
+    padding-left: var(--fan-lh-reserve);
+    padding-right: calc(16 * var(--fan-px) - var(--board-gap));
+  }
+
+  :global(body.fanLandscapeHand)
+    .fanWidgets[data-left-handed]:has(> .fanLandmark:not(:empty))
+    > .combatChain {
+    padding-left: calc(
+      var(--fan-lh-reserve) + var(--fan-side-w) + 16 * var(--fan-px)
+    );
+  }
+
+  :global(body.fanLandscapeHand)
+    .fanWidgets[data-left-handed]
+    > :is(.healthWidget, .fanVitals) {
+    grid-column: 3 / 4;
+  }
+
+  :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] > .healthWidget {
+    left: calc(4px - 2 * var(--board-gap) - 0.0675 * var(--side-card-size));
+  }
+
+  :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] > .fanVitals {
+    left: calc(4px - var(--board-gap) + 0.63 * var(--side-card-size));
+  }
+
+  :global(body.fanLandscapeHand)
+    .fanWidgets[data-left-handed]
+    > :is(.pTwoPermanents, .pOnePermanents) {
+    left: var(--fan-lh-shift);
+    right: calc(4 * var(--fan-px) - var(--board-gap) - var(--fan-lh-shift));
+  }
+
+  :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] > .fanLandmark {
+    left: var(--fan-lh-shift);
+  }
+}
+
 @media (orientation: landscape) and (min-height: 501px) {
   :global(body.fanLandscapeHand) {
     --board-edge: 0px;
