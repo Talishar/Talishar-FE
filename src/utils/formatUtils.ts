@@ -20,6 +20,7 @@ const numericFormatCodeMap: { [key: string]: string } = {
   '16': 'futuresage',
   '17': 'open',
   '18': 'gage',
+  '19': 'kankan',
   '-2': 'precon'
 };
 
@@ -55,7 +56,8 @@ export const getReadableFormatName = (format: string): string => {
     futurell: 'Future Living Legend',
     futurecc: 'Future Classic Constructed',
     futuresage: 'Future Silver Age',
-    gage: 'Golden Age'
+    gage: 'Golden Age',
+    kankan: 'KanKan'
   };
 
   const resolvedFormat = numericFormatCodeMap[format] ?? format;

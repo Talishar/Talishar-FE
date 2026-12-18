@@ -35,7 +35,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { ErrorMessage } from '@hookform/error-message';
 import { generateCroppedImageUrl, getHeroCropFocusX } from 'utils/cropImages';
 import { ImageSelect, ImageSelectOption } from 'components/ImageSelect';
-import { isPreconFormat, PRECON_DECKS } from 'appConstants';
+import { getFixedDecks, isFixedDeckFormat, PRECON_DECKS } from 'appConstants';
 import {
   filterDecksForFormat,
   formatDeckLabel,
@@ -130,10 +130,11 @@ const JoinGame = () => {
   useEffect(() => {
     reset(initialValues);
     setSelectedFavoriteDeck(initialValues.favoriteDecks || '');
-    setSelectedPreconDeck(PRECON_DECKS.LINKS[0]);
-    // Only set fabdb to precon deck if format is precon
-    if (isPreconFormat(gameFormat)) {
-      setValue('fabdb', PRECON_DECKS.LINKS[0]);
+    const firstFixedDeck = getFixedDecks(gameFormat).LINKS[0];
+    setSelectedPreconDeck(firstFixedDeck);
+    // Only set fabdb to a fixed deck if the format uses them
+    if (isFixedDeckFormat(gameFormat)) {
+      setValue('fabdb', firstFixedDeck);
     }
   }, [initialValues, reset, gameFormat, setValue]);
 
@@ -164,7 +165,7 @@ const JoinGame = () => {
 
   // Sync selectedPreconDeck with form field for precon formats
   useEffect(() => {
-    if (isPreconFormat(gameFormat)) {
+    if (isFixedDeckFormat(gameFormat)) {
       setValue('fabdb', selectedPreconDeck);
     }
   }, [selectedPreconDeck, gameFormat, setValue]);
@@ -181,17 +182,18 @@ const JoinGame = () => {
     }));
   }, [data?.favoriteDecks, gameFormat]);
 
-  // Convert precon decks to ImageSelect options
+  // Convert the format's fixed decks to ImageSelect options
+  const fixedDecks = getFixedDecks(gameFormat);
   const preconDeckOptions: ImageSelectOption[] = React.useMemo(() => {
-    return PRECON_DECKS.LINKS.map((link, index) => ({
+    return fixedDecks.LINKS.map((link, index) => ({
       value: link,
-      label: PRECON_DECKS.NAMES[index],
-      imageUrl: generateCroppedImageUrl(PRECON_DECKS.HEROES[index]),
-      imageFocusX: getHeroCropFocusX(PRECON_DECKS.HEROES[index])
+      label: fixedDecks.NAMES[index],
+      imageUrl: generateCroppedImageUrl(fixedDecks.HEROES[index]),
+      imageFocusX: getHeroCropFocusX(fixedDecks.HEROES[index])
     }));
-  }, []);
+  }, [fixedDecks]);
 
-  const isPrecon = isPreconFormat(gameFormat);
+  const isPrecon = isFixedDeckFormat(gameFormat);
 
   const selectedDeckHero = data?.favoriteDecks.find(
     (deck: FavoriteDeck) => deck.key === selectedFavoriteDeck

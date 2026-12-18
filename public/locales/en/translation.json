@@ -657,6 +657,7 @@
       "FUTURE_CC": "Future Classic Constructed",
       "FUTURE_SAGE": "Future Silver Age",
       "GAGE": "Golden Age",
+      "KANKAN": "KanKan",
       "LL": "Living Legend",
       "OTHER": "Other Formats",
       "SAGE": "Silver Age"
@@ -1485,6 +1486,7 @@
         "FUTURE_LL": "Future Living Legend",
         "FUTURE_SAGE": "Future Silver Age",
         "GAGE": "Golden Age",
+        "KANKAN": "KanKan",
         "LL": "Living Legend",
         "OPEN": "Open (No Restrictions)",
         "OTHER": "Other Formats",

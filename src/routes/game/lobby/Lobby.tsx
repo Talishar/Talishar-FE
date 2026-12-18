@@ -903,6 +903,7 @@ const Lobby = () => {
       case GAME_FORMAT.OPEN:
         return { deckSize: 0, maxDeckSize: 99999 };
       case GAME_FORMAT.GAGE:
+      case GAME_FORMAT.KANKAN:
         return { deckSize: 60, maxDeckSize: 60 };
       default:
         return { deckSize: 60, maxDeckSize: 99999 };
