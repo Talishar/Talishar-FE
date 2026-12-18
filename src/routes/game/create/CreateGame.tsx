@@ -6,7 +6,8 @@ import {
   GAME_VISIBILITY,
   AI_DECK,
   AI_DECKS_FOR_FORMAT,
-  isPreconFormat,
+  isFixedDeckFormat,
+  getFixedDecks,
   PRECON_DECKS,
   FAB_BAZAAR_DECK_URL_BASE,
   normalizeFormat
@@ -350,6 +351,7 @@ const CreateGame = ({
   const isPrivateGame =
     !hasUserLayout || formVisibility === GAME_VISIBILITY.PRIVATE;
   const activeFormat = normalizeFormat(formFormat || selectedFormat) ?? '';
+  const fixedDecks = getFixedDecks(activeFormat);
   const standaloneDeckHero =
     standaloneDeckSource === 'bazaar'
       ? bazaarData?.decks?.find(
@@ -384,9 +386,8 @@ const CreateGame = ({
 
   // Find match uses the same format and hero preference as the lobby.
   const setFindMatchCriteria = quickJoinCtx?.setFindMatchCriteria;
-  const preconHero = isPreconFormat(activeFormat)
-    ? PRECON_DECKS.HEROES[PRECON_DECKS.LINKS.indexOf(selectedPreconDeck)] ??
-      null
+  const preconHero = isFixedDeckFormat(activeFormat)
+    ? fixedDecks.HEROES[fixedDecks.LINKS.indexOf(selectedPreconDeck)] ?? null
     : null;
   useEffect(() => {
     if (!isEmbedded || !setFindMatchCriteria) return;
@@ -470,7 +471,7 @@ const CreateGame = ({
 
   // Sync selectedPreconDeck with form field for precon formats
   React.useEffect(() => {
-    if (isPreconFormat(formFormat || selectedFormat) && isInitialized) {
+    if (isFixedDeckFormat(formFormat || selectedFormat) && isInitialized) {
       setValue('fabdb', selectedPreconDeck);
     }
   }, [selectedPreconDeck, formFormat, selectedFormat, isInitialized, setValue]);
@@ -520,15 +521,16 @@ const CreateGame = ({
   };
 
   function applyFormat(newFormat: string) {
-    const wasPrecon = isPreconFormat(previousFormat);
-    const isNewPrecon = isPreconFormat(newFormat);
+    const wasPrecon = isFixedDeckFormat(previousFormat);
+    const isNewPrecon = isFixedDeckFormat(newFormat);
 
     setSelectedFormat(newFormat);
     setPreviousFormat(newFormat);
 
     if (isNewPrecon) {
-      setSelectedPreconDeck(PRECON_DECKS.LINKS[0]);
-      setValue('fabdb', PRECON_DECKS.LINKS[0]);
+      const firstDeck = getFixedDecks(newFormat).LINKS[0];
+      setSelectedPreconDeck(firstDeck);
+      setValue('fabdb', firstDeck);
     } else if (wasPrecon && !isNewPrecon) {
       // Only clear when switching OUT of precon format
       setValue('fabdb', '');
@@ -767,10 +769,11 @@ const CreateGame = ({
     }
 
     setSelectedFavoriteDeck(initialValues.favoriteDecks || '');
-    setSelectedPreconDeck(PRECON_DECKS.LINKS[0]);
-    // Only set fabdb to precon deck if format is precon
-    if (isPreconFormat(initialValues.format)) {
-      setValue('fabdb', PRECON_DECKS.LINKS[0]);
+    const firstFixedDeck = getFixedDecks(initialValues.format).LINKS[0];
+    setSelectedPreconDeck(firstFixedDeck);
+    // Only set fabdb to a fixed deck if the format uses them
+    if (isFixedDeckFormat(initialValues.format)) {
+      setValue('fabdb', firstFixedDeck);
     } else if (isEmbedded && quickJoinCtx) {
       // Re-apply context deck values that were cleared by reset(initialValues).
       setValue('favoriteDecks', quickJoinCtx.effectiveFavoriteDecks);
@@ -792,13 +795,13 @@ const CreateGame = ({
 
   // Convert precon decks to ImageSelect options
   const preconDeckOptions: ImageSelectOption[] = React.useMemo(() => {
-    return PRECON_DECKS.LINKS.map((link, index) => ({
+    return fixedDecks.LINKS.map((link, index) => ({
       value: link,
-      label: PRECON_DECKS.NAMES[index],
-      imageUrl: generateCroppedImageUrl(PRECON_DECKS.HEROES[index]),
-      imageFocusX: getHeroCropFocusX(PRECON_DECKS.HEROES[index])
+      label: fixedDecks.NAMES[index],
+      imageUrl: generateCroppedImageUrl(fixedDecks.HEROES[index]),
+      imageFocusX: getHeroCropFocusX(fixedDecks.HEROES[index])
     }));
-  }, []);
+  }, [fixedDecks]);
 
   // The values CreateGame.php gets for this form, also snapshotted by Find match queues.
   const prepareCreateValues = (values: CreateGameAPI): CreateGameAPI => {
@@ -810,7 +813,7 @@ const CreateGame = ({
 
     // When inside QuickJoinProvider (main menu), use deck from shared context.
     // For precon formats, keep the precon deck URL already set in values.fabdb via the form.
-    if (isEmbedded && !isPreconFormat(values.format)) {
+    if (isEmbedded && !isFixedDeckFormat(values.format)) {
       values.favoriteDecks = quickJoinCtx!.effectiveFavoriteDecks;
       values.fabdb = quickJoinCtx!.effectiveFabdb;
       // Only save deck if "Save Deck" is checked and a new deck URL is being used (not a saved favorite or bazaar)
@@ -934,9 +937,9 @@ const CreateGame = ({
   }, [queueSearchError]);
 
   const selectedDeckLabel = (): string => {
-    if (isPreconFormat(activeFormat)) {
+    if (isFixedDeckFormat(activeFormat)) {
       return (
-        PRECON_DECKS.NAMES[PRECON_DECKS.LINKS.indexOf(selectedPreconDeck)] ?? ''
+        fixedDecks.NAMES[fixedDecks.LINKS.indexOf(selectedPreconDeck)] ?? ''
       );
     }
     if (!quickJoinCtx) return '';
@@ -962,7 +965,7 @@ const CreateGame = ({
       requestRustPanelAttention();
       return;
     }
-    const isPrecon = isPreconFormat(activeFormat);
+    const isPrecon = isFixedDeckFormat(activeFormat);
     if (!isPrecon && !quickJoinCtx.hasDeckConfigured) {
       setServerError({ title: t('FIND_MATCH.NEED_DECK') });
       return;
@@ -1010,7 +1013,7 @@ const CreateGame = ({
   const deckFormatWarning =
     canFindMatch &&
     isHeroIllegalForQueue &&
-    (isPreconFormat(activeFormat) || quickJoinCtx?.hasDeckConfigured) ? (
+    (isFixedDeckFormat(activeFormat) || quickJoinCtx?.hasDeckConfigured) ? (
       <FindMatchStatus
         format={activeFormat}
         heroName={quickJoinCtx?.findMatchStatus?.heroShortName}
@@ -1109,16 +1112,17 @@ const CreateGame = ({
               )}
             >
               {/* Register deck fields when inside QuickJoinProvider (values synced from context) */}
-              {isEmbedded && !isPreconFormat(formFormat || selectedFormat) && (
-                <>
-                  <input type="hidden" {...register('favoriteDecks')} />
-                  <input type="hidden" {...register('fabdb')} />
-                </>
-              )}
+              {isEmbedded &&
+                !isFixedDeckFormat(formFormat || selectedFormat) && (
+                  <>
+                    <input type="hidden" {...register('favoriteDecks')} />
+                    <input type="hidden" {...register('fabdb')} />
+                  </>
+                )}
               {/* Deck source tabs - standalone logged-in non-precon only */}
               {!isEmbedded &&
                 hasUserLayout &&
-                !isPreconFormat(formFormat || selectedFormat) && (
+                !isFixedDeckFormat(formFormat || selectedFormat) && (
                   <div className={styles.deckTabBar} role="tablist">
                     <button
                       type="button"
@@ -1166,7 +1170,7 @@ const CreateGame = ({
               {!isEmbedded &&
                 hasUserLayout &&
                 standaloneDeckSource === 'bazaar' &&
-                !isPreconFormat(formFormat || selectedFormat) &&
+                !isFixedDeckFormat(formFormat || selectedFormat) &&
                 (metafyHash ? (
                   <label>
                     {t('MENU.CREATE_GAME.SELECTED_DECK')}
@@ -1202,7 +1206,7 @@ const CreateGame = ({
               {!isEmbedded &&
                 hasUserLayout &&
                 standaloneDeckSource === 'talishar' &&
-                !isPreconFormat(formFormat || selectedFormat) && (
+                !isFixedDeckFormat(formFormat || selectedFormat) && (
                   <label>
                     {t('MENU.CREATE_GAME.SELECTED_DECK')}
                     <ImageSelect
@@ -1263,11 +1267,11 @@ const CreateGame = ({
                     />
                   );
                 })()}
-              {(isPreconFormat(formFormat || selectedFormat) ||
+              {(isFixedDeckFormat(formFormat || selectedFormat) ||
                 (!isEmbedded && standaloneDeckSource === 'talishar')) && (
                 <fieldset>
                   <label>
-                    {isPreconFormat(formFormat || selectedFormat) ? (
+                    {isFixedDeckFormat(formFormat || selectedFormat) ? (
                       <>
                         <span
                           className={
@@ -1413,11 +1417,14 @@ const CreateGame = ({
                     <option value={GAME_FORMAT.GAGE}>
                       {t('MENU.CREATE_GAME.FORMATS.GAGE')}
                     </option>
+                    <option value={GAME_FORMAT.KANKAN}>
+                      {t('MENU.CREATE_GAME.FORMATS.KANKAN')}
+                    </option>
                   </optgroup>
                 </select>
                 {isEmbedded &&
                   !canFindMatch &&
-                  !isPreconFormat(activeFormat) && (
+                  !isFixedDeckFormat(activeFormat) && (
                     <DeckLegality
                       heroId={quickJoinCtx?.selectedDeckHero}
                       format={activeFormat}

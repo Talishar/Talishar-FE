@@ -103,7 +103,8 @@ const FORMAT_LABEL_KEYS: Record<string, string> = {
   compsage: 'GAME_LIST.FORMATS.COMPETITIVE_SAGE',
   futurecc: 'GAME_LIST.FORMATS.FUTURE_CC',
   futuresage: 'GAME_LIST.FORMATS.FUTURE_SAGE',
-  gage: 'GAME_LIST.FORMATS.GAGE'
+  gage: 'GAME_LIST.FORMATS.GAGE',
+  kankan: 'GAME_LIST.FORMATS.KANKAN'
 };
 
 export const formatDisplayName = (

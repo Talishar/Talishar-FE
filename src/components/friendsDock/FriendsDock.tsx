@@ -28,7 +28,8 @@ const INVITE_FORMAT_KEYS: Record<string, string> = {
   compsage: 'COMPETITIVE_SAGE',
   futuresage: 'FUTURE_SAGE',
   futurecc: 'FUTURE_CC',
-  gage: 'GAGE'
+  gage: 'GAGE',
+  kankan: 'KANKAN'
 };
 
 const inviteKey = (invite: GameInvite) =>

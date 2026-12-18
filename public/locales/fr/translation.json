@@ -548,6 +548,7 @@
       "FUTURE_CC": "Classique construit futur",
       "FUTURE_SAGE": "Âge d'argent futur",
       "GAGE": "Âge d'or",
+      "KANKAN": "KanKan",
       "LL": "Légende vivante",
       "OTHER": "Autres formats",
       "SAGE": "Âge d'argent"
@@ -1296,6 +1297,7 @@
         "FUTURE_LL": "Future Living Legend",
         "FUTURE_SAGE": "Future Silver Age",
         "GAGE": "Âge d'or",
+        "KANKAN": "KanKan",
         "LL": "Living Legend",
         "OPEN": "Ouvert (aucune restriction)",
         "OTHER": "Autres formats",

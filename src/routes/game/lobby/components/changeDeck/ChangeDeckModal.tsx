@@ -9,7 +9,7 @@ import {
 } from 'features/api/apiSlice';
 import { FavoriteDeck } from 'interface/API/GetFavoriteDecks.php';
 import useAuth from 'hooks/useAuth';
-import { isPreconFormat, PRECON_DECKS } from 'appConstants';
+import { getFixedDecks, isFixedDeckFormat } from 'appConstants';
 import { generateCroppedImageUrl, getHeroCropFocusX } from 'utils/cropImages';
 import { filterDecksForFormat, formatDeckLabel } from 'utils/formatUtils';
 import styles from './ChangeDeckModal.module.css';
@@ -41,9 +41,10 @@ const ChangeDeckModal = ({
   const [joinGame, { isLoading }] = useJoinGameMutation();
   const [favoriteKey, setFavoriteKey] = useState('');
   const [deckUrl, setDeckUrl] = useState('');
-  const [preconLink, setPreconLink] = useState(PRECON_DECKS.LINKS[0]);
+  const fixedDecks = getFixedDecks(format);
+  const [preconLink, setPreconLink] = useState(fixedDecks.LINKS[0]);
   const [saveToFavorites, setSaveToFavorites] = useState(false);
-  const isPrecon = isPreconFormat(format);
+  const isPrecon = isFixedDeckFormat(format);
 
   const favoriteOptions: ImageSelectOption[] = useMemo(
     () =>
@@ -60,13 +61,13 @@ const ChangeDeckModal = ({
 
   const preconOptions: ImageSelectOption[] = useMemo(
     () =>
-      PRECON_DECKS.LINKS.map((link, index) => ({
+      fixedDecks.LINKS.map((link, index) => ({
         value: link,
-        label: PRECON_DECKS.NAMES[index],
-        imageUrl: generateCroppedImageUrl(PRECON_DECKS.HEROES[index]),
-        imageFocusX: getHeroCropFocusX(PRECON_DECKS.HEROES[index])
+        label: fixedDecks.NAMES[index],
+        imageUrl: generateCroppedImageUrl(fixedDecks.HEROES[index]),
+        imageFocusX: getHeroCropFocusX(fixedDecks.HEROES[index])
       })),
-    []
+    [fixedDecks]
   );
 
   const trimmedUrl = deckUrl.trim();

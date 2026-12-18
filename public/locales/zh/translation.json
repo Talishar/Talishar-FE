@@ -541,6 +541,7 @@
       "FUTURE_CC": "未来经典构筑",
       "FUTURE_SAGE": "未来白银时代",
       "GAGE": "黄金时代",
+      "KANKAN": "KanKan",
       "LL": "冠世传奇",
       "OTHER": "其他赛制",
       "SAGE": "白银时代"
@@ -1273,6 +1274,7 @@
         "FUTURE_LL": "未来冠世传奇",
         "FUTURE_SAGE": "未来白银时代",
         "GAGE": "黄金时代 (Golden Age)",
+        "KANKAN": "KanKan",
         "LL": "冠世传奇 (Living Legend)",
         "OPEN": "开放（无限制）",
         "OTHER": "其他赛制",

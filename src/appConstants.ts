@@ -162,7 +162,8 @@ export const GAME_FORMAT = {
   COMPETITIVE_SAGE: 'compsage',
   OPEN_SAGE: 'futuresage',
   OPEN: 'open',
-  GAGE: 'gage'
+  GAGE: 'gage',
+  KANKAN: 'kankan'
   //OPEN_LL_BLITZ: 'openformatllblitz'
 };
 
@@ -187,7 +188,8 @@ export const GAME_FORMAT_NUMBER = {
   COMPETITIVE_SAGE: '15',
   OPEN_SAGE: '16',
   OPEN: '17',
-  GAGE: '18'
+  GAGE: '18',
+  KANKAN: '19'
 };
 
 // Create a mapping from number format to string format for normalization
@@ -441,6 +443,41 @@ export const PRECON_DECKS = {
   NAMES: SORTED_PRECON_DECKS.map((deck) => deck.name),
   HEROES: SORTED_PRECON_DECKS.map((deck) => deck.hero)
 };
+
+// KanKan: both players play this one deck, and share it during the game.
+// The backend loads it whatever deck is sent (KANKAN_DECK_LINK in FormatCodes.php).
+const KANKAN_DECK_DATA = [
+  {
+    name: 'KanKan',
+    link: 'https://fabrary.net/decks/01MA51Y5EE4J5850JC1PB2JX8C',
+    hero: 'ARC114'
+  }
+];
+
+export const KANKAN_DECKS = {
+  DATA: KANKAN_DECK_DATA,
+  LINKS: KANKAN_DECK_DATA.map((deck) => deck.link),
+  NAMES: KANKAN_DECK_DATA.map((deck) => deck.name),
+  HEROES: KANKAN_DECK_DATA.map((deck) => deck.hero)
+};
+
+/**
+ * Formats where players pick from a fixed list of decks instead of bringing their own
+ */
+export const isFixedDeckFormat = (
+  format: string | number | null | undefined
+): boolean => {
+  const normalized = normalizeFormat(format);
+  return normalized === GAME_FORMAT.PRECON || normalized === GAME_FORMAT.KANKAN;
+};
+
+/**
+ * The decks a fixed deck format offers (precon decks by default)
+ */
+export const getFixedDecks = (
+  format: string | number | null | undefined
+): typeof PRECON_DECKS =>
+  normalizeFormat(format) === GAME_FORMAT.KANKAN ? KANKAN_DECKS : PRECON_DECKS;
 
 export const URL_END_POINT = {
   GET_GAME_LIST: 'APIs/GetGameListV2.php',

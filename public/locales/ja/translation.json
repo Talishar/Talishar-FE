@@ -541,6 +541,7 @@
       "FUTURE_CC": "未来のクラシック (CC)",
       "FUTURE_SAGE": "未来のシルバーエイジ (SAGE)",
       "GAGE": "ゴールデンエイジ",
+      "KANKAN": "KanKan",
       "LL": "リビングレジェンド(LL)",
       "OTHER": "その他のフォーマット",
       "SAGE": "シルバーエイジ(SAGE)"
@@ -1273,6 +1274,7 @@
         "FUTURE_LL": "未来のリビングレジェンド (LL)",
         "FUTURE_SAGE": "未来のシルバーエイジ (SAGE)",
         "GAGE": "ゴールデンエイジ",
+        "KANKAN": "KanKan",
         "LL": "リビングレジェンド(LL)",
         "OPEN": "オープン (制限なし)",
         "OTHER": "その他のフォーマット",
