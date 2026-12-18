@@ -121,6 +121,20 @@ export const ProfilePage = () => {
   PatreonOAuthParam.append('redirect_uri', REDIRECT_URI);
   PatreonOAuthParam.append('scope', SCOPE);
 
+  const handleCopyStatsKey = async () => {
+    if (!profileData?.statsKey) return;
+    try {
+      await navigator.clipboard.writeText(profileData.statsKey);
+      toast.success(t('PROFILE.STATS_KEY_COPIED'), {
+        position: 'top-center'
+      });
+    } catch {
+      toast.error(t('PROFILE.STATS_KEY_COPY_FAILED'), {
+        position: 'top-center'
+      });
+    }
+  };
+
   const isSupporter = Boolean(
     profileData?.isMetafySupporter || profileData?.isPatreonSupporter
   );
@@ -290,6 +304,23 @@ export const ProfilePage = () => {
                   ) : (
                     <p>{t('PROFILE.SUPPORTER_PERK')}</p>
                   )}
+                </section>
+              )}
+
+              {/* Stats key: lets the player find their own games in stats data */}
+              {profileData?.statsKey && (
+                <section className={styles.displayNameSection}>
+                  <h3>{t('PROFILE.STATS_KEY_TITLE')}</h3>
+                  <p>{t('PROFILE.STATS_KEY_HINT')}</p>
+                  <div className={styles.displayNameEditRow}>
+                    <button
+                      type="button"
+                      className={styles.metafyToggleButton}
+                      onClick={handleCopyStatsKey}
+                    >
+                      {t('PROFILE.STATS_KEY_COPY')}
+                    </button>
+                  </div>
                 </section>
               )}
 

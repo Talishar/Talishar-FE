@@ -113,6 +113,7 @@ import {
   SettingsAdoptionRequest,
   PageVisitsReportResponse,
   PageVisitsRequest,
+  HeroArtReportResponse
 } from 'interface/API/ModPageAPI';
 import { FriendListAPIResponse } from 'interface/API/FriendListAPI.php';
 import { GameInviteAPIResponse } from 'interface/API/GameInviteAPI.php';
@@ -892,6 +893,14 @@ export const apiSlice = createApi({
       }),
       keepUnusedDataFor: 0
     }),
+    getHeroArtReport: builder.query<HeroArtReportResponse, void>({
+      query: () => ({
+        url: URL_END_POINT.GET_HERO_ART_REPORT,
+        method: 'GET',
+        responseHandler: parseResponse
+      }),
+      keepUnusedDataFor: 0
+    }),
     resetAllRustCounters: builder.mutation<ResetAllRustCountersResponse, void>({
       query: () => ({
         url: URL_END_POINT.RESET_ALL_RUST_COUNTERS,
@@ -1372,6 +1381,7 @@ export const {
   useGetGameHealthReportQuery,
   useGetSettingsAdoptionReportQuery,
   useGetPageVisitsReportQuery,
+  useGetHeroArtReportQuery,
   useResetAllRustCountersMutation,
   useBanPlayerByIPMutation,
   useBanIPDirectMutation,

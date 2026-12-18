@@ -18,6 +18,8 @@ export interface UserProfileAPIResponse {
   /** True when the stored Metafy token cannot read subscriptions and the user must re-link. */
   metafyNeedsReauth?: boolean;
   metafyCommunities?: MetafyCommunity[];
+  /** Key the player copies into stats tools to find their own games. Absent when not configured. */
+  statsKey?: string;
 }
 
 export interface ChangeDisplayNameRequest {

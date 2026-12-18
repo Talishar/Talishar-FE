@@ -492,6 +492,25 @@ export const parseHeroArt = (
     : undefined;
 };
 
+// The game and the daily hero art mark both use this, so "with animated art"
+// in the stats means exactly what the player saw.
+export const heroArtVideoPlays = (
+  pick: HeroArtPick | undefined,
+  {
+    reduced,
+    osReduced,
+    videoOff
+  }: { reduced: boolean; osReduced: boolean; videoOff: boolean }
+): boolean =>
+  (pick?.kind === 'animated' || pick?.kind === 'animatedcard') &&
+  !reduced &&
+  !osReduced &&
+  !videoOff;
+
+// Levia's blood debt ability hides her hero art in the game, so the mark must not count it either.
+export const heroArtHidden = (cardId: string, bloodDebtImmune?: boolean) =>
+  !!bloodDebtImmune && cardId === 'levia_shadowborn_abomination';
+
 export const heroArtToken = (pick: HeroArtPick) =>
   'print' in pick
     ? `heroart:${pick.kind}:${pick.print}`

@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landArsenalFromDeck } from 'features/game/GameSlice';
+import { useAnimTurn } from 'features/game/animQueue';
 import { ArsenalFromDeck as ArsenalFromDeckAnim } from 'features/game/arsenalFromDeck';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -119,8 +120,9 @@ export default function ArsenalFromDeck() {
   const anim = useAppSelector((state: RootState) => state.game.arsenalFromDeck);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const reduced = reducedSetting || osReduced;
-  return anim ? (
+  const reduced = reducedSetting || osReduced || document.hidden;
+  const myTurn = useAnimTurn('arsenalFromDeck');
+  return anim && myTurn ? (
     <ArsenalFromDeckRun key={anim.id} anim={anim} reduced={reduced} />
   ) : null;
 }

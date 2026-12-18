@@ -1,0 +1,100 @@
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.75rem;
+}
+
+.big {
+  display: flex;
+  flex: 0 0 14rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 100%;
+}
+
+.bigShare {
+  color: var(--theme-text);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigText {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.bigOf {
+  font-variant-numeric: tabular-nums;
+}
+
+.periodLabel {
+  color: var(--theme-text-secondary);
+  font-size: 0.8rem;
+}
+
+.bigNote {
+  margin: auto 0 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.chart {
+  flex: 1 1 18rem;
+}
+
+/* The shared table is sized for wide reports; four short columns fit a phone. */
+table.heroTable {
+  min-width: 0;
+}
+
+.heroName {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.shareValue {
+  font-weight: 600;
+}
+
+.fewRow > th,
+.fewRow > td {
+  opacity: 0.7;
+}
+
+.fewNote {
+  margin: 0;
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .headline {
+    flex-direction: column;
+  }
+
+  .big,
+  .chart {
+    flex: none;
+    width: 100%;
+  }
+
+  .bigShare {
+    font-size: 3rem;
+  }
+
+  table.heroTable th,
+  table.heroTable td {
+    padding: 0.5rem 0.45rem;
+  }
+
+  table.heroTable thead th {
+    white-space: normal;
+  }
+}

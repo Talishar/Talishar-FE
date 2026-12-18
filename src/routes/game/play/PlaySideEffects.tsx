@@ -85,16 +85,11 @@ export const HeroInfoSync = () => {
 
     if (playerID && playerOneHeroCardNumber && playerTwoHeroCardNumber) {
       if (!gameInfo?.opponentHeroCardNumber) {
-        const yourCardNumber =
-          playerID === 1 ? playerOneHeroCardNumber : playerTwoHeroCardNumber;
-        const opponentCardNumber =
-          playerID === 1 ? playerTwoHeroCardNumber : playerOneHeroCardNumber;
-
         dispatch(
           setHeroInfo({
             heroName: gameInfo?.heroName,
-            yourHeroCardNumber: yourCardNumber,
-            opponentHeroCardNumber: opponentCardNumber
+            yourHeroCardNumber: playerOneHeroCardNumber,
+            opponentHeroCardNumber: playerTwoHeroCardNumber
           })
         );
       }

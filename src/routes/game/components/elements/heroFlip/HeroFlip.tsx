@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landHeroFlip } from 'features/game/GameSlice';
+import { useAnimTurn } from 'features/game/animQueue';
 import { HeroFlip as HeroFlipAnim } from 'features/game/heroFlip';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -70,11 +71,12 @@ export default function HeroFlip() {
   const anim = useAppSelector((state: RootState) => state.game.heroFlip);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return anim ? (
+  const myTurn = useAnimTurn('heroFlip');
+  return anim && myTurn ? (
     <HeroFlipRun
       key={anim.id}
       anim={anim}
-      reduced={reducedSetting || osReduced}
+      reduced={reducedSetting || osReduced || document.hidden}
     />
   ) : null;
 }

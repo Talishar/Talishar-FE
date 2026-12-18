@@ -525,6 +525,10 @@ export default function ParseGameState(input: any) {
       input.initialLoad.canCustomizeDeck ?? false;
     result.gameInfo.deckCardBackId = input.initialLoad.deckCardBackId;
     result.gameInfo.deckPlaymatId = input.initialLoad.deckPlaymatId;
+    result.gameInfo.yourHeroCardNumber =
+      input.initialLoad.playerOriginalHero || undefined;
+    result.gameInfo.opponentHeroCardNumber =
+      input.initialLoad.opponentOriginalHero || undefined;
   }
 
   result.playerPrompt = input.playerPrompt;

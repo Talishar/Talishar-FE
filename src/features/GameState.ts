@@ -6,6 +6,7 @@ import { GameDynamicInfo } from './GameDynamicInfo';
 import GameStaticInfo from './GameStaticInfo';
 import Player from './Player';
 import { PlayerPresence } from './PlayerPresence';
+import type { AnimQueueEntry } from './game/animQueue';
 import type { ArsenalFromDeck } from './game/arsenalFromDeck';
 import type { DeckPut } from './game/deckPut';
 import type { HandDraw } from './game/handDraw';
@@ -195,6 +196,7 @@ export default interface GameState {
   riptideSpikesKey?: string;
   sharpen?: Sharpen | null;
   sharpenKey?: string;
+  animQueue?: AnimQueueEntry[];
   damagePopups?: {
     playerOne: Array<{ id: string; amount: number }>;
     playerTwo: Array<{ id: string; amount: number }>;

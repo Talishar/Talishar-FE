@@ -8,7 +8,8 @@ export const PROFILE_PAGES: { key: PageVisitKey; labelKey: string }[] = [
   { key: 'profile', labelKey: 'HEADER.PROFILE' },
   { key: 'match-history', labelKey: 'HEADER.MATCH_HISTORY' },
   { key: 'replays', labelKey: 'HEADER.REPLAYS' },
-  { key: 'mastery', labelKey: 'HEADER.MASTERY' }
+  { key: 'mastery', labelKey: 'HEADER.MASTERY' },
+  { key: 'decks', labelKey: 'HEADER.MY_DECKS' }
 ];
 
 export const PROFILE_DEVICES: SettingsAdoptionDevice[] = [
@@ -23,7 +24,7 @@ export interface PageSummary {
   page: PageVisitKey;
   labelKey: string;
   playersPerDay: number;
-  visitsPerPlayer: number | null;
+  share: number | null;
   weeklyChange: number | null;
   dailyPlayers: number[];
 }
@@ -43,18 +44,21 @@ export const rowsInDays = (
   return rows.filter((row) => inRange.has(row.day));
 };
 
-const daysWithData = (rows: PageVisitsRow[]) =>
+const daysWithData = (rows: PageVisitsRow[], page: PageVisitKey) =>
   new Set(
-    rows.filter((row) => row.visits + row.players > 0).map((row) => row.day)
+    rows
+      .filter((row) => row.page === page && row.visits + row.players > 0)
+      .map((row) => row.day)
   );
 
-// Days with data only; today is left out once an earlier day has data, so
-// release day still shows numbers.
+// Days on which the page has data; today is left out once an earlier day has
+// data, so the page's first day still shows numbers.
 export const averagingDays = (
   rows: PageVisitsRow[],
-  days: string[]
+  days: string[],
+  page: PageVisitKey
 ): Set<string> => {
-  const withData = daysWithData(rows);
+  const withData = daysWithData(rows, page);
   const completeDays = days.slice(0, -1);
   const pool = completeDays.some((day) => withData.has(day))
     ? completeDays
@@ -76,15 +80,43 @@ export const averagePerDay = (
   return total / days.size;
 };
 
-const totalOf = (
+const playersOn = (
   rows: PageVisitsRow[],
   page: PageVisitKey,
-  measure: PageMeasure
+  days: Set<string>
 ) =>
-  rows.reduce((sum, row) => (row.page === page ? sum + row[measure] : sum), 0);
+  rows.reduce(
+    (sum, row) =>
+      row.page === page && days.has(row.day) ? sum + row.players : sum,
+    0
+  );
+
+const fullSiteDays = (
+  reportRows: PageVisitsRow[],
+  reportDays: string[],
+  days: string[]
+): Set<string> => {
+  const counted = new Set(
+    reportRows
+      .filter((row) => row.page === 'site' && row.players > 0)
+      .map((row) => row.day)
+  );
+  const firstSiteDay = Array.from(counted).sort()[0];
+  if (
+    firstSiteDay !== undefined &&
+    reportDays.length > 0 &&
+    firstSiteDay > reportDays[0]
+  ) {
+    counted.delete(firstSiteDay);
+  }
+  const full = new Set(days.filter((day) => counted.has(day)));
+  const today = days[days.length - 1];
+  if (full.size > 1) full.delete(today);
+  return full;
+};
 
 // Last 7 complete UTC days against the 7 before them, each week averaged over
-// its days with data; null when either week has none.
+// the page's days with data; null when either week has none.
 const weeklyChange = (
   reportRows: PageVisitsRow[],
   reportDays: string[],
@@ -93,13 +125,18 @@ const weeklyChange = (
   if (reportDays.length < 15) return null;
   const weekAverage = (week: string[]) => {
     const weekRows = rowsInDays(reportRows, week);
-    return averagePerDay(weekRows, page, 'players', daysWithData(weekRows));
+    return averagePerDay(
+      weekRows,
+      page,
+      'players',
+      daysWithData(weekRows, page)
+    );
   };
   const lastWeek = reportDays.slice(-8, -1);
   const previousWeek = reportDays.slice(-15, -8);
   if (
-    daysWithData(rowsInDays(reportRows, lastWeek)).size === 0 ||
-    daysWithData(rowsInDays(reportRows, previousWeek)).size === 0
+    daysWithData(rowsInDays(reportRows, lastWeek), page).size === 0 ||
+    daysWithData(rowsInDays(reportRows, previousWeek), page).size === 0
   ) {
     return null;
   }
@@ -113,9 +150,9 @@ export const pageSummaries = (
   days: string[]
 ): PageSummary[] => {
   const rows = rowsInDays(reportRows, days);
-  const average = averagingDays(rows, days);
+  const siteDays = fullSiteDays(reportRows, reportDays, days);
+  const sitePlayers = playersOn(rows, 'site', siteDays);
   return PROFILE_PAGES.map(({ key, labelKey }) => {
-    const players = totalOf(rows, key, 'players');
     const perDay = new Map<string, number>(days.map((day) => [day, 0]));
     rows.forEach((row) => {
       if (row.page === key) {
@@ -125,9 +162,14 @@ export const pageSummaries = (
     return {
       page: key,
       labelKey,
-      playersPerDay: averagePerDay(rows, key, 'players', average),
-      visitsPerPlayer:
-        players > 0 ? totalOf(rows, key, 'visits') / players : null,
+      playersPerDay: averagePerDay(
+        rows,
+        key,
+        'players',
+        averagingDays(rows, days, key)
+      ),
+      share:
+        sitePlayers > 0 ? playersOn(rows, key, siteDays) / sitePlayers : null,
       weeklyChange: weeklyChange(reportRows, reportDays, key),
       dailyPlayers: Array.from(perDay.values())
     };

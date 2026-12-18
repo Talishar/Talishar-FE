@@ -5,7 +5,16 @@ import { RootState } from 'app/Store';
 import classNames from 'classnames';
 import { AltArt } from 'features/GameStaticInfo';
 import { DISABLE_ALT_ARTS } from 'features/options/constants';
+import {
+  DEFAULT_LANGUAGE,
+  LOCALE_DICTIONARY
+} from 'utils/multilanguage/constants';
 import { isHeroArtPath } from '../heroArt/heroArtCatalog';
+import {
+  VISERAI_DFC_FRONT_HEROES,
+  getViseraiMarvelBackFaceImageId,
+  isViseraiDfcBackFace
+} from '../cardPortal/constants';
 import styles from './CardImage.module.css';
 
 const UNKNOWN_IMAGE = 'Difficulties';
@@ -73,6 +82,27 @@ const getDirectory = (path: string): string => {
   return lastSlash === -1 ? '' : path.slice(0, lastSlash);
 };
 
+const viseraiMarvelBack = (
+  originalHero: string | undefined,
+  altArts: AltArt[] | undefined
+): string | undefined => {
+  if (originalHero && VISERAI_DFC_FRONT_HEROES.includes(originalHero)) {
+    return getViseraiMarvelBackFaceImageId(
+      originalHero,
+      findAltArtPath(altArts, originalHero)
+    );
+  }
+  const marvelBacks: string[] = [];
+  for (const front of VISERAI_DFC_FRONT_HEROES) {
+    const marvelBack = getViseraiMarvelBackFaceImageId(
+      front,
+      findAltArtPath(altArts, front)
+    );
+    if (marvelBack) marvelBacks.push(marvelBack);
+  }
+  return marvelBacks.length === 1 ? marvelBacks[0] : undefined;
+};
+
 export type ParsedCardImageSource = {
   directory: string;
   baseFilename: string;
@@ -132,12 +162,18 @@ export const CardImage = React.memo((props: CardImage) => {
 
   let src = props.src;
   const { isShuffling, isOpponent, preferEnglishArt, eager } = props;
+  const originalHero = useAppSelector((state: RootState) =>
+    isOpponent
+      ? state.game.gameInfo.opponentHeroCardNumber
+      : state.game.gameInfo.yourHeroCardNumber
+  );
   const { directory, baseFilename, cardNumber, isCropped } =
     parseCardImageSource(src);
 
+  const altArtList = isOpponent ? opponentAltArts : altArts;
   const altPath = altArtsDisabled
     ? undefined
-    : findAltArtPath(isOpponent ? opponentAltArts : altArts, cardNumber);
+    : findAltArtPath(altArtList, cardNumber);
   if (
     altPath &&
     !isHeroArtPath(altPath) &&
@@ -147,11 +183,29 @@ export const CardImage = React.memo((props: CardImage) => {
     src = `${directory}/${altFilename}.webp`;
   }
 
-  const [errorStage, setErrorStage] = useState<
-    'none' | 'reversedFallback' | 'unknown'
-  >('none');
+  const marvelBack =
+    !altPath && !altArtsDisabled && isViseraiDfcBackFace(cardNumber)
+      ? viseraiMarvelBack(originalHero, altArtList)
+      : undefined;
+  if (marvelBack) {
+    src = isCropped
+      ? `${directory}/${marvelBack}_cropped.webp`
+      : `${getDirectory(directory)}/${
+          LOCALE_DICTIONARY[DEFAULT_LANGUAGE]
+        }/${marvelBack}.webp`;
+  }
 
-  if (
+  const resolvedSrc = src;
+  const [imageError, setImageError] = useState<{
+    src: string;
+    stage: 'fallback' | 'reversedFallback' | 'unknown';
+  }>();
+  const errorStage =
+    imageError?.src === resolvedSrc ? imageError.stage : 'none';
+
+  if (errorStage === 'fallback') {
+    src = props.src;
+  } else if (
     errorStage === 'reversedFallback' &&
     isCropped &&
     cardNumber.endsWith('_r')
@@ -165,12 +219,22 @@ export const CardImage = React.memo((props: CardImage) => {
   }
 
   const handleImageError = useCallback(() => {
-    setErrorStage((prev) =>
-      prev === 'none' && isCropped && cardNumber.endsWith('_r')
-        ? 'reversedFallback'
-        : 'unknown'
-    );
-  }, [isCropped, cardNumber]);
+    setImageError((prev) => {
+      const prevStage = prev?.src === resolvedSrc ? prev.stage : 'none';
+      if (prevStage === 'none' && marvelBack) {
+        return { src: resolvedSrc, stage: 'fallback' };
+      }
+      return {
+        src: resolvedSrc,
+        stage:
+          (prevStage === 'none' || prevStage === 'fallback') &&
+          isCropped &&
+          cardNumber.endsWith('_r')
+            ? 'reversedFallback'
+            : 'unknown'
+      };
+    });
+  }, [resolvedSrc, marvelBack, isCropped, cardNumber]);
 
   const imageClassNames = classNames(props.className, {
     [styles.shuffling]: isShuffling

@@ -4,6 +4,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ReferenceArea,
   ResponsiveContainer,
   Tooltip,
@@ -70,14 +71,6 @@ const WEEKEND_FILL = 'rgba(255,255,255,0.045)';
 
 const NO_ROWS: PageVisitsRow[] = [];
 const NO_VALUE = '–';
-
-const formatRatio = (value: number | null) =>
-  value === null
-    ? NO_VALUE
-    : value.toLocaleString(undefined, {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1
-      });
 
 const formatChange = (change: number | null) => {
   if (change === null) return NO_VALUE;
@@ -161,11 +154,15 @@ const ProfilePages: React.FC = () => {
   );
   const shares = useMemo(() => deviceShares(points), [points]);
   const average = useMemo(
-    () => averagePerDay(rows, page, measure, averagingDays(rows, days)),
+    () => averagePerDay(rows, page, measure, averagingDays(rows, days, page)),
     [rows, page, measure, days]
   );
   const selected = summaries.find((summary) => summary.page === page);
-  const totalVisits = rows.reduce((sum, row) => sum + row.visits, 0);
+  const totalVisits = rows.reduce(
+    (sum, row) => (row.page === 'site' ? sum : sum + row.visits),
+    0
+  );
+  const today = reportDays[reportDays.length - 1];
 
   const failed = isError || !!data?.error;
   const status = failed ? (
@@ -257,7 +254,7 @@ const ProfilePages: React.FC = () => {
                     {t('MOD_PAGE.PROFILE_COL_DAILY')}
                   </th>
                   <th scope="col" className={tableStyles.numeric}>
-                    {t('MOD_PAGE.PROFILE_COL_VISITS_PER_PLAYER')}
+                    {t('MOD_PAGE.PROFILE_COL_SHARE')}
                   </th>
                 </tr>
               </thead>
@@ -305,7 +302,7 @@ const ProfilePages: React.FC = () => {
                         />
                       </td>
                       <td className={tableStyles.numeric}>
-                        {formatRatio(summary.visitsPerPlayer)}
+                        {formatShare(summary.share)}
                       </td>
                     </tr>
                   );
@@ -362,8 +359,8 @@ const ProfilePages: React.FC = () => {
                 </span>
                 <span className={styles.averageNote}>
                   {`${selected ? t(selected.labelKey) : ''} · ${t(
-                    'MOD_PAGE.PROFILE_VISITS_PER_PLAYER',
-                    { value: formatRatio(selected?.visitsPerPlayer ?? null) }
+                    'MOD_PAGE.PROFILE_SHARE_OF_PLAYERS',
+                    { value: formatShare(selected?.share ?? null) }
                   )}`}
                 </span>
               </span>
@@ -439,8 +436,16 @@ const ProfilePages: React.FC = () => {
                     dataKey={device}
                     stackId="device"
                     fill={DEVICE_STYLE[device].color}
+                    maxBarSize={36}
                     isAnimationActive={false}
-                  />
+                  >
+                    {points.map((point) => (
+                      <Cell
+                        key={point.day}
+                        fillOpacity={point.day === today ? 0.45 : 1}
+                      />
+                    ))}
+                  </Bar>
                 ))}
               </BarChart>
             </ResponsiveContainer>
@@ -451,6 +456,7 @@ const ProfilePages: React.FC = () => {
       <ul className={settingsStyles.notes}>
         <li>{t('MOD_PAGE.PROFILE_NOTE_PLAYER')}</li>
         <li>{t('MOD_PAGE.PROFILE_NOTE_START')}</li>
+        <li>{t('MOD_PAGE.PROFILE_NOTE_SHARE')}</li>
         <li>{t('MOD_PAGE.PROFILE_NOTE_FORGED')}</li>
       </ul>
     </div>
