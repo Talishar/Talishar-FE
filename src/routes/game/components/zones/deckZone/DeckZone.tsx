@@ -148,6 +148,7 @@ export const DeckZone = React.memo((prop: Displayrow) => {
             return (
               <div
                 key={`layer-${index}`}
+                data-deck-layer
                 className={
                   shouldAnimateLayer
                     ? styles.zoneLayerShuffling

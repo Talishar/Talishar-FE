@@ -57,6 +57,35 @@ const unit = (dx: number, dy: number, fallback: { x: number; y: number }) => {
   return len < 1 ? fallback : { x: dx / len, y: dy / len };
 };
 
+type Point = { x: number; y: number };
+
+const cornersOf = (l: number, t: number, r: number, b: number): Point[] => [
+  { x: l, y: t },
+  { x: l, y: b },
+  { x: r, y: t },
+  { x: r, y: b }
+];
+
+const hullOf = (points: Point[]) => {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: Point, a: Point, b: Point) =>
+    (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list: Point[]) => {
+    const out: Point[] = [];
+    list.forEach((p) => {
+      while (
+        out.length >= 2 &&
+        cross(out[out.length - 2], out[out.length - 1], p) <= 0
+      )
+        out.pop();
+      out.push(p);
+    });
+    out.pop();
+    return out;
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
+};
+
 const transformOf = (p: Pose) =>
   `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${p.r}deg)`;
 
@@ -155,9 +184,18 @@ function DeckPutRun({
       const size = deckImg ? null : Math.min(deckRect.width, deckRect.height);
       const w = size ?? deckRect.width;
       const h = size ?? deckRect.height;
-      const to: Pose = { x: d.x, y: d.y, w, h, r: 0 };
+      let to: Pose = { x: d.x, y: d.y, w, h, r: 0 };
       let at: Pose;
+      let lowest: DOMRect | null = null;
       if (target.bottom) {
+        const layers = Array.from(
+          deck.querySelectorAll<HTMLElement>('[data-deck-layer]')
+        ).filter(hasSize);
+        lowest = layers.length
+          ? layers[layers.length - 1].getBoundingClientRect()
+          : null;
+        const base = lowest ? centerOf(lowest) : d;
+        to = { x: base.x, y: base.y, w, h, r: 0 };
         const pitch = findVisible(
           `[data-anim-anchor="pitch"][data-player="${target.deckPlayer}"]`
         );
@@ -170,7 +208,17 @@ function DeckPutRun({
             dir.x ? w / Math.abs(dir.x) : Infinity,
             dir.y ? h / Math.abs(dir.y) : Infinity
           ) * SLIDE_D;
-        at = { x: d.x + dir.x * reach, y: d.y + dir.y * reach, w, h, r: 0 };
+        const clear = Math.max(
+          0,
+          dir.x * (d.x - base.x) + dir.y * (d.y - base.y)
+        );
+        at = {
+          x: base.x + dir.x * (reach + clear),
+          y: base.y + dir.y * (reach + clear),
+          w,
+          h,
+          r: 0
+        };
       } else {
         const u = unit(source.x - d.x, source.y - d.y, { x: 0, y: 1 });
         const k = SET_D * w;
@@ -180,6 +228,12 @@ function DeckPutRun({
       const top = d.y - h / 2;
       const right = left + w;
       const bottom = top + h;
+      const hull = hullOf([
+        ...cornersOf(left, top, right, bottom),
+        ...(lowest
+          ? cornersOf(lowest.left, lowest.top, lowest.right, lowest.bottom)
+          : [])
+      ]);
       const style = deckImg ? getComputedStyle(deckImg) : null;
       next.push({
         key: target.key,
@@ -193,7 +247,12 @@ function DeckPutRun({
         from: source,
         at,
         to,
-        hole: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px, ${left}px ${top}px)`
+        hole: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${[
+          ...hull,
+          hull[0]
+        ]
+          .map((p) => `${p.x}px ${p.y}px`)
+          .join(', ')})`
       });
     });
     if (missing.length) land(missing);
