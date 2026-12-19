@@ -934,11 +934,11 @@
   }
 
   :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] > .healthWidget {
-    left: calc(4px - 2 * var(--board-gap) - 0.0675 * var(--side-card-size));
+    left: calc(6px - 2 * var(--board-gap) + 0.7475 * var(--side-card-size));
   }
 
   :global(body.fanLandscapeHand) .fanWidgets[data-left-handed] > .fanVitals {
-    left: calc(4px - var(--board-gap) + 0.63 * var(--side-card-size));
+    left: calc(2px - var(--board-gap) - 0.185 * var(--side-card-size));
   }
 
   :global(body.fanLandscapeHand)
