@@ -122,6 +122,7 @@ function ParseEquipment(input: any) {
     GraveyardCount: undefined,
     Pitch: undefined,
     PitchRemaining: undefined,
+    ChiRemaining: undefined,
     DeckSize: undefined,
     DeckBack: undefined,
     Deck: undefined,
@@ -216,6 +217,7 @@ interface PlayerKeyMap {
   discard: string;
   pitch: string;
   pitchCount: string;
+  chiCount: string;
   deck: string;
   deckCount: string;
   deckCard: string;
@@ -243,6 +245,7 @@ const PLAYER_ONE_KEYS: PlayerKeyMap = {
   discard: 'playerDiscard',
   pitch: 'playerPitch',
   pitchCount: 'playerPitchCount',
+  chiCount: 'playerChiCount',
   deck: 'playerDeck',
   deckCount: 'playerDeckCount',
   deckCard: 'playerDeckCard',
@@ -270,6 +273,7 @@ const PLAYER_TWO_KEYS: PlayerKeyMap = {
   discard: 'opponentDiscard',
   pitch: 'opponentPitch',
   pitchCount: 'opponentPitchCount',
+  chiCount: 'opponentChiCount',
   deck: 'opponentDeck',
   deckCount: 'opponentDeckCount',
   deckCard: 'opponentDeckCard',
@@ -304,6 +308,8 @@ function ParsePlayer(input: any, keys: PlayerKeyMap): Player {
   player.Banish = parseCards(input[keys.banish], true);
 
   player.PitchRemaining = input[keys.pitchCount];
+  // Older backends don't send a chi count; treat that as no chi.
+  player.ChiRemaining = input[keys.chiCount] ?? 0;
   player.DeckSize = input[keys.deckCount];
   player.DeckBack = ParseCard(input[keys.deckCard]);
   player.CardBack = input[keys.cardBack];

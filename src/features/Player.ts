@@ -17,7 +17,8 @@ export default interface Player {
   Graveyard?: Card[];
   GraveyardCount?: number;
   Pitch?: Card[];
-  PitchRemaining?: number;
+  PitchRemaining?: number; // total floating resources, chi included
+  ChiRemaining?: number; // floating chi {c}, a part of PitchRemaining
   DeckSize?: number;
   DeckBack?: Card;
   Deck?: Card[];
