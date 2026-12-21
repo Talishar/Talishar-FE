@@ -43,6 +43,12 @@ export default function PitchDisplay(prop: Displayrow) {
       : state.game.playerTwo.PitchRemaining
   );
 
+  const chiAmount = useAppSelector((state: RootState) =>
+    isPlayer
+      ? state.game.playerOne.ChiRemaining
+      : state.game.playerTwo.ChiRemaining
+  );
+
   const pitchZone = useAppSelector((state: RootState) =>
     isPlayer ? state.game.playerOne.Pitch : state.game.playerTwo.Pitch
   );
@@ -78,6 +84,12 @@ export default function PitchDisplay(prop: Displayrow) {
     pitchAmount = 0;
   }
 
+  // The backend sends the total pool; chi {c} is part of it.
+  const totalAmount = Number(pitchAmount) || 0;
+  const chi = Math.min(Math.max(Number(chiAmount) || 0, 0), totalAmount);
+  const regular = totalAmount - chi;
+  const showRegular = chi === 0 || regular > 0;
+
   return (
     <div className={styles.pitchOverlay}>
       <AnimatePresence>
@@ -106,9 +118,16 @@ export default function PitchDisplay(prop: Displayrow) {
           />
         ))}
       </AnimatePresence>
-      <div className={styles.pitchBackground}>
-        <div className={styles.pitchValue}>{pitchAmount}</div>
-      </div>
+      {showRegular && (
+        <div className={styles.pitchBackground} title="Resources">
+          <div className={styles.pitchValue}>{regular}</div>
+        </div>
+      )}
+      {chi > 0 && (
+        <div className={styles.chiBackground} title="Chi">
+          <div className={styles.pitchValue}>{chi}</div>
+        </div>
+      )}
     </div>
   );
 }

@@ -169,6 +169,7 @@ export const OfflineTestingGameState: GameState = {
     Health: 20,
     ActionPoints: 0,
     PitchRemaining: 0,
+    ChiRemaining: 0,
     Playmat: 'IronsongDetermination',
     Permanents: [
       {
@@ -314,6 +315,7 @@ export const OfflineTestingGameState: GameState = {
     Health: 20,
     ActionPoints: 0,
     PitchRemaining: 0,
+    ChiRemaining: 0,
     Playmat: 'Everfest',
     Hand: [
       {
