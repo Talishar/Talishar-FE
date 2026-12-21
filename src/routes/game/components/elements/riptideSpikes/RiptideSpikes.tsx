@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landRiptideSpikes } from 'features/game/GameSlice';
+import { useAnimTurn } from 'features/game/animQueue';
 import { RiptideSpikes as RiptideSpikesAnim } from 'features/game/riptideSpikes';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -52,11 +53,12 @@ export default function RiptideSpikes() {
   const anim = useAppSelector((state: RootState) => state.game.riptideSpikes);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  return anim ? (
+  const myTurn = useAnimTurn('riptideSpikes');
+  return anim && myTurn ? (
     <RiptideSpikesRun
       key={anim.id}
       anim={anim}
-      reduced={reducedSetting || osReduced}
+      reduced={reducedSetting || osReduced || document.hidden}
     />
   ) : null;
 }

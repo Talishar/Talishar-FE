@@ -168,7 +168,15 @@ const VISERAI_DFC_FRONT_FACES = [
   'IAR107'
 ];
 
+export const VISERAI_DFC_FRONT_HEROES = [
+  'viserai_the_forsaken',
+  'viserai_between_worlds'
+];
+
 const VISERAI_DFC_BACK_FACES = ['viserai_usurper', 'IAR506'];
+
+export const isViseraiDfcBackFace = (cardNumber: string): boolean =>
+  VISERAI_DFC_BACK_FACES.includes(cardNumber);
 
 const VISERAI_MARVEL_BACK_IMAGE_IDS: { [key: string]: string } = {
   viserai_the_forsaken: 'IAR106-MV_BACK',

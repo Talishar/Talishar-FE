@@ -533,6 +533,8 @@ export const URL_END_POINT = {
   GET_GAME_HEALTH_REPORT: 'APIs/GetGameHealthReport.php',
   GET_SETTINGS_ADOPTION_REPORT: 'APIs/GetSettingsAdoptionReport.php',
   GET_PAGE_VISITS_REPORT: 'APIs/GetPageVisitsReport.php',
+  HERO_ART_METRICS: 'APIs/HeroArtMetrics.php',
+  GET_HERO_ART_REPORT: 'APIs/GetHeroArtReport.php',
   RESET_ALL_RUST_COUNTERS: 'APIs/ResetAllRustCounters.php',
   SEARCH_USERNAMES: 'APIs/SearchUsernames.php',
   BAN_PLAYER: 'BanPlayer.php',

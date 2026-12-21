@@ -279,3 +279,38 @@ export interface PageVisitsReportResponse {
   rows: PageVisitsRow[];
   error?: string;
 }
+
+/** Supporters' first games of the day; `animated` is a subset of `played`. */
+export interface HeroArtPlayedRow {
+  day: string;
+  device: SettingsAdoptionDevice;
+  orientation: SettingsAdoptionOrientation;
+  played: number;
+  animated: number;
+}
+
+/** Supporters' first games of the week or month, stored on its first day. */
+export interface HeroArtPeriodRow {
+  period: 'week' | 'month';
+  start: string;
+  device: SettingsAdoptionDevice;
+  orientation: SettingsAdoptionOrientation;
+  played: number;
+  animated: number;
+}
+
+/** Supporters' games with this hero, with (`on`) and without animation. */
+export interface HeroArtGameRow {
+  day: string;
+  hero: string;
+  on: number;
+  off: number;
+}
+
+export interface HeroArtReportResponse {
+  since: string;
+  played: HeroArtPlayedRow[];
+  periods: HeroArtPeriodRow[];
+  games: HeroArtGameRow[];
+  error?: string;
+}
