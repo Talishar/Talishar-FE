@@ -49,6 +49,16 @@ function PitchZone(prop: Displayrow) {
   );
   const numericPitch = Number(pitchAmount);
 
+  // Pitch cards still flying in from where they were pitched stay invisible
+  // until they land, and skip their slide-in so the flight lands where they sit.
+  const flyingPitchUIDs = useAppSelector(
+    (state: RootState) =>
+      state.game.cardPlay?.flights
+        .filter((f) => f.dest === 'PITCH')
+        .map((f) => f.targetUID)
+        .join(' ') ?? ''
+  );
+
   if (
     (pitchZone === undefined ||
       pitchZone.length === 0 ||
@@ -98,11 +108,19 @@ function PitchZone(prop: Displayrow) {
     >
       <AnimatePresence>
         {pitchOrder.map((card, ix) => {
+          const flying =
+            !!card.pitchUID &&
+            flyingPitchUIDs.split(' ').includes(card.pitchUID);
           return (
             <motion.div
-              style={PITCH_CARD_STYLES[ix]}
+              style={
+                flying
+                  ? { ...PITCH_CARD_STYLES[ix], visibility: 'hidden' }
+                  : PITCH_CARD_STYLES[ix]
+              }
               className={styles.pitchCard}
-              initial={PITCH_CARD_INITIALS[ix]}
+              data-pitch-uid={card.pitchUID}
+              initial={flying ? false : PITCH_CARD_INITIALS[ix]}
               animate={PITCH_ANIMATE}
               transition={PITCH_TRANSITION}
               exit={PITCH_EXIT}

@@ -325,6 +325,13 @@
   align-items: center;
 }
 
+/* A single layer's card sits in this slot, which takes the sizing that
+   `.activeLayersContents > div` gives a card; the card fills it. */
+.layerSlot > div {
+  width: 100%;
+  margin: 0;
+}
+
 .groupedCardWrapper {
   flex-shrink: 0;
   position: relative;

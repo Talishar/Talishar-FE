@@ -38,6 +38,7 @@ import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
 import { parseDeckPut, deckPutKey } from './deckPut';
+import { parseCardPlay, cardPlayKey } from './cardPlay';
 import { parseHandDraw, handDrawKey } from './handDraw';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
 import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
@@ -467,10 +468,7 @@ function mergeReceivedGameState(
   const incomingTurnPhase = payload.turnPhase?.turnPhase;
   if (incomingTurnPhase === 'OVER') {
     state.hasGameEnded = true;
-  } else if (
-    incomingTurnPhase !== undefined &&
-    incomingTurnPhase !== 'YESNO'
-  ) {
+  } else if (incomingTurnPhase !== undefined && incomingTurnPhase !== 'YESNO') {
     state.hasGameEnded = false;
   }
 
@@ -581,6 +579,15 @@ function mergeReceivedGameState(
     state.arsenalFromDeckKey = deckKey;
     if (state.arsenalFromDeck)
       started.push({ slot: 'arsenalFromDeck', id: state.arsenalFromDeck.id });
+  }
+  const playKey = cardPlayKey(payload);
+  if (playKey === undefined) {
+    state.cardPlayKey = undefined;
+  } else if (playKey !== prevGame.cardPlayKey) {
+    state.cardPlay = parseCardPlay(payload, prevGame.cardPlay?.id ?? 0);
+    state.cardPlayKey = playKey;
+    if (state.cardPlay)
+      started.push({ slot: 'cardPlay', id: state.cardPlay.id });
   }
   const putKey = deckPutKey(payload);
   if (putKey === undefined) {
@@ -952,6 +959,8 @@ export const gameSlice = createSlice({
         state.cardListZoneSortChoices = undefined;
         state.arsenalFromDeck = null;
         state.arsenalFromDeckKey = undefined;
+        state.cardPlay = null;
+        state.cardPlayKey = undefined;
         state.deckPut = null;
         state.deckPutKey = undefined;
         state.handDraw = null;
@@ -1215,6 +1224,16 @@ export const gameSlice = createSlice({
       state.arsenalFromDeck = flights.length
         ? { ...state.arsenalFromDeck, flights }
         : null;
+    },
+    landCardPlay: (
+      state,
+      action: PayloadAction<{ id: number; keys: string[] }>
+    ) => {
+      if (state.cardPlay?.id !== action.payload.id) return;
+      const flights = state.cardPlay.flights.filter(
+        (f) => !action.payload.keys.includes(f.key)
+      );
+      state.cardPlay = flights.length ? { ...state.cardPlay, flights } : null;
     },
     landDeckPut: (
       state,
@@ -1522,6 +1541,7 @@ export const {
   setArsenalFlip,
   setArsenalDestroy,
   landArsenalFromDeck,
+  landCardPlay,
   landDeckPut,
   landHandDraw,
   landHeroFlip,

@@ -5,6 +5,7 @@ import { apiSlice, rtkQueryErrorToaster } from '../features/api/apiSlice';
 import authReducer from 'features/auth/authSlice';
 import optionReducer from 'features/options/optionsSlice';
 import { deckPutSnapshot } from 'features/game/deckPutSources';
+import { cardPlaySnapshot } from 'features/game/cardPlaySources';
 
 export const store = configureStore({
   reducer: {
@@ -16,6 +17,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat([
       deckPutSnapshot,
+      cardPlaySnapshot,
       rtkQueryErrorToaster,
       apiSlice.middleware
     ])
@@ -34,6 +36,7 @@ export const setupStore = (preloadedState?: PreloadedState<RootState>) => {
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware().concat([
         deckPutSnapshot,
+        cardPlaySnapshot,
         rtkQueryErrorToaster,
         apiSlice.middleware
       ]),

@@ -87,6 +87,27 @@ export default function ActiveLayersZone() {
     [staticCards, playerID]
   );
 
+  // Layers whose card is still flying in from where it was played: kept
+  // invisible (but laid out, so the flight can measure them) until it lands.
+  const flyingLayerUIDs = useAppSelector(
+    (state: RootState) =>
+      state.game.cardPlay?.flights
+        .filter((f) => f.dest === 'STACK')
+        .map((f) => f.targetUID)
+        .join(' ') ?? ''
+  );
+  const layerAnchor = (cards: Card[]) => {
+    const uids = cards.flatMap((c) => (c.layerUID ? [c.layerUID] : []));
+    const flying = new Set(flyingLayerUIDs.split(' '));
+    return {
+      'data-layer-uids': uids.join(' ') || undefined,
+      style:
+        uids.length > 0 && uids.every((uid) => flying.has(uid))
+          ? ({ visibility: 'hidden' } as React.CSSProperties)
+          : undefined
+    };
+  };
+
   const yOffsetMV = useMotionValue(
     parseFloat(localStorage.getItem(STORAGE_KEY_Y) ?? '') || 0
   );
@@ -286,7 +307,11 @@ export default function ActiveLayersZone() {
               {cardGroups.map((group, groupIx) => {
                 if (group.cards.length > GROUPING_THRESHOLD) {
                   return (
-                    <div key={groupIx} className={styles.groupedCardWrapper}>
+                    <div
+                      key={groupIx}
+                      className={styles.groupedCardWrapper}
+                      {...layerAnchor(group.cards)}
+                    >
                       <CardDisplay
                         card={group.cards[0]}
                         isPlayer={group.isPlayer}
@@ -302,12 +327,17 @@ export default function ActiveLayersZone() {
                   );
                 }
                 return group.cards.map((card, cardIx) => (
-                  <CardDisplay
-                    card={card}
+                  <div
                     key={`${groupIx}-${cardIx}`}
-                    isPlayer={group.isPlayer}
-                    disableTilt
-                  />
+                    className={styles.layerSlot}
+                    {...layerAnchor([card])}
+                  >
+                    <CardDisplay
+                      card={card}
+                      isPlayer={group.isPlayer}
+                      disableTilt
+                    />
+                  </div>
                 ));
               })}
               <ReorderLayers cards={reorderableCards ?? []} />

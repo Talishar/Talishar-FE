@@ -22,6 +22,7 @@ export const GraveyardZone = React.memo((prop: Displayrow) => {
       zoneName="Graveyard"
       styles={styles}
       zoneClassName={styles.graveyardZone}
+      animAnchor="graveyard"
     />
   );
 });

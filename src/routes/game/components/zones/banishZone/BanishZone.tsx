@@ -22,6 +22,7 @@ export const BanishZone = React.memo((prop: Displayrow) => {
       zoneName="Banish Zone"
       styles={styles}
       zoneClassName={styles.banishZone}
+      animAnchor="banish"
     />
   );
 });

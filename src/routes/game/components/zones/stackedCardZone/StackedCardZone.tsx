@@ -4,6 +4,7 @@ import { RootState } from 'app/Store';
 import { setCardListFocus, clearCardListFocus } from 'features/game/GameSlice';
 import { Card } from 'features/Card';
 import CardDisplay from '../../elements/cardDisplay/CardDisplay';
+import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 import {
   useAlwaysShowCounters,
   useStackedZoneGeometry
@@ -16,6 +17,8 @@ interface StackedCardZoneProps {
   zoneName: string;
   styles: Record<string, string>;
   zoneClassName: string;
+  // data-anim-anchor name, so animations can find this zone on screen
+  animAnchor?: string;
 }
 
 export const StackedCardZone = ({
@@ -24,9 +27,14 @@ export const StackedCardZone = ({
   emptyLabel,
   zoneName,
   styles,
-  zoneClassName
+  zoneClassName,
+  animAnchor
 }: StackedCardZoneProps) => {
   const dispatch = useAppDispatch();
+  const zonePlayerID = useZonePlayerID(!!isPlayer);
+  const anchorProps = animAnchor
+    ? { 'data-anim-anchor': animAnchor, 'data-player': zonePlayerID }
+    : {};
   const alwaysShowCounters = useAlwaysShowCounters();
 
   const cardListFocus = useAppSelector(
@@ -43,7 +51,11 @@ export const StackedCardZone = ({
   );
 
   if (cards === undefined || cards.length === 0) {
-    return <div className={zoneClassName}>{emptyLabel}</div>;
+    return (
+      <div className={zoneClassName} {...anchorProps}>
+        {emptyLabel}
+      </div>
+    );
   }
 
   const zoneDisplay = () => {
@@ -65,7 +77,7 @@ export const StackedCardZone = ({
   }
 
   return (
-    <div className={zoneClassName} onClick={zoneDisplay}>
+    <div className={zoneClassName} onClick={zoneDisplay} {...anchorProps}>
       <div className={styles.zoneStack}>
         {/* Render background layers for 3D effect - only on desktop */}
         {!isMobileOrTablet &&
