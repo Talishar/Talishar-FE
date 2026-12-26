@@ -23,6 +23,8 @@ import { MdArrowBack, MdArrowForward, MdClose } from 'react-icons/md';
 import { useAppSelector } from 'app/Hooks';
 import type { RootState } from 'app/Store';
 import { DISABLE_ALT_ARTS } from 'features/options/constants';
+import { useMediaQuery } from 'hooks/useMediaQuery';
+import { AttackEffectsPanel } from '../attackEffects/AttackEffects';
 
 const popUpGap = 130;
 const viewportPadding = 12;
@@ -215,6 +217,9 @@ export default function CardPortal() {
   const hoverImageSize = Number(useCookieString('hoverImageSize')) || 1;
   const { getLanguage } = useLanguageSelector();
   const [windowWidth, windowHeight] = useWindowDimensions();
+  const canShowEffects = useMediaQuery(
+    '(hover: hover) and (orientation: landscape)'
+  );
   const originalHeroCardNumber = useAppSelector((state: RootState) =>
     popup?.isOpponent
       ? state.game.gameInfo.opponentHeroCardNumber
@@ -376,10 +381,15 @@ export default function CardPortal() {
     }
   }
 
+  const effectsLink = canShowEffects ? popup.effectsLink : undefined;
+
   return createPortal(
     <div
       ref={containerRef}
-      className={styles.popUpContainer}
+      className={classNames(styles.popUpContainer, {
+        [styles.withEffects]: effectsLink !== undefined,
+        [styles.effectsOnLeft]: popUpStyle.right !== undefined
+      })}
       style={{ ...popUpStyle, translate: `${nudge.x}px ${nudge.y}px` }}
     >
       {isDFC && (
@@ -398,6 +408,9 @@ export default function CardPortal() {
         isMeld={isMeld}
         cardNumber={cardNumber}
       />
+      {effectsLink !== undefined && (
+        <AttackEffectsPanel linkIndex={effectsLink} />
+      )}
     </div>,
     document.body
   );

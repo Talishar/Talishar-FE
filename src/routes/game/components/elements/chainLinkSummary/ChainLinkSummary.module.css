@@ -10,21 +10,6 @@
   justify-content: center;
 }
 
-.previewOutside {
-  position: fixed;
-  inset: 0;
-  z-index: 950;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.previewOutside .cardListBox {
-  width: clamp(280px, 30vw, 360px);
-  max-height: min(68vh, 540px);
-}
-
 .allLinksBox {
   width: min(94vw, 1320px);
   max-height: min(86vh, 720px);
@@ -162,10 +147,6 @@
   .allLinksGrid .emptyRow {
     padding: 3px 5px;
     font-size: 0.72rem;
-  }
-
-  .previewOutside {
-    display: none;
   }
 }
 

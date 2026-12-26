@@ -1087,7 +1087,7 @@ export const gameSlice = createSlice({
       state,
       action: PayloadAction<{
         chainLink?: number;
-        view?: 'dialog' | 'preview' | 'all';
+        view?: 'dialog' | 'sheet' | 'all';
       }>
     ) => {
       state.chainLinkSummary = {

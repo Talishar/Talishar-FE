@@ -95,6 +95,7 @@ export interface CardProp {
   disableTilt?: boolean;
   playable?: boolean; // hover lift and chartreuse glow regardless of border color
   previewYOffset?: number;
+  effectsLink?: number;
   gemStackIDs?: string[]; // every identical permanent in this stack, so the gem toggles all of them
   linkKeys?: string[]; // every object in this stack that a prompt or the stack can point at
   children?: React.ReactNode;
@@ -113,6 +114,7 @@ export const CardDisplay = (prop: CardProp) => {
     disableTilt,
     playable,
     previewYOffset,
+    effectsLink,
     containerClassName,
     gemStackIDs,
     linkKeys,
@@ -238,6 +240,7 @@ export const CardDisplay = (prop: CardProp) => {
       isOpponent={isOpponentCard}
       disableTilt={disableTilt}
       previewYOffset={previewYOffset}
+      effectsLink={effectsLink}
     >
       {subCardsToShow.map((_, reverseIx) => {
         const ix = subCardsToShow.length - reverseIx - 1;

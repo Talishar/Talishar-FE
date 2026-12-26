@@ -1,0 +1,277 @@
+.panel,
+.sheet {
+  box-sizing: border-box;
+  background: var(--near-black, #0d0d0f);
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.14));
+  color: var(--theme-text, #f4eded);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.panel {
+  flex: none;
+  align-self: center;
+  width: 320px;
+  padding: 10px 14px 12px;
+  border-radius: 10px;
+  box-shadow: 0 14px 44px rgb(0 0 0 / 75%);
+}
+
+.panel:has(.status) {
+  display: none;
+}
+
+.status {
+  min-height: 24px;
+  color: var(--theme-text-secondary, #e0e0e0);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  background: rgb(0 0 0 / 25%);
+}
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 57dvh;
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-width: 1px 0 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 70%);
+  animation: slideUp 0.18s ease-out;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin-bottom: 6px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--theme-border-light, rgb(255 255 255 / 10%));
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sheet .header {
+  padding-right: 34px;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--white);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.total img {
+  width: 20px;
+  height: 20px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.art {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+}
+
+.smoothArt {
+  position: relative;
+  overflow: hidden;
+}
+
+.smoothArt img,
+.smoothArt canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.smoothArt img {
+  opacity: 0;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bone {
+  display: block;
+  border-radius: 4px;
+  background: rgba(var(--theme-on-surface-rgb), 0.1);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.boneTotal {
+  width: 46px;
+  height: 20px;
+}
+
+.boneName {
+  width: 65%;
+  height: 12px;
+}
+
+.row:nth-child(odd) .boneName {
+  width: 45%;
+}
+
+.boneValue {
+  flex: none;
+  width: 24px;
+  height: 12px;
+}
+
+.keyword {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.2));
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.value {
+  flex: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.positive {
+  color: #7fae87;
+}
+
+.negative {
+  color: #dc3545;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 7px 0 0;
+  border: 0;
+  border-top: 1px solid var(--theme-border-light, rgb(255 255 255 / 10%));
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+button.result {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.damage {
+  display: flex;
+  align-items: center;
+  color: var(--theme-primary, #d4af37);
+}
+
+.damage svg {
+  width: 20px;
+  height: 20px;
+}
+
+.close.close {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (orientation: landscape) {
+  .sheet {
+    top: 0;
+    left: auto;
+    width: calc(300px + env(safe-area-inset-right));
+    max-height: none;
+    padding: 10px calc(16px + env(safe-area-inset-right)) 8px 16px;
+    border-width: 0 0 0 1px;
+    border-radius: 16px 0 0 16px;
+    box-shadow: -10px 0 40px rgb(0 0 0 / 70%);
+    animation-name: slideIn;
+  }
+
+  .sheet .close {
+    right: calc(4px + env(safe-area-inset-right));
+  }
+
+  .sheet .row {
+    padding: 1px 0;
+  }
+
+  .sheet .art {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone,
+  .sheet {
+    animation: none;
+  }
+}

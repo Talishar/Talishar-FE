@@ -180,6 +180,17 @@
       "TRAPDOOR": "落とし戸"
     }
   },
+  "ATTACK_EFFECTS": {
+    "BASE": "基本 {{value}}",
+    "BLOCKED": "{{total}} − {{amount}} ブロック",
+    "DAMAGE": "{{damage}} ダメージ",
+    "DOMINATE": "Dominate",
+    "GO_AGAIN": "Go again",
+    "ON_HIT": "ヒット時",
+    "OVERPOWER": "Overpower",
+    "POWER": "パワー",
+    "PREVENTED": "{{total}} − {{amount}} 軽減"
+  },
   "CHAIN_LINK_SUMMARY": {
     "ATTACK": "攻撃",
     "ATTACK_MODIFIERS": "攻撃修正",
@@ -1584,6 +1595,10 @@
   "PERMANENTS_ZONE": {
     "SCROLL_LEFT": "パーマネントを左にスクロール",
     "SCROLL_RIGHT": "パーマネントを右にスクロール"
+  },
+  "PITCH_DISPLAY": {
+    "CHI": "Chi",
+    "RESOURCES": "リソース"
   },
   "PLAY": {
     "ADVANCE_REPLAY": "リプレイを進める"

@@ -180,6 +180,17 @@
       "TRAPDOOR": "暗门"
     }
   },
+  "ATTACK_EFFECTS": {
+    "BASE": "基础 {{value}}",
+    "BLOCKED": "{{total}} − {{amount}} 格挡",
+    "DAMAGE": "{{damage}} 伤害",
+    "DOMINATE": "Dominate",
+    "GO_AGAIN": "Go again",
+    "ON_HIT": "命中时",
+    "OVERPOWER": "Overpower",
+    "POWER": "攻击力",
+    "PREVENTED": "{{total}} − {{amount}} 防止"
+  },
   "CHAIN_LINK_SUMMARY": {
     "ATTACK": "攻击",
     "ATTACK_MODIFIERS": "攻击修正",
@@ -1584,6 +1595,10 @@
   "PERMANENTS_ZONE": {
     "SCROLL_LEFT": "向左滚动永久物",
     "SCROLL_RIGHT": "向右滚动永久物"
+  },
+  "PITCH_DISPLAY": {
+    "CHI": "Chi",
+    "RESOURCES": "资源"
   },
   "PLAY": {
     "ADVANCE_REPLAY": "推进回放"

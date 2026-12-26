@@ -419,6 +419,7 @@ export default function ParseGameState(input: any) {
       const chainLink: CombatChainLink = {
         didItHit: chainLinkObj.result === 'hit' ? true : false,
         isDraconic: chainLinkObj.isDraconic,
+        attackingCard: ParseCard(chainLinkObj.attackingCard),
         index: ix
       };
       ix++;

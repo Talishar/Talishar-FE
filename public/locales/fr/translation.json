@@ -187,6 +187,17 @@
       "TRAPDOOR": "Trappe"
     }
   },
+  "ATTACK_EFFECTS": {
+    "BASE": "{{value}} de base",
+    "BLOCKED": "{{total}} − {{amount}} bloqués",
+    "DAMAGE": "{{damage}} de dégâts",
+    "DOMINATE": "Dominate",
+    "GO_AGAIN": "Go again",
+    "ON_HIT": "Si touche",
+    "OVERPOWER": "Overpower",
+    "POWER": "Puissance",
+    "PREVENTED": "{{total}} − {{amount}} prévenus"
+  },
   "CHAIN_LINK_SUMMARY": {
     "ATTACK": "Attaque",
     "ATTACK_MODIFIERS": "Modificateurs d'attaque",
@@ -1619,6 +1630,10 @@
   "PERMANENTS_ZONE": {
     "SCROLL_LEFT": "Faire défiler les permanents vers la gauche",
     "SCROLL_RIGHT": "Faire défiler les permanents vers la droite"
+  },
+  "PITCH_DISPLAY": {
+    "CHI": "Chi",
+    "RESOURCES": "Ressources"
   },
   "PLAY": {
     "ADVANCE_REPLAY": "Relecture avancée"

@@ -38,7 +38,7 @@ export default function usePlayerPresenceReporter() {
 
   const presence = useMemo<PlayerPresence | null>(() => {
     if (!showModals) return null;
-    if (chainLinkSummary?.show && chainLinkSummary.view !== 'preview') {
+    if (chainLinkSummary?.show) {
       return { type: 'combat-summary' };
     }
     if (cardList?.active) {
@@ -55,7 +55,6 @@ export default function usePlayerPresenceReporter() {
     cardList?.active,
     cardList?.name,
     chainLinkSummary?.show,
-    chainLinkSummary?.view,
     optionsMenu?.active,
     playerInputPopUp?.active,
     showModals

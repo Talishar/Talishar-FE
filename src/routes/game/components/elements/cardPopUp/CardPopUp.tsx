@@ -172,6 +172,7 @@ type CardPopUpProps = {
   onTouchPreview?: () => void;
   previewOnRightClick?: boolean;
   previewOwner?: string;
+  effectsLink?: number;
 };
 
 export default function CardPopUp({
@@ -191,7 +192,8 @@ export default function CardPopUp({
   disableHoverPreview = false,
   onTouchPreview,
   previewOnRightClick = false,
-  previewOwner
+  previewOwner,
+  effectsLink
 }: CardPopUpProps) {
   const ref = useRef<HTMLDivElement>(null);
   const disableCardTilt = useCookieString('disableCardTilt');
@@ -284,7 +286,8 @@ export default function CardPopUp({
       yCoord,
       isOpponent,
       presentation,
-      owner: instanceId
+      owner: instanceId,
+      effectsLink
     });
   };
 

@@ -8,6 +8,19 @@
   height: calc(55vh * var(--hover-img-scale));
 }
 
+.withEffects {
+  display: flex;
+}
+
+.withEffects.effectsOnLeft {
+  flex-direction: row-reverse;
+}
+
+.withEffects .popUp:not(.meldWrap) {
+  box-sizing: content-box;
+  max-width: calc(50vh * var(--hover-img-scale) * 0.7166);
+}
+
 .popUp {
   padding: 1vh;
   display: flex;

@@ -146,7 +146,7 @@ export default interface GameState {
   chainLinkSummary?: {
     show?: boolean;
     index?: number;
-    view?: 'dialog' | 'preview' | 'all';
+    view?: 'dialog' | 'sheet' | 'all';
   };
   canPassPhase?: boolean;
   events?: {

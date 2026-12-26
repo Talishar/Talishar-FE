@@ -11,6 +11,7 @@ import attackSymbol from '../../../../../img/symbols/symbol-attack.png';
 import { useGetPopUpContentQuery } from 'features/api/apiSlice';
 import GameStaticInfo from 'features/GameStaticInfo';
 import { Effect } from '../effects/Effects';
+import { AttackEffectsSheet } from '../attackEffects/AttackEffects';
 import { Card } from 'features/Card';
 import CombatChainLink from 'features/CombatChainLink';
 import useShortcut from 'hooks/useShortcut';
@@ -74,15 +75,6 @@ export const ChainLinkSummaryContainer = React.memo(
       }
     }, [chainLinkSummary?.show, sourceMissing, dispatch]);
 
-    useEffect(() => {
-      if (!chainLinkSummary?.show || chainLinkSummary.view !== 'preview') {
-        return;
-      }
-      const closePreview = () => dispatch(hideChainLinkSummary());
-      window.addEventListener('pointerdown', closePreview);
-      return () => window.removeEventListener('pointerdown', closePreview);
-    }, [chainLinkSummary?.show, chainLinkSummary?.view, dispatch]);
-
     // if the game is over display the end game stats screen
     useEffect(() => {
       if (!!turnPhase && turnPhase === 'OVER') {
@@ -132,15 +124,16 @@ export const ChainLinkSummaryContainer = React.memo(
           </div>
         </div>
       );
+    } else if (chainLinkSummary?.show && chainLinkSummary.view === 'sheet') {
+      chainLinkContent = (
+        <AttackEffectsSheet linkIndex={chainLinkSummary.index ?? -1} />
+      );
     } else if (chainLinkSummary?.show) {
       chainLinkContent = (
         <div>
           <ChainLinkSummary
             {...props}
             chainLinkIndex={chainLinkSummary.index}
-            presentation={
-              chainLinkSummary.view === 'preview' ? 'preview' : 'dialog'
-            }
           />
         </div>
       );
@@ -164,7 +157,7 @@ export const ChainLinkSummaryContainer = React.memo(
 interface ChainLinkSummaryProps extends GameStaticInfo {
   chainLinkIndex?: number;
   lastUpdate?: number;
-  presentation?: 'dialog' | 'preview' | 'inline';
+  presentation?: 'dialog' | 'inline';
 }
 
 interface ChainLinkCard {
@@ -482,12 +475,7 @@ const ChainLinkSummary = ({
 
   if (presentation === 'inline') return summary;
   return (
-    <div
-      className={
-        presentation === 'preview' ? styles.previewOutside : styles.emptyOutside
-      }
-      onClick={presentation === 'dialog' ? closeCardList : undefined}
-    >
+    <div className={styles.emptyOutside} onClick={closeCardList}>
       {summary}
     </div>
   );
