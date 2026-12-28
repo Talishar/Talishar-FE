@@ -123,6 +123,13 @@
       'legs . . . arsenal arsenal . zonecounts banish';
   }
 
+  .mirrored {
+    grid-template-areas:
+      'graveyard permanents permanents permanents permanents permanents permanents permanents head'
+      'deck pitch . weaponl hero weaponr . arms chest'
+      'banish . . . arsenal arsenal . zonecounts legs';
+  }
+
   .playerBoard > * {
     min-width: 0;
     max-width: 100%;
