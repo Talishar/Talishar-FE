@@ -59,7 +59,7 @@
   position: relative;
   flex: none;
   max-height: 57dvh;
-  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  padding: 0 16px max(14px, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   border-width: 1px 0 0;
@@ -81,7 +81,16 @@
 }
 
 .sheet .header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding-top: 10px;
   padding-right: 34px;
+  background: var(--near-black, #0d0d0f);
+}
+
+.sheet .status {
+  padding: 10px 34px 0 0;
 }
 
 .total {
@@ -223,13 +232,13 @@ button.result {
 }
 
 .close.close {
-  position: absolute;
+  position: sticky;
   top: 0;
-  right: 4px;
+  z-index: 4;
   display: grid;
   width: 44px;
   height: 44px;
-  margin: 0;
+  margin: 0 -12px -44px auto;
   padding: 0;
   place-items: center;
   border: 0;
@@ -244,6 +253,15 @@ button.result {
   height: 22px;
 }
 
+.card + .sheet .row {
+  padding: 1px 0;
+}
+
+.card + .sheet .art {
+  width: 40px;
+  height: 40px;
+}
+
 @media (orientation: landscape) {
   .backdrop {
     flex-direction: row;
@@ -252,15 +270,11 @@ button.result {
   .sheet {
     width: calc(300px + env(safe-area-inset-right));
     max-height: none;
-    padding: 10px calc(16px + env(safe-area-inset-right)) 8px 16px;
+    padding: 0 calc(16px + env(safe-area-inset-right)) 8px 16px;
     border-width: 0 0 0 1px;
     border-radius: 16px 0 0 16px;
     box-shadow: -10px 0 40px rgb(0 0 0 / 70%);
     animation-name: slideIn;
-  }
-
-  .sheet .close {
-    right: calc(4px + env(safe-area-inset-right));
   }
 
   .sheet .row {
