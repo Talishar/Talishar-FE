@@ -193,9 +193,6 @@ export const CardDisplay = (prop: CardProp) => {
   });
 
   function onClick() {
-    if (preventUseOnClick) {
-      return;
-    }
     if (card === undefined) {
       return;
     }
@@ -234,7 +231,7 @@ export const CardDisplay = (prop: CardProp) => {
     <CardPopUp
       cardNumber={card.cardNumber}
       containerClass={cardStyle}
-      onClick={onClick}
+      onClick={preventUseOnClick ? undefined : onClick}
       onHoverStart={handleHoverStart}
       onHoverEnd={handleHoverEnd}
       isOpponent={isOpponentCard}

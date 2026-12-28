@@ -24,7 +24,10 @@ import { useAppSelector } from 'app/Hooks';
 import type { RootState } from 'app/Store';
 import { DISABLE_ALT_ARTS } from 'features/options/constants';
 import { useMediaQuery } from 'hooks/useMediaQuery';
-import { AttackEffectsPanel } from '../attackEffects/AttackEffects';
+import {
+  AttackEffectsPanel,
+  AttackEffectsSheet
+} from '../attackEffects/AttackEffects';
 
 const popUpGap = 130;
 const viewportPadding = 12;
@@ -129,7 +132,8 @@ function MobileCardPreview({
   cardNumber,
   dfcCardNumber,
   isOpponent,
-  isMeld
+  isMeld,
+  effectsLink
 }: {
   src: string;
   dfcSrc?: string;
@@ -137,6 +141,7 @@ function MobileCardPreview({
   dfcCardNumber?: string;
   isOpponent?: boolean;
   isMeld: boolean;
+  effectsLink?: number;
 }) {
   const { t } = useTranslation();
   const [showOtherFace, setShowOtherFace] = useState(false);
@@ -145,6 +150,47 @@ function MobileCardPreview({
   const otherSrc = showOtherFace ? src : dfcSrc;
   const activeCardNumber =
     showOtherFace && dfcCardNumber ? dfcCardNumber : cardNumber;
+  const faceButton = isDFC ? (
+    <button
+      type="button"
+      className={styles.mobileFaceButton}
+      onClick={() => setShowOtherFace((previous) => !previous)}
+      aria-label={t('CARD_PORTAL.SHOW_OTHER_FACE')}
+    >
+      {showOtherFace ? (
+        <MdArrowBack aria-hidden="true" />
+      ) : (
+        <MdArrowForward aria-hidden="true" />
+      )}
+      <span>{t('CARD_PORTAL.SHOW_OTHER_FACE')}</span>
+      <span className={styles.mobileFaceCount}>
+        {showOtherFace ? '2 / 2' : '1 / 2'}
+      </span>
+    </button>
+  ) : null;
+
+  if (effectsLink !== undefined) {
+    return (
+      <AttackEffectsSheet
+        linkIndex={effectsLink}
+        onClose={() => clearCardPreview()}
+        card={
+          <>
+            <CardDetails
+              key={activeSrc}
+              src={activeSrc}
+              containerClass={styles.sheetCard}
+              isOpponent={isOpponent}
+              cardNumber={activeCardNumber}
+              showKeywords={false}
+            />
+            {faceButton}
+          </>
+        }
+        notes={<CardKeywordStrip cardNumber={activeCardNumber} />}
+      />
+    );
+  }
 
   return (
     <div
@@ -188,24 +234,7 @@ function MobileCardPreview({
             showKeywords={false}
           />
         </div>
-        {isDFC && (
-          <button
-            type="button"
-            className={styles.mobileFaceButton}
-            onClick={() => setShowOtherFace((previous) => !previous)}
-            aria-label={t('CARD_PORTAL.SHOW_OTHER_FACE')}
-          >
-            {showOtherFace ? (
-              <MdArrowBack aria-hidden="true" />
-            ) : (
-              <MdArrowForward aria-hidden="true" />
-            )}
-            <span>{t('CARD_PORTAL.SHOW_OTHER_FACE')}</span>
-            <span className={styles.mobileFaceCount}>
-              {showOtherFace ? '2 / 2' : '1 / 2'}
-            </span>
-          </button>
-        )}
+        {faceButton}
         <CardKeywordStrip cardNumber={activeCardNumber} />
       </div>
     </div>
@@ -330,6 +359,7 @@ export default function CardPortal() {
         )}
         isOpponent={popup.isOpponent}
         isMeld={isMeld}
+        effectsLink={popup.effectsLink}
       />,
       document.body
     );

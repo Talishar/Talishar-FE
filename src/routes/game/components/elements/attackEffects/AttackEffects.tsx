@@ -1,4 +1,4 @@
-import { SyntheticEvent, useRef } from 'react';
+import { ReactNode, SyntheticEvent, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -8,11 +8,7 @@ import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { DEFAULT_SHORTCUTS } from 'appConstants';
 import { useGetPopUpContentQuery } from 'features/api/apiSlice';
-import {
-  getGameInfo,
-  hideChainLinkSummary,
-  showChainLinkSummary
-} from 'features/game/GameSlice';
+import { getGameInfo, showChainLinkSummary } from 'features/game/GameSlice';
 import useShortcut from 'hooks/useShortcut';
 import { generateCroppedImageUrl } from 'utils/cropImages';
 import attackSymbol from '../../../../../img/symbols/symbol-attack.png';
@@ -284,14 +280,31 @@ export const AttackEffectsPanel = ({ linkIndex }: { linkIndex: number }) => (
   </div>
 );
 
-export const AttackEffectsSheet = ({ linkIndex }: { linkIndex: number }) => {
+export const AttackEffectsSheet = ({
+  linkIndex,
+  onClose,
+  card,
+  notes
+}: {
+  linkIndex: number;
+  onClose: () => void;
+  card?: ReactNode;
+  notes?: ReactNode;
+}) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const close = () => dispatch(hideChainLinkSummary());
-  useShortcut(DEFAULT_SHORTCUTS.CLOSE_WINDOW, close);
+  useShortcut(DEFAULT_SHORTCUTS.CLOSE_WINDOW, onClose);
 
   return createPortal(
-    <div className={styles.backdrop} onClick={close}>
+    <div className={styles.backdrop} onClick={onClose}>
+      {card && (
+        <div
+          className={styles.card}
+          onClick={(event) => event.stopPropagation()}
+        >
+          {card}
+        </div>
+      )}
       <div
         className={styles.sheet}
         role="dialog"
@@ -301,7 +314,7 @@ export const AttackEffectsSheet = ({ linkIndex }: { linkIndex: number }) => {
         <button
           type="button"
           className={styles.close}
-          onClick={close}
+          onClick={onClose}
           aria-label={t('PLAYER_INPUT.CLOSE_POPUP')}
         >
           <MdClose aria-hidden="true" />
@@ -315,6 +328,7 @@ export const AttackEffectsSheet = ({ linkIndex }: { linkIndex: number }) => {
             )
           }
         />
+        {notes}
       </div>
     </div>,
     document.body

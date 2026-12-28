@@ -566,7 +566,7 @@
   font-size: 1.75em;
   padding: 2px;
   margin: 0.1em;
-  pointer-events: auto;
+  pointer-events: var(--chain-icon-pointer-events, auto);
   user-select: none;
   cursor: default;
 }

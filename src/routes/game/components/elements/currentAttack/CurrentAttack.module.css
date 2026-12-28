@@ -102,6 +102,12 @@
   }
 }
 
+@media not all and (hover: hover) {
+  .tapOpensEffects {
+    --chain-icon-pointer-events: none;
+  }
+}
+
 .defDiv {
   display: flex;
   flex-direction: row;

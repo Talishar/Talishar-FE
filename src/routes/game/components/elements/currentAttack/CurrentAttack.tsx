@@ -1,6 +1,7 @@
 import { RootState } from 'app/Store';
 import { useTranslation } from 'react-i18next';
 import { BiTargetLock } from 'react-icons/bi';
+import classNames from 'classnames';
 import styles from './CurrentAttack.module.css';
 import attackSymbol from '../../../../../img/symbols/symbol-attack.png';
 import defSymbol from '../../../../../img/symbols/symbol-defense.png';
@@ -85,11 +86,17 @@ export default function CurrentAttack() {
           </div>
         ) : null}
       </div>
-      <div className={styles.attack}>
+      <div
+        className={classNames(styles.attack, {
+          [styles.tapOpensEffects]: !attCard.action
+        })}
+      >
         <CardDisplay
+          key={attCard.cardNumber}
           card={attCard}
           activeCombatChain={activeCombatChain}
           isPlayer={isPlayer}
+          preventUseOnClick={!attCard.action}
           effectsLink={-1}
         />
       </div>

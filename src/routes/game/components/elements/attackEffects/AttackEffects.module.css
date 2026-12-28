@@ -30,14 +30,34 @@
   position: fixed;
   inset: 0;
   z-index: 11000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   background: rgb(0 0 0 / 25%);
 }
 
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: max(12px, env(safe-area-inset-top)) 12px 12px
+    max(12px, env(safe-area-inset-left));
+  container-type: size;
+  pointer-events: none;
+}
+
+.card > * {
+  pointer-events: auto;
+}
+
 .sheet {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  position: relative;
+  flex: none;
   max-height: 57dvh;
   padding: 10px 16px max(14px, env(safe-area-inset-bottom));
   overflow-y: auto;
@@ -225,9 +245,11 @@ button.result {
 }
 
 @media (orientation: landscape) {
+  .backdrop {
+    flex-direction: row;
+  }
+
   .sheet {
-    top: 0;
-    left: auto;
     width: calc(300px + env(safe-area-inset-right));
     max-height: none;
     padding: 10px calc(16px + env(safe-area-inset-right)) 8px 16px;
