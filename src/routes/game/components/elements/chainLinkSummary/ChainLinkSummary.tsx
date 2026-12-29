@@ -126,7 +126,10 @@ export const ChainLinkSummaryContainer = React.memo(
       );
     } else if (chainLinkSummary?.show && chainLinkSummary.view === 'sheet') {
       chainLinkContent = (
-        <AttackEffectsSheet linkIndex={chainLinkSummary.index ?? -1} />
+        <AttackEffectsSheet
+          linkIndex={chainLinkSummary.index ?? -1}
+          onClose={() => dispatch(hideChainLinkSummary())}
+        />
       );
     } else if (chainLinkSummary?.show) {
       chainLinkContent = (

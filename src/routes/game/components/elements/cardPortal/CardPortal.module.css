@@ -247,6 +247,23 @@
   font-size: 0.8rem;
 }
 
+.sheetCard .img {
+  width: auto;
+  height: auto;
+  max-width: 100cqw;
+  max-height: 100cqh;
+}
+
+.sheetCard:has(+ .mobileFaceButton) .img {
+  max-height: calc(100cqh - 58px);
+}
+
+.sheetCard + .mobileFaceButton {
+  width: auto;
+  margin-bottom: 0;
+  background: var(--near-black, #0d0d0f);
+}
+
 .mobileDialog .meldWrap {
   --meld-h: min(calc(70 * var(--app-vh) - 48px), calc((100vw - 60px) * 0.7166));
 }
