@@ -41,6 +41,7 @@ import { parseDeckPut, deckPutKey } from './deckPut';
 import { parseHandDraw, handDrawKey } from './handDraw';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
 import { parseRiptideSpikes, riptideSpikesKey } from './riptideSpikes';
+import { parseScabskinRoll, scabskinRollKey } from './scabskinRoll';
 import { parseSharpen, sharpenKey } from './sharpen';
 import { orderAnimQueue, type AnimQueueEntry } from './animQueue';
 
@@ -624,6 +625,18 @@ function mergeReceivedGameState(
     if (state.riptideSpikes)
       started.push({ slot: 'riptideSpikes', id: state.riptideSpikes.id });
   }
+  const rollKey = scabskinRollKey(payload);
+  if (rollKey === undefined) {
+    state.scabskinRollKey = undefined;
+  } else if (rollKey !== prevGame.scabskinRollKey) {
+    state.scabskinRoll = parseScabskinRoll(
+      payload,
+      prevGame.scabskinRoll?.id ?? 0
+    );
+    state.scabskinRollKey = rollKey;
+    if (state.scabskinRoll)
+      started.push({ slot: 'scabskinRoll', id: state.scabskinRoll.id });
+  }
   const sharpKey = sharpenKey(payload);
   if (sharpKey === undefined) {
     state.sharpenKey = undefined;
@@ -960,6 +973,8 @@ export const gameSlice = createSlice({
         state.heroFlipKey = undefined;
         state.riptideSpikes = null;
         state.riptideSpikesKey = undefined;
+        state.scabskinRoll = null;
+        state.scabskinRollKey = undefined;
         state.sharpen = null;
         state.sharpenKey = undefined;
         state.animQueue = undefined;
@@ -1242,6 +1257,10 @@ export const gameSlice = createSlice({
     landRiptideSpikes: (state, action: PayloadAction<{ id: number }>) => {
       if (state.riptideSpikes?.id === action.payload.id)
         state.riptideSpikes = null;
+    },
+    landScabskinRoll: (state, action: PayloadAction<{ id: number }>) => {
+      if (state.scabskinRoll?.id === action.payload.id)
+        state.scabskinRoll = null;
     },
     landSharpen: (state, action: PayloadAction<{ id: number }>) => {
       if (state.sharpen?.id === action.payload.id) state.sharpen = null;
@@ -1526,6 +1545,7 @@ export const {
   landHandDraw,
   landHeroFlip,
   landRiptideSpikes,
+  landScabskinRoll,
   landSharpen,
   setEquipDestroy,
   clearEquipDestroy,

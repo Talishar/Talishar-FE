@@ -8,7 +8,8 @@ import StackCount from '../../elements/stackCount/StackCount';
 import ValueChip from '../../elements/valueChip/ValueChip';
 import {
   EquipDestroySlot,
-  useEquipDestroy
+  useEquipDestroy,
+  useZonePlayerID
 } from '../../elements/destroyAnimation/useEquipDestroy';
 import styles from './EquipZone.module.css';
 import { useTranslation } from 'react-i18next';
@@ -28,11 +29,17 @@ export const EquipZone = React.memo(
         : state.game.playerTwo[`${slot}Eq`]
     );
     const destroy = useEquipDestroy(slot, isPlayer);
+    const zonePlayerID = useZonePlayerID(!!isPlayer);
 
     const subcardCount = cardToDisplay?.subcards?.length ?? 0;
 
     return (
-      <div className={zoneClassName}>
+      <div
+        className={zoneClassName}
+        data-anim-anchor="equipment"
+        data-player={zonePlayerID}
+        data-slot={slot}
+      >
         {cardToDisplay === undefined ? (
           t(`ZONES.${slot.toUpperCase()}`)
         ) : (

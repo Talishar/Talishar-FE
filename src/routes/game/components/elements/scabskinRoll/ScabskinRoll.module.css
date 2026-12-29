@@ -1,0 +1,55 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+
+.panel {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  padding: 0.3em;
+  background: var(--near-black, #0d0d0f);
+  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.14));
+  border-radius: 10px;
+  color: var(--white);
+  opacity: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.55em;
+}
+
+.faces {
+  display: flex;
+  gap: 0.25em;
+}
+
+.faces svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.value {
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  opacity: 0.28;
+}
+
+.none {
+  color: #ff4444;
+}
+
+.gain {
+  color: #44ff44;
+}

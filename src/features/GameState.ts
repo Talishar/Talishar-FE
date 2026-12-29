@@ -12,6 +12,7 @@ import type { DeckPut } from './game/deckPut';
 import type { HandDraw } from './game/handDraw';
 import type { HeroFlip } from './game/heroFlip';
 import type { RiptideSpikes } from './game/riptideSpikes';
+import type { ScabskinRoll } from './game/scabskinRoll';
 import type { Sharpen } from './game/sharpen';
 
 export type ResultPending = {
@@ -194,6 +195,8 @@ export default interface GameState {
   heroFlipKey?: string;
   riptideSpikes?: RiptideSpikes | null;
   riptideSpikesKey?: string;
+  scabskinRoll?: ScabskinRoll | null;
+  scabskinRollKey?: string;
   sharpen?: Sharpen | null;
   sharpenKey?: string;
   animQueue?: AnimQueueEntry[];
