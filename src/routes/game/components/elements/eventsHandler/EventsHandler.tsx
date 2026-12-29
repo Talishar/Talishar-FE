@@ -104,7 +104,7 @@ export const EventsHandler = React.memo(() => {
   const [showModal, setShowModal] = useState(false);
   const [modal, setModal] = useState('');
   const [modalType, setModalType] = useState(ModalType.RequestChat);
-  const { playerID } = useAppSelector(getGameInfo, shallowEqual);
+  const { playerID, isReplay } = useAppSelector(getGameInfo, shallowEqual);
   const hasPriority = useAppSelector(
     (state: RootState) => state.game.hasPriority
   );
@@ -270,11 +270,17 @@ export const EventsHandler = React.memo(() => {
             const [viewerID, peekCardNumber, deckOwnerID] = (
               event.eventValue ?? ''
             ).split(':');
-            if (parseInt(viewerID) !== playerID || !peekCardNumber) continue;
+            if (
+              !peekCardNumber ||
+              (!isReplay && parseInt(viewerID) !== playerID)
+            )
+              continue;
             dispatch(
               setDeckPeek({
                 cardNumber: peekCardNumber,
-                isPlayer: !deckOwnerID || parseInt(deckOwnerID) === playerID
+                isPlayer:
+                  parseInt(deckOwnerID || viewerID) ===
+                  getBottomPlayerID(playerID)
               })
             );
             continue;
@@ -519,7 +525,14 @@ export const EventsHandler = React.memo(() => {
         }
       }
     }
-  }, [events, dispatch, playerID, isShuffleSoundOff, playShuffleSound]);
+  }, [
+    events,
+    dispatch,
+    playerID,
+    isReplay,
+    isShuffleSoundOff,
+    playShuffleSound
+  ]);
 
   if (showModal) {
     const isDrawOffer = modalType === ModalType.RequestDraw;

@@ -2915,6 +2915,7 @@
     "DRAG_ACTIVE_LAYERS": "Drag to move the active layers panel",
     "DECK_PEEK_YOURS": "Top of your deck. Only you can see this.",
     "DECK_PEEK_OPPONENT": "Top of your opponent's deck. Only you can see this.",
+    "DECK_PEEK_REPLAY": "Top of the deck. During the game, only the player who looked could see this.",
     "CARDS_UNDERNEATH_one": "{{count}} card underneath",
     "CARDS_UNDERNEATH_other": "{{count}} cards underneath",
     "STACK_OF": "Stack of {{count}}",

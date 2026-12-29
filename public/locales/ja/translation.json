@@ -2261,6 +2261,7 @@
     "DRAG_ACTIVE_LAYERS": "ドラッグしてアクティブレイヤーのパネルを移動",
     "DECK_PEEK_YOURS": "あなたのデッキの一番上です。あなたにしか見えません。",
     "DECK_PEEK_OPPONENT": "相手のデッキの一番上です。あなたにしか見えません。",
+    "DECK_PEEK_REPLAY": "デッキの一番上です。ゲーム中は、見たプレイヤーにしか見えませんでした。",
     "CARDS_UNDERNEATH_other": "下にカード{{count}}枚",
     "STACK_OF": "{{count}}枚の束",
     "BLOOD_DEBT_other": "血の負債",
