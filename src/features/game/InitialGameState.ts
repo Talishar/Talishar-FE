@@ -42,6 +42,7 @@ const InitialGameState: GameState = {
   heroFlip: null,
   handDraw: null,
   riptideSpikes: null,
+  scabskinRoll: null,
   sharpen: null,
   damagePopups: {
     playerOne: [],
@@ -377,6 +378,7 @@ export const OfflineTestingGameState: GameState = {
   heroFlip: null,
   handDraw: null,
   riptideSpikes: null,
+  scabskinRoll: null,
   sharpen: null
 };
 
