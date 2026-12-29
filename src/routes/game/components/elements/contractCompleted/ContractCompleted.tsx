@@ -37,7 +37,7 @@ const TRACE_FRAMES: Keyframe[] = [
 const MIN_CARD_STROKE = 3;
 const MIN_LINK_STROKE = 2;
 const CARD_STROKE = 0.028;
-const LINK_STROKE = 0.115;
+const LINK_STROKE = 0.125;
 
 type Border = {
   host: HTMLElement;
@@ -60,7 +60,7 @@ const linkBorder = (link: number): Border | null => {
   ).find((el) => el.getBoundingClientRect().height > 0);
   if (!host) return null;
   const stroke = Math.max(MIN_LINK_STROKE, host.offsetHeight * LINK_STROKE);
-  return { host, stroke, inset: -stroke / 6, radius: '50%' };
+  return { host, stroke, inset: stroke / 4, radius: '50%' };
 };
 
 const cardBorder = (card: number): Border | null => {
