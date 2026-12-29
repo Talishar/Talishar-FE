@@ -2318,6 +2318,7 @@
     "DRAG_ACTIVE_LAYERS": "Faites glisser pour déplacer le panneau des couches actives",
     "DECK_PEEK_YOURS": "Dessus de votre deck. Vous seul pouvez le voir.",
     "DECK_PEEK_OPPONENT": "Dessus du deck de votre adversaire. Vous seul pouvez le voir.",
+    "DECK_PEEK_REPLAY": "Dessus du deck. Pendant la partie, seul le joueur qui l'a regardé pouvait le voir.",
     "CARDS_UNDERNEATH_one": "{{count}} carte en dessous",
     "CARDS_UNDERNEATH_other": "{{count}} cartes en dessous",
     "STACK_OF": "Pile de {{count}}",

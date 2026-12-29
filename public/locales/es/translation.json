@@ -2846,6 +2846,7 @@
     "DRAG_ACTIVE_LAYERS": "Arrastra para mover el panel de capas activas",
     "DECK_PEEK_YOURS": "Parte superior de tu mazo. Solo tú puedes verla.",
     "DECK_PEEK_OPPONENT": "Parte superior del mazo de tu rival. Solo tú puedes verla.",
+    "DECK_PEEK_REPLAY": "Parte superior del mazo. Durante la partida, solo podía verla el jugador que la miró.",
     "CARDS_UNDERNEATH_many": "{{count}} cartas debajo",
     "CARDS_UNDERNEATH_one": "{{count}} carta debajo",
     "CARDS_UNDERNEATH_other": "{{count}} cartas debajo",
