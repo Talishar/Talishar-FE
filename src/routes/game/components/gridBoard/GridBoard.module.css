@@ -860,6 +860,21 @@
     grid-column: 3 / 6;
     margin-right: calc(0.5 * var(--hero-group-grow));
   }
+
+  :global(body.fanLandscapeHand)
+    :is(.MirroredPlayerGameBoardGrid, .MirroredBothGameBoardGrid)
+    .fanPlayerEffects {
+    grid-column: pOnePitch;
+    direction: ltr;
+  }
+
+  :global(body.fanLandscapeHand)
+    :is(.MirroredPlayerGameBoardGrid, .MirroredBothGameBoardGrid):has(
+      > .pOneCount > *
+    )
+    .fanPlayerEffects {
+    grid-column: 4 / 6;
+  }
 }
 
 :global(body.fanLandscapeHand) .combatChain {

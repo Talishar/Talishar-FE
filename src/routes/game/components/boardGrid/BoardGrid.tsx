@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import classNames from 'classnames';
 import { useColorblindPreset } from 'features/settings/accessibility';
 import { COLORBLIND_PRESET } from 'features/settings/colorblindPresets';
 import { useAppSelector } from 'app/Hooks';
@@ -23,13 +24,15 @@ interface Props {
   styles: { readonly [key: string]: string };
   children?: React.ReactNode;
   inGrid?: React.ReactNode;
+  mirrored?: boolean;
 }
 
 export default function BoardGrid({
   isPlayer,
   styles,
   children,
-  inGrid
+  inGrid,
+  mirrored = false
 }: Props) {
   const p1Playmat = useAppSelector(
     (state: RootState) => state.game.playerOne.Playmat
@@ -56,7 +59,11 @@ export default function BoardGrid({
         aria-hidden="true"
       />
       {/* Customise the playmat here */}
-      <div className={styles.playerBoard}>
+      <div
+        className={classNames(styles.playerBoard, {
+          [styles.mirrored]: mirrored
+        })}
+      >
         <HeadEqZone isPlayer={isPlayer} />
         <PermanentsZone isPlayer={isPlayer} />
         <GraveyardZone isPlayer={isPlayer} />
