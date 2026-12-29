@@ -1,0 +1,13 @@
+.border.border {
+  position: absolute;
+  z-index: 101;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.border rect {
+  fill: none;
+  stroke: var(--card-border-5);
+  stroke-dasharray: 1.01;
+}

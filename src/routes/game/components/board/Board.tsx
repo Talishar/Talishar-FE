@@ -19,6 +19,7 @@ import HeroFlip from '../elements/heroFlip/HeroFlip';
 import RiptideSpikes from '../elements/riptideSpikes/RiptideSpikes';
 import Sharpen from '../elements/sharpen/Sharpen';
 import ScabskinRoll from '../elements/scabskinRoll/ScabskinRoll';
+import ContractCompleted from '../elements/contractCompleted/ContractCompleted';
 import DeckPut from '../elements/deckPut/DeckPut';
 import HandDraw from '../elements/handDraw/HandDraw';
 import { useLeftHanded } from 'features/settings/handedness';
@@ -46,6 +47,7 @@ export const Board = React.memo(function Board() {
         <RiptideSpikes />
         <Sharpen />
         <ScabskinRoll />
+        <ContractCompleted />
         <DeckPut />
         <HandDraw />
         <AmbientParticles />
@@ -74,6 +76,7 @@ export const Board = React.memo(function Board() {
       <RiptideSpikes />
       <Sharpen />
       <ScabskinRoll />
+      <ContractCompleted />
       <DeckPut />
       <HandDraw />
       <GridBoard />

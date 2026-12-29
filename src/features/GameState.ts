@@ -8,6 +8,7 @@ import Player from './Player';
 import { PlayerPresence } from './PlayerPresence';
 import type { AnimQueueEntry } from './game/animQueue';
 import type { ArsenalFromDeck } from './game/arsenalFromDeck';
+import type { ContractCompleted } from './game/contractCompleted';
 import type { DeckPut } from './game/deckPut';
 import type { HandDraw } from './game/handDraw';
 import type { HeroFlip } from './game/heroFlip';
@@ -187,6 +188,8 @@ export default interface GameState {
   equipDestroy: Record<string, { cardNumber: string; id: number }>;
   arsenalFromDeck?: ArsenalFromDeck | null;
   arsenalFromDeckKey?: string;
+  contractCompleted?: ContractCompleted | null;
+  contractCompletedKey?: string;
   deckPut?: DeckPut | null;
   deckPutKey?: string;
   handDraw?: HandDraw | null;

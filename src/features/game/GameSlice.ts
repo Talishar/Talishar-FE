@@ -37,6 +37,10 @@ import { CardStack } from '../../routes/game/components/zones/permanentsZone/Per
 import { reportPerformanceMetric } from 'utils/performanceMetrics';
 import { areZonesSortedByDefault } from 'routes/game/components/zones/cardListZone/zoneSortPreference';
 import { parseArsenalFromDeck, arsenalFromDeckKey } from './arsenalFromDeck';
+import {
+  parseContractCompleted,
+  contractCompletedKey
+} from './contractCompleted';
 import { parseDeckPut, deckPutKey } from './deckPut';
 import { parseHandDraw, handDrawKey } from './handDraw';
 import { parseHeroFlip, heroFlipKey } from './heroFlip';
@@ -637,6 +641,21 @@ function mergeReceivedGameState(
     if (state.scabskinRoll)
       started.push({ slot: 'scabskinRoll', id: state.scabskinRoll.id });
   }
+  const contractKey = contractCompletedKey(payload);
+  if (contractKey === undefined) {
+    state.contractCompletedKey = undefined;
+  } else if (contractKey !== prevGame.contractCompletedKey) {
+    state.contractCompleted = parseContractCompleted(
+      payload,
+      prevGame.contractCompleted?.id ?? 0
+    );
+    state.contractCompletedKey = contractKey;
+    if (state.contractCompleted)
+      started.push({
+        slot: 'contractCompleted',
+        id: state.contractCompleted.id
+      });
+  }
   const sharpKey = sharpenKey(payload);
   if (sharpKey === undefined) {
     state.sharpenKey = undefined;
@@ -965,6 +984,8 @@ export const gameSlice = createSlice({
         state.cardListZoneSortChoices = undefined;
         state.arsenalFromDeck = null;
         state.arsenalFromDeckKey = undefined;
+        state.contractCompleted = null;
+        state.contractCompletedKey = undefined;
         state.deckPut = null;
         state.deckPutKey = undefined;
         state.handDraw = null;
@@ -1230,6 +1251,10 @@ export const gameSlice = createSlice({
       state.arsenalFromDeck = flights.length
         ? { ...state.arsenalFromDeck, flights }
         : null;
+    },
+    landContractCompleted: (state, action: PayloadAction<{ id: number }>) => {
+      if (state.contractCompleted?.id === action.payload.id)
+        state.contractCompleted = null;
     },
     landDeckPut: (
       state,
@@ -1541,6 +1566,7 @@ export const {
   setArsenalFlip,
   setArsenalDestroy,
   landArsenalFromDeck,
+  landContractCompleted,
   landDeckPut,
   landHandDraw,
   landHeroFlip,

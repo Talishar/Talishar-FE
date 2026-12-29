@@ -7,6 +7,7 @@ import { getDeckPutSource } from './deckPutSources';
 
 export type AnimSlot =
   | 'arsenalFromDeck'
+  | 'contractCompleted'
   | 'deckPut'
   | 'handDraw'
   | 'heroFlip'
@@ -17,6 +18,7 @@ export type AnimQueueEntry = { slot: AnimSlot; id: number };
 
 const EVENT_SLOT: Record<string, AnimSlot> = {
   ARSENALFROMDECK: 'arsenalFromDeck',
+  CONTRACT_COMPLETED: 'contractCompleted',
   DECKBOLT: 'arsenalFromDeck',
   DECK_PUT: 'deckPut',
   DRAW: 'handDraw',

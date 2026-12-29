@@ -90,6 +90,7 @@ export default function CurrentAttack() {
         className={classNames(styles.attack, {
           [styles.tapOpensEffects]: !attCard.action
         })}
+        data-anim-anchor="attack"
       >
         <CardDisplay
           key={attCard.cardNumber}
