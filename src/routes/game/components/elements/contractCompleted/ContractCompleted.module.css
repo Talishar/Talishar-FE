@@ -8,6 +8,6 @@
 
 .border rect {
   fill: none;
-  stroke: var(--theme-primary);
+  stroke: var(--card-border-4);
   stroke-dasharray: 1.01;
 }
