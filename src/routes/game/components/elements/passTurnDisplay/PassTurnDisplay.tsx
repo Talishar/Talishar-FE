@@ -64,6 +64,23 @@ function passSubtitle(
   }
 }
 
+function passEndsTurn(
+  turnPhase: string | undefined,
+  topLayer: string | undefined
+): boolean {
+  switch (turnPhase) {
+    case 'M':
+      return !topLayer;
+    case 'INSTANT':
+      return topLayer === 'ENDTURN';
+    case 'ARS':
+    case 'PDECK':
+      return true;
+    default:
+      return false;
+  }
+}
+
 export default function PassTurnDisplay() {
   const { t } = useTranslation();
   const canPassPhase = useAppSelector(
@@ -86,6 +103,12 @@ export default function PassTurnDisplay() {
   );
   const turnPhaseEnum = useAppSelector(
     (state: RootState) => state.game.turnPhase?.turnPhase
+  );
+  const topLayer = useAppSelector(
+    (state: RootState) => state.game.turnPhase?.layer
+  );
+  const turnPlayer = useAppSelector(
+    (state: RootState) => state.game.turnPlayer
   );
   const spectatorCameraView = useAppSelector(
     (state: RootState) => state.game.spectatorCameraView
@@ -503,8 +526,14 @@ export default function PassTurnDisplay() {
         </div>
       );
     }
+    const endsTurn =
+      !isReplay &&
+      Number(turnPlayer) === Number(playerID) &&
+      passEndsTurn(turnPhaseEnum, topLayer);
     const subtitle = isReplay
       ? t('PASS_TURN_DISPLAY.REPLAY')
+      : endsTurn
+      ? t('PASS_TURN_DISPLAY.END_TURN')
       : passSubtitle(turnPhaseEnum, t);
     const replayLabel = useSpaceToAdvanceOneStep
       ? t('PASS_TURN_DISPLAY.PASS')
@@ -521,6 +550,7 @@ export default function PassTurnDisplay() {
           className={classNames(styles.passTurnDisplayActive, {
             [styles.replayControl]: isReplay,
             [styles.replayPlaying]: isReplay && isReplayPlaying,
+            [styles.endsTurn]: endsTurn,
             [styles.charging]: isChargingHold
           })}
           style={holdChargeStyle}

@@ -84,6 +84,7 @@ export default interface GameState {
   playerInputRequestId?: string;
   turnPhase?: {
     turnPhase?: string;
+    layer?: string;
     caption?: string;
   };
   optionsMenu?: {
