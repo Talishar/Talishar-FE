@@ -18,7 +18,7 @@ import { useMediaQuery } from 'hooks/useMediaQuery';
 import styles from './ScabskinRoll.module.css';
 
 const FADE_IN_MS = 120;
-const HOLD_MS = 2000;
+const HOLD_MS = 3000;
 const FADE_OUT_MS = 180;
 const DURATION = FADE_IN_MS + HOLD_MS + FADE_OUT_MS;
 
