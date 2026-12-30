@@ -241,11 +241,14 @@ export const EventsHandler = React.memo(() => {
       for (const event of events) {
         switch (event.eventType) {
           case 'ROLL':
+          case 'SCABSKIN_ROLL':
             toast(
               (toastInstance) => (
                 <DismissibleToast t={toastInstance}>
                   {t('EVENTS.DIE_ROLLED')}
-                  <div className={styles.die}>{dieRoll(event.eventValue)}</div>
+                  <div className={styles.die}>
+                    {dieRoll(event.eventValue?.split(':').pop())}
+                  </div>
                 </DismissibleToast>
               ),
               { duration: 5000 }
