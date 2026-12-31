@@ -178,6 +178,7 @@ export const rtkQueryErrorToaster: Middleware =
         payload?.message ?? action.error?.message ?? 'an error happened';
 
       if (payload?.aborted) return next(action);
+      if (!i18n.hasLoadedNamespace('translation')) return next(action);
 
       // Suppress 401 Unauthorized errors - these are often benign (e.g., logging out/in quickly)
       // and not user-facing errors that need a toast notification

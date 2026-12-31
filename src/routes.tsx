@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import useAuth from 'hooks/useAuth';
 import LoadingScreen from 'components/LoadingScreen/LoadingScreen';
 import {
+  lazyTab,
   NavigationTabs,
   playTab,
   replaysTab,
@@ -23,10 +24,10 @@ import {
   aboutTab
 } from 'routes/NavigationTabs';
 
-const Header = lazy(() => import('components/header/Header'));
-const Play = lazy(() => import('routes/game/play/Play'));
+const header = lazyTab(() => import('components/header/Header'));
+const play = lazyTab(() => import('routes/game/play/Play'));
+const lobby = lazyTab(() => import('routes/game/lobby/Lobby'));
 const JoinGame = lazy(() => import('routes/game/join/Join'));
-const Lobby = lazy(() => import('routes/game/lobby/Lobby'));
 const CreateGame = lazy(() => import('routes/game/create/CreateGamePage'));
 const SharedReplay = lazy(() => import('routes/game/shared/SharedReplay'));
 const JoinSnapshot = lazy(() => import('routes/game/shared/JoinSnapshot'));
@@ -40,7 +41,11 @@ import {
   ForcedLayoutFrameBridge,
   ForcedLayoutGate
 } from 'routes/game/play/forcedLayout/ForcedLayoutFrame';
-import { frameHost } from 'routes/game/play/forcedLayout/forcedLayout';
+import {
+  FORCED_LAYOUT_COOKIE,
+  frameHost
+} from 'routes/game/play/forcedLayout/forcedLayout';
+import { readCookie } from 'utils/cookieStore';
 const Privacy = lazy(() => import('routes/privacy'));
 const LinkPatreon = lazy(() => import('routes/user/profile/linkpatreon'));
 const LinkMetafy = lazy(
@@ -81,6 +86,28 @@ const DecksPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('routes/user').then((module) => ({ default: module.ProfilePage }))
 );
+
+// Header loads first so stylesheets keep the order they get when rendering.
+const preloadCurrentRoute = () => {
+  const { pathname, search } = window.location;
+
+  if (/^\/(game\/play|spectate)(\/|$)/.test(pathname)) {
+    const isFramed = !frameHost && Number(readCookie(FORCED_LAYOUT_COOKIE));
+    if (!isFramed) play.preload();
+    return;
+  }
+  if (pathname.startsWith('/game/lobby/')) {
+    lobby.preload();
+    return;
+  }
+
+  header.preload();
+  if (pathname === '/' && !search.includes('gameName=')) playTab.preload();
+  else if (pathname === '/learn') learnTab.preload();
+  else if (pathname === '/about') aboutTab.preload();
+};
+
+preloadCurrentRoute();
 
 const RouteFallback = () => {
   const { t } = useTranslation();
@@ -205,16 +232,16 @@ export const router = createRouter(
     >
       <Route element={<Outlet />}>
         <Route element={<ForcedLayoutGate />}>
-          <Route path="game/play/:gameID" element={<Play />} />
-          <Route path="game/play" element={<Play />} />
-          <Route path="spectate/:gameID" element={<Play />} />
+          <Route path="game/play/:gameID" element={<play.Page />} />
+          <Route path="game/play" element={<play.Page />} />
+          <Route path="spectate/:gameID" element={<play.Page />} />
         </Route>
-        <Route path="game/lobby/:gameID" element={<Lobby />} />
+        <Route path="game/lobby/:gameID" element={<lobby.Page />} />
         <Route
           path="game/MainMenu.php"
           element={<Navigate to="/" replace={true} />}
         />
-        <Route element={<Header />}>
+        <Route element={<header.Page />}>
           <Route element={<NavigationTabs />}>
             <Route path="/">
               <Route

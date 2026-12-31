@@ -6,7 +6,7 @@ import { useAppSelector } from 'app/Hooks';
 import { apiSlice } from 'features/api/apiSlice';
 import { selectCurrentUser } from 'features/auth/authSlice';
 
-function lazyTab(load: () => Promise<{ default: ComponentType }>) {
+export function lazyTab(load: () => Promise<{ default: ComponentType }>) {
   let request: ReturnType<typeof load> | undefined;
   const loadOnce = () => {
     request ??= load().catch((error) => {
