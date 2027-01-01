@@ -358,7 +358,7 @@ function CardPitchRun({
         key: target.key,
         cardNumber: target.cardNumber,
         owner: target.owner,
-        faceDown: cardPitchFaceDown(target, viewerID),
+        faceDown: target.zone === 'DECK' && cardPitchFaceDown(target, viewerID),
         fade: tuck,
         from,
         to,
