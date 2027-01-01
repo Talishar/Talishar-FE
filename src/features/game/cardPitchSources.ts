@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Middleware } from '@reduxjs/toolkit';
 import type { Card } from '../Card';
 import type GameState from '../GameState';
+import { isReducedMotion } from 'features/settings/accessibility';
 import {
   CardPitchFlight,
   cardPitchKey,
@@ -37,6 +38,7 @@ export type PitchLanding = {
   w: number;
   h: number;
   pos: string;
+  step: number;
 };
 export type EarlyPitch = {
   uid: string;
@@ -49,6 +51,7 @@ export type EarlyPitch = {
 };
 
 const EARLY_MAX_MS = 1000;
+export const PITCH_STACK_STEP_EM = 1.5;
 
 let early: EarlyPitch[] = [];
 const earlyListeners = new Set<() => void>();
@@ -180,7 +183,12 @@ const pitchLanding = (player: number): PitchLanding | null => {
     y: r.top + r.height / 2,
     w: r.width,
     h: r.height,
-    pos: img ? getComputedStyle(img).objectPosition : ''
+    pos: img ? getComputedStyle(img).objectPosition : '',
+    step:
+      (PITCH_STACK_STEP_EM *
+        parseFloat(getComputedStyle(zone).fontSize) *
+        r.width) /
+      zone.offsetWidth
   };
 };
 
@@ -189,6 +197,7 @@ const startEarlyPitch = (
   source: CardPitchSource,
   player: number
 ) => {
+  if (isReducedMotion()) return;
   const to = pitchLanding(player);
   if (!to || !card.uniqueId) return;
   let finish!: () => void;

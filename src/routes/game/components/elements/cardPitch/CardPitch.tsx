@@ -174,8 +174,8 @@ export default function CardPitch() {
       {!reduced && (
         <>
           <PitchPreload />
-          {early.map((e) => (
-            <EarlyPitchRun key={e.uid} pitch={e} />
+          {early.map((e, i) => (
+            <EarlyPitchRun key={e.uid} pitch={e} depth={early.length - 1 - i} />
           ))}
         </>
       )}
@@ -222,7 +222,7 @@ function PitchPreload() {
   );
 }
 
-function EarlyPitchRun({ pitch }: { pitch: EarlyPitch }) {
+function EarlyPitchRun({ pitch, depth }: { pitch: EarlyPitch; depth: number }) {
   const { getLanguage } = useLanguageSelector();
   const flightRef = useRef<CardFlightHandle | null>(null);
   const sourceRef = useRef<HTMLDivElement | null>(null);
@@ -251,7 +251,11 @@ function EarlyPitchRun({ pitch }: { pitch: EarlyPitch }) {
   }, []);
 
   return (
-    <div className={styles.layer} aria-hidden>
+    <div
+      className={`${styles.layer} ${styles.stacked}`}
+      style={{ transform: `translateY(${-depth * pitch.to.step}px)` }}
+      aria-hidden
+    >
       <CardFlight
         ref={flightRef}
         box={boxOf(from)}

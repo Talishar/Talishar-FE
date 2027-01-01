@@ -8,25 +8,18 @@ import PitchDisplay from '../../elements/pitchDisplay/PitchDisplay';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import {
+  PITCH_STACK_STEP_EM,
+  useEarlyPitches
+} from 'features/game/cardPitchSources';
 import { PitchEdge, PitchPips, usePitchCost } from './PitchCue';
 import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 
-const PITCH_ANIMATE = { y: 0 };
+const PITCH_INITIAL = { y: '0em' };
 const PITCH_TRANSITION = { ease: 'easeIn', duration: 0.2 };
 const PITCH_EXIT = { opacity: 0 };
 
-const PITCH_CARD_STYLES: React.CSSProperties[] = [
-  { top: '0em', zIndex: '-1' },
-  { top: '-1.5em', zIndex: '-2' },
-  { top: '-3em', zIndex: '-3' },
-  { top: '-4.5em', zIndex: '-4' }
-];
-const PITCH_CARD_INITIALS = [
-  { y: '0em' },
-  { y: '1.5em' },
-  { y: '3em' },
-  { y: '4.5em' }
-];
+const MAX_STACK = 4;
 
 function PitchZone(prop: Displayrow) {
   const { isPlayer } = prop;
@@ -88,7 +81,12 @@ function PitchZone(prop: Displayrow) {
     }
   };
 
-  const pitchOrder = pitchZone && !isEmpty ? pitchZone.slice(-4).reverse() : [];
+  const incoming = useEarlyPitches().filter((e) => !e.confirmed).length;
+  const ahead = isPlayer ? incoming : 0;
+  const pitchOrder =
+    pitchZone && !isEmpty
+      ? [...pitchZone].reverse().slice(0, Math.max(0, MAX_STACK - ahead))
+      : [];
   const showLabel =
     isEmpty ||
     (showPips &&
@@ -111,18 +109,18 @@ function PitchZone(prop: Displayrow) {
             flyingPitchUIDs.split(' ').includes(card.pitchUID);
           return (
             <motion.div
-              style={
-                flying
-                  ? { ...PITCH_CARD_STYLES[ix], visibility: 'hidden' }
-                  : PITCH_CARD_STYLES[ix]
-              }
+              style={{
+                top: 0,
+                zIndex: -1 - ix,
+                visibility: flying ? 'hidden' : undefined
+              }}
               className={styles.pitchCard}
               data-pitch-uid={card.pitchUID}
-              initial={flying ? false : PITCH_CARD_INITIALS[ix]}
-              animate={PITCH_ANIMATE}
+              initial={flying ? false : PITCH_INITIAL}
+              animate={{ y: `${-PITCH_STACK_STEP_EM * (ix + ahead)}em` }}
               transition={PITCH_TRANSITION}
               exit={PITCH_EXIT}
-              key={`${card.cardNumber}-${ix}`}
+              key={card.pitchUID ?? `${card.cardNumber}-${ix}`}
               data-testid="pitch-motion-div"
             >
               <CardDisplay card={card} preventUseOnClick isPlayer={isPlayer} />

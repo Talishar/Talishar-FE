@@ -17,3 +17,7 @@
   object-fit: cover;
   object-position: 50% 0;
 }
+
+.stacked {
+  transition: transform 0.2s ease-in;
+}
