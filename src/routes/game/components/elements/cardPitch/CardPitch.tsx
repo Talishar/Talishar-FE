@@ -25,7 +25,7 @@ import { Box } from '../cardFlight/flightPath';
 import { getBottomPlayerID } from '../destroyAnimation/useEquipDestroy';
 import styles from './CardPitch.module.css';
 
-const FLIGHT_MS = 420;
+const FLIGHT_MS = 320;
 const FLIP_MS = 220;
 const FLIP_DELAY_MS = 90;
 const STEPS = 18;
