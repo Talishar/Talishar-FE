@@ -128,14 +128,13 @@
 
 .slotTrack {
   display: flex;
-  gap: 0.22rem;
+  gap: min(0.22rem, 0.6%);
   margin-top: 0.55rem;
 }
 
 .slotSegment {
   flex: 1 1 0;
   height: 0.38rem;
-  min-width: 0.35rem;
   border-radius: 5px;
   background: rgba(var(--theme-on-surface-rgb), 0.09);
 }
