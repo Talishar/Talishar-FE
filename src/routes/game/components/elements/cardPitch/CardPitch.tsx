@@ -30,7 +30,7 @@ const FLIP_MS = 220;
 const FLIP_DELAY_MS = 90;
 const STEPS = 18;
 const SPEED_RAMP = 20;
-const TIP_DEG = 26;
+const TIP_DEG = 13;
 const FADE_FROM = 0.55;
 const PRELOAD_MS = 250;
 
