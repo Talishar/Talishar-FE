@@ -1,15 +1,15 @@
 import { RootState } from 'app/Store';
 import { useTranslation } from 'react-i18next';
 import { BiTargetLock } from 'react-icons/bi';
+import classNames from 'classnames';
 import styles from './CurrentAttack.module.css';
 import attackSymbol from '../../../../../img/symbols/symbol-attack.png';
 import defSymbol from '../../../../../img/symbols/symbol-defense.png';
 import CardDisplay from '../cardDisplay/CardDisplay';
+import CardPopUp from '../cardPopUp/CardPopUp';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
-import {
-  hideChainLinkSummary,
-  showChainLinkSummary
-} from 'features/game/GameSlice';
+import { showChainLinkSummary } from 'features/game/GameSlice';
+import { useMediaQuery } from 'hooks/useMediaQuery';
 
 export default function CurrentAttack() {
   const { t } = useTranslation();
@@ -19,9 +19,7 @@ export default function CurrentAttack() {
   const playerID = useAppSelector(
     (state: RootState) => state.game.gameInfo.playerID
   );
-  const chainLinkSummaryView = useAppSelector(
-    (state: RootState) => state.game.chainLinkSummary?.view
-  );
+  const canHover = useMediaQuery('(hover: hover)');
   const dispatch = useAppDispatch();
   if (
     activeCombatChain === undefined ||
@@ -30,16 +28,11 @@ export default function CurrentAttack() {
   ) {
     return <div className={styles.currentAttack} />;
   }
-  const attackZoneDisplay = () => {
+  const showSheet = () => {
+    dispatch(showChainLinkSummary({ chainLink: -1, view: 'sheet' }));
+  };
+  const showDialog = () => {
     dispatch(showChainLinkSummary({ chainLink: -1 }));
-  };
-  const showAttackPreview = () => {
-    dispatch(showChainLinkSummary({ chainLink: -1, view: 'preview' }));
-  };
-  const hideAttackPreview = () => {
-    if (chainLinkSummaryView === 'preview') {
-      dispatch(hideChainLinkSummary());
-    }
   };
 
   const powerValue = activeCombatChain.totalPower;
@@ -56,21 +49,27 @@ export default function CurrentAttack() {
   return (
     <div className={styles.currentAttack}>
       <div className={styles.attDefRow}>
-        <div className={styles.attDiv} data-testid="attack-value">
-          {powerValue}
-        </div>
-        <div
-          className={styles.attackSymbol}
-          onClick={attackZoneDisplay}
-          onPointerEnter={showAttackPreview}
-          onPointerLeave={hideAttackPreview}
+        <CardPopUp
+          cardNumber={attCard.cardNumber}
+          containerClass={styles.power}
+          isOpponent={!isPlayer}
+          effectsLink={-1}
+          onClick={canHover ? showDialog : showSheet}
+          onTouchPreview={showSheet}
+          disableTilt
+          disableTapToPreview
         >
-          <img
-            className={styles.chainSymbols}
-            src={attackSymbol}
-            alt={t('CURRENT_ATTACK.ATTACK_SYMBOL')}
-          />
-        </div>
+          <div className={styles.attDiv} data-testid="attack-value">
+            {powerValue}
+          </div>
+          <div className={styles.attackSymbol}>
+            <img
+              className={styles.chainSymbols}
+              src={attackSymbol}
+              alt={t('CURRENT_ATTACK.ATTACK_SYMBOL')}
+            />
+          </div>
+        </CardPopUp>
         <div className={styles.defSymbol}>
           <img
             className={styles.chainSymbols}
@@ -87,11 +86,18 @@ export default function CurrentAttack() {
           </div>
         ) : null}
       </div>
-      <div className={styles.attack}>
+      <div
+        className={classNames(styles.attack, {
+          [styles.tapOpensEffects]: !attCard.action
+        })}
+      >
         <CardDisplay
+          key={attCard.cardNumber}
           card={attCard}
           activeCombatChain={activeCombatChain}
           isPlayer={isPlayer}
+          preventUseOnClick={!attCard.action}
+          effectsLink={-1}
         />
       </div>
     </div>

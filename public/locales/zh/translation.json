@@ -180,6 +180,17 @@
       "TRAPDOOR": "暗门"
     }
   },
+  "ATTACK_EFFECTS": {
+    "BASE": "基础 {{value}}",
+    "BLOCKED": "{{total}} − {{amount}} 格挡",
+    "DAMAGE": "{{damage}} 伤害",
+    "DOMINATE": "Dominate",
+    "GO_AGAIN": "Go again",
+    "ON_HIT": "命中时",
+    "OVERPOWER": "Overpower",
+    "POWER": "攻击力",
+    "PREVENTED": "{{total}} − {{amount}} 防止"
+  },
   "CHAIN_LINK_SUMMARY": {
     "ATTACK": "攻击",
     "ATTACK_MODIFIERS": "攻击修正",
@@ -1585,6 +1596,10 @@
     "SCROLL_LEFT": "向左滚动永久物",
     "SCROLL_RIGHT": "向右滚动永久物"
   },
+  "PITCH_DISPLAY": {
+    "CHI": "Chi",
+    "RESOURCES": "资源"
+  },
   "PLAY": {
     "ADVANCE_REPLAY": "推进回放"
   },
@@ -2246,6 +2261,7 @@
     "DRAG_ACTIVE_LAYERS": "拖动以移动当前层面板",
     "DECK_PEEK_YOURS": "您牌库顶的卡。只有您能看到。",
     "DECK_PEEK_OPPONENT": "对手牌库顶的卡。只有您能看到。",
+    "DECK_PEEK_REPLAY": "牌库顶的卡。对局中只有查看过的玩家能看到。",
     "CARDS_UNDERNEATH_other": "下方有 {{count}} 张卡",
     "STACK_OF": "{{count}} 张一叠",
     "BLOOD_DEBT_other": "血债",

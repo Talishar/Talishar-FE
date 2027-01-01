@@ -104,7 +104,7 @@ export const EventsHandler = React.memo(() => {
   const [showModal, setShowModal] = useState(false);
   const [modal, setModal] = useState('');
   const [modalType, setModalType] = useState(ModalType.RequestChat);
-  const { playerID } = useAppSelector(getGameInfo, shallowEqual);
+  const { playerID, isReplay } = useAppSelector(getGameInfo, shallowEqual);
   const hasPriority = useAppSelector(
     (state: RootState) => state.game.hasPriority
   );
@@ -241,11 +241,14 @@ export const EventsHandler = React.memo(() => {
       for (const event of events) {
         switch (event.eventType) {
           case 'ROLL':
+          case 'SCABSKIN_ROLL':
             toast(
               (toastInstance) => (
                 <DismissibleToast t={toastInstance}>
                   {t('EVENTS.DIE_ROLLED')}
-                  <div className={styles.die}>{dieRoll(event.eventValue)}</div>
+                  <div className={styles.die}>
+                    {dieRoll(event.eventValue?.split(':').pop())}
+                  </div>
                 </DismissibleToast>
               ),
               { duration: 5000 }
@@ -270,11 +273,17 @@ export const EventsHandler = React.memo(() => {
             const [viewerID, peekCardNumber, deckOwnerID] = (
               event.eventValue ?? ''
             ).split(':');
-            if (parseInt(viewerID) !== playerID || !peekCardNumber) continue;
+            if (
+              !peekCardNumber ||
+              (!isReplay && parseInt(viewerID) !== playerID)
+            )
+              continue;
             dispatch(
               setDeckPeek({
                 cardNumber: peekCardNumber,
-                isPlayer: !deckOwnerID || parseInt(deckOwnerID) === playerID
+                isPlayer:
+                  parseInt(deckOwnerID || viewerID) ===
+                  getBottomPlayerID(playerID)
               })
             );
             continue;
@@ -519,7 +528,14 @@ export const EventsHandler = React.memo(() => {
         }
       }
     }
-  }, [events, dispatch, playerID, isShuffleSoundOff, playShuffleSound]);
+  }, [
+    events,
+    dispatch,
+    playerID,
+    isReplay,
+    isShuffleSoundOff,
+    playShuffleSound
+  ]);
 
   if (showModal) {
     const isDrawOffer = modalType === ModalType.RequestDraw;

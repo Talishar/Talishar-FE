@@ -184,7 +184,7 @@ const Lobby = () => {
   const { playerID, gameID, authKey } = gameInfo;
   const { data: masteryData, refetch: refetchMastery } = useGetHeroMasteryQuery(
     { gameName: gameID, scope: 'game' },
-    { skip: !isLoggedIn }
+    { skip: !isLoggedIn || !gameID }
   );
   const [acceptedDisclaimer, setAcceptedDisclaimer] = useState<boolean>(
     () => localStorage.getItem('openFormatDisclaimerAccepted') === 'true'
@@ -529,10 +529,10 @@ const Lobby = () => {
   // their entry is missing from gamePlayers and their frame renders as level 0.
   // Refetch whenever their hero appears or changes.
   useEffect(() => {
-    if (!isLoggedIn) return;
+    if (!isLoggedIn || !gameID) return;
     if (!gameLobby?.theirHero || gameLobby.theirHero === 'CardBack') return;
     refetchMastery();
-  }, [isLoggedIn, gameLobby?.theirHero, refetchMastery]);
+  }, [isLoggedIn, gameID, gameLobby?.theirHero, refetchMastery]);
 
   const handleEquipmentClick = () => {
     setActiveTab('equipment');

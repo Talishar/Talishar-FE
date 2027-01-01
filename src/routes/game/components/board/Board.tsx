@@ -18,6 +18,7 @@ import ArsenalFromDeck from '../elements/arsenalFromDeck/ArsenalFromDeck';
 import HeroFlip from '../elements/heroFlip/HeroFlip';
 import RiptideSpikes from '../elements/riptideSpikes/RiptideSpikes';
 import Sharpen from '../elements/sharpen/Sharpen';
+import ScabskinRoll from '../elements/scabskinRoll/ScabskinRoll';
 import DeckPut from '../elements/deckPut/DeckPut';
 import CardPitch from '../elements/cardPitch/CardPitch';
 import HandDraw from '../elements/handDraw/HandDraw';
@@ -45,6 +46,7 @@ export const Board = React.memo(function Board() {
         <HeroFlip />
         <RiptideSpikes />
         <Sharpen />
+        <ScabskinRoll />
         <DeckPut />
         <CardPitch />
         <HandDraw />
@@ -73,6 +75,7 @@ export const Board = React.memo(function Board() {
       <HeroFlip />
       <RiptideSpikes />
       <Sharpen />
+      <ScabskinRoll />
       <DeckPut />
       <CardPitch />
       <HandDraw />

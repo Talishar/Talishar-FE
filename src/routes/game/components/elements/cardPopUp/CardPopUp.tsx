@@ -172,6 +172,7 @@ type CardPopUpProps = {
   onTouchPreview?: () => void;
   previewOnRightClick?: boolean;
   previewOwner?: string;
+  effectsLink?: number;
 };
 
 export default function CardPopUp({
@@ -191,7 +192,8 @@ export default function CardPopUp({
   disableHoverPreview = false,
   onTouchPreview,
   previewOnRightClick = false,
-  previewOwner
+  previewOwner,
+  effectsLink
 }: CardPopUpProps) {
   const ref = useRef<HTMLDivElement>(null);
   const disableCardTilt = useCookieString('disableCardTilt');
@@ -218,10 +220,11 @@ export default function CardPopUp({
 
   const cookieEnabled = isTapToPreviewPlayEnabled(tapToPreviewCookie);
 
+  const isTouchInput = () =>
+    lastPointerTypeRef.current === 'touch' || !supportsHover;
+
   const isTapToPreviewContext = () =>
-    !disableTapToPreview &&
-    cookieEnabled &&
-    (lastPointerTypeRef.current === 'touch' || !supportsHover);
+    !disableTapToPreview && cookieEnabled && isTouchInput();
 
   const isSelected = useIsTapToPreviewSelected(selectionKey);
   const stickyActive = cookieEnabled && isSelected;
@@ -275,6 +278,7 @@ export default function CardPopUp({
     if (isHiddenRef.current === true || SKIP_POPUP_CARDS.has(cardNumber)) {
       return;
     }
+    if (presentation === 'mobile-modal') clearTapToPreviewSelection();
     const xCoord = rect.left < window.innerWidth / 2 ? rect.right : rect.left;
     const anchorY = rect.top < window.innerHeight / 2 ? rect.bottom : rect.top;
     const yCoord = Math.min(window.innerHeight, anchorY + previewYOffset);
@@ -284,7 +288,8 @@ export default function CardPopUp({
       yCoord,
       isOpponent,
       presentation,
-      owner: instanceId
+      owner: instanceId,
+      effectsLink
     });
   };
 
@@ -411,6 +416,11 @@ export default function CardPopUp({
       // would otherwise still toggle on the click that follows the press.
       event.preventDefault();
       event.stopPropagation();
+      return;
+    }
+
+    if (effectsLink !== undefined && !onClick && isTouchInput()) {
+      showPreview('mobile-modal');
       return;
     }
 

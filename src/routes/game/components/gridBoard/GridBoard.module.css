@@ -860,6 +860,40 @@
     grid-column: 3 / 6;
     margin-right: calc(0.5 * var(--hero-group-grow));
   }
+
+  :global(body.fanLandscapeHand)
+    :is(.MirroredPlayerGameBoardGrid, .MirroredBothGameBoardGrid)
+    .fanPlayerEffects {
+    grid-column: pOnePitch;
+    direction: ltr;
+  }
+
+  :global(body.fanLandscapeHand)
+    :is(.MirroredPlayerGameBoardGrid, .MirroredBothGameBoardGrid):has(
+      > .pOneCount > *
+    )
+    .fanPlayerEffects {
+    grid-column: 4 / 6;
+  }
+
+  :global(body.fanLandscapeHand)
+    :is(.MirroredOpponentGameBoardGrid, .MirroredBothGameBoardGrid)
+    .fanOpponentEffects {
+    grid-column: pTwoPitch;
+    direction: ltr;
+  }
+
+  :global(body.fanLandscapeHand)
+    :is(.MirroredOpponentGameBoardGrid, .MirroredBothGameBoardGrid):has(
+      > .pTwoCount > *
+    )
+    .fanOpponentEffects {
+    grid-column: 4 / 6;
+    height: var(--fan-arsenal-size);
+    --fx-row: calc(
+      (var(--fan-arsenal-size) - 12 * var(--fan-px) + var(--board-gap)) / 2
+    );
+  }
 }
 
 :global(body.fanLandscapeHand) .combatChain {

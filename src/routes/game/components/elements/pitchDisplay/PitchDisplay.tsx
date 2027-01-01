@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import Displayrow from 'interface/Displayrow';
@@ -29,6 +30,7 @@ function getPitchColor(
 }
 
 export default function PitchDisplay(prop: Displayrow) {
+  const { t } = useTranslation();
   const { isPlayer } = prop;
   const [particles, setParticles] = useState<Particle[]>([]);
   const [pulses, setPulses] = useState<Particle[]>([]);
@@ -119,12 +121,15 @@ export default function PitchDisplay(prop: Displayrow) {
         ))}
       </AnimatePresence>
       {showRegular && (
-        <div className={styles.pitchBackground} title="Resources">
+        <div
+          className={styles.pitchBackground}
+          title={t('PITCH_DISPLAY.RESOURCES')}
+        >
           <div className={styles.pitchValue}>{regular}</div>
         </div>
       )}
       {chi > 0 && (
-        <div className={styles.chiBackground} title="Chi">
+        <div className={styles.chiBackground} title={t('PITCH_DISPLAY.CHI')}>
           <div className={styles.pitchValue}>{chi}</div>
         </div>
       )}

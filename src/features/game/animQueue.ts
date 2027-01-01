@@ -12,6 +12,7 @@ export type AnimSlot =
   | 'handDraw'
   | 'heroFlip'
   | 'riptideSpikes'
+  | 'scabskinRoll'
   | 'sharpen';
 export type AnimQueueEntry = { slot: AnimSlot; id: number };
 
@@ -23,6 +24,7 @@ const EVENT_SLOT: Record<string, AnimSlot> = {
   DRAW: 'handDraw',
   HERO_FLIP: 'heroFlip',
   RIPTIDE_SPIKES: 'riptideSpikes',
+  SCABSKIN_ROLL: 'scabskinRoll',
   SHARPEN: 'sharpen'
 };
 

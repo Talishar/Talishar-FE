@@ -129,15 +129,18 @@
   white-space: nowrap;
 }
 
-.replayPlaying {
+.replayPlaying,
+.endsTurn {
   background: linear-gradient(to bottom, #b83b3b 0%, #702020 100%);
 }
 
-.replayPlaying::after {
+.replayPlaying::after,
+.endsTurn::after {
   box-shadow: 0 0 12px rgba(232, 76, 76, 0.55);
 }
 
-.replayPlaying:hover {
+.replayPlaying:hover,
+.endsTurn:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25),
     inset 0 -2px 4px rgba(0, 0, 0, 0.3), 0 0 12px rgba(232, 76, 76, 0.5);
 }
@@ -381,6 +384,11 @@
   border: 1px solid rgba(140, 230, 160, 0.35);
   font-size: min(16px, 0.27 * var(--side-card-size));
   letter-spacing: 0.06em;
+}
+
+:global(body.fanLandscapeHand) .passTurnDisplayActive.endsTurn {
+  background: linear-gradient(to bottom, #b83b3b 0%, #702020 100%);
+  border-color: rgba(232, 76, 76, 0.35);
 }
 
 @media (orientation: landscape) and (min-height: 501px) {

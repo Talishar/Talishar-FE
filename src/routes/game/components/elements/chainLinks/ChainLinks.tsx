@@ -4,11 +4,9 @@ import styles from './ChainLinks.module.css';
 import draconic from '../../../../../img/symbols/symbol-draconic.png';
 import hit from '../../../../../img/symbols/symbol-hit.png';
 import defend from '../../../../../img/symbols/symbol-defense.png';
-import {
-  hideChainLinkSummary,
-  showChainLinkSummary,
-  submitButton
-} from 'features/game/GameSlice';
+import { showChainLinkSummary, submitButton } from 'features/game/GameSlice';
+import { useMediaQuery } from 'hooks/useMediaQuery';
+import CardPopUp from '../cardPopUp/CardPopUp';
 import { GiBreakingChain } from 'react-icons/gi';
 import { PROCESS_INPUT } from 'appConstants';
 import CombatChainLink from 'features/CombatChainLink';
@@ -22,9 +20,10 @@ export default function ChainLinks() {
   const turnPhase = useAppSelector(
     (state: RootState) => state.game.turnPhase?.turnPhase
   );
-  const chainLinkSummaryView = useAppSelector(
-    (state: RootState) => state.game.chainLinkSummary?.view
+  const playerID = useAppSelector(
+    (state: RootState) => state.game.gameInfo.playerID
   );
+  const canHover = useMediaQuery('(hover: hover)');
 
   const dispatch = useAppDispatch();
 
@@ -33,13 +32,8 @@ export default function ChainLinks() {
   const clickChainLink = (key: number) => {
     dispatch(showChainLinkSummary({ chainLink: key, view: 'all' }));
   };
-  const previewChainLink = (key: number) => {
-    dispatch(showChainLinkSummary({ chainLink: key, view: 'preview' }));
-  };
-  const hideChainLinkPreview = () => {
-    if (chainLinkSummaryView === 'preview') {
-      dispatch(hideChainLinkSummary());
-    }
+  const showSheet = (key: number) => {
+    dispatch(showChainLinkSummary({ chainLink: key, view: 'sheet' }));
   };
 
   const handleBreakChainClick = () => {
@@ -58,15 +52,23 @@ export default function ChainLinks() {
       {oldCombatChain.map((ChainLink: CombatChainLink, ix: number) => {
         const hitPic = ChainLink.didItHit ? hit : defend;
         return (
-          <div
-            className={styles.chainLinkSummary}
+          <CardPopUp
+            cardNumber={ChainLink.attackingCard?.cardNumber ?? ''}
+            containerClass={styles.chainLinkSummary}
             key={ix.toString()}
-            onClick={() => clickChainLink(ix)}
-            onPointerEnter={() => previewChainLink(ix)}
-            onPointerLeave={hideChainLinkPreview}
-            title={ChainLink.isDraconic ? t('CHAIN_LINKS.DRACONIC') : ''}
+            isOpponent={
+              ChainLink.attackingCard?.controller !== (playerID === 2 ? 2 : 1)
+            }
+            effectsLink={ix}
+            onClick={() => (canHover ? clickChainLink(ix) : showSheet(ix))}
+            onTouchPreview={() => showSheet(ix)}
+            disableTilt
+            disableTapToPreview
           >
-            <div className={styles.chainLinkSymbol}>
+            <div
+              className={styles.chainLinkSymbol}
+              title={ChainLink.isDraconic ? t('CHAIN_LINKS.DRACONIC') : ''}
+            >
               <img src={hitPic} className={styles.chainLinkSymbol} alt="" />
               {ChainLink.isDraconic === true ? (
                 <div className={styles.draconicChainLinkContainer}>
@@ -78,7 +80,7 @@ export default function ChainLinks() {
                 </div>
               ) : null}
             </div>
-          </div>
+          </CardPopUp>
         );
       })}
       {oldCombatChain.length > 0 && (

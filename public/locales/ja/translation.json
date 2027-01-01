@@ -180,6 +180,17 @@
       "TRAPDOOR": "落とし戸"
     }
   },
+  "ATTACK_EFFECTS": {
+    "BASE": "基本 {{value}}",
+    "BLOCKED": "{{total}} − {{amount}} ブロック",
+    "DAMAGE": "{{damage}} ダメージ",
+    "DOMINATE": "Dominate",
+    "GO_AGAIN": "Go again",
+    "ON_HIT": "ヒット時",
+    "OVERPOWER": "Overpower",
+    "POWER": "パワー",
+    "PREVENTED": "{{total}} − {{amount}} 軽減"
+  },
   "CHAIN_LINK_SUMMARY": {
     "ATTACK": "攻撃",
     "ATTACK_MODIFIERS": "攻撃修正",
@@ -1585,6 +1596,10 @@
     "SCROLL_LEFT": "パーマネントを左にスクロール",
     "SCROLL_RIGHT": "パーマネントを右にスクロール"
   },
+  "PITCH_DISPLAY": {
+    "CHI": "Chi",
+    "RESOURCES": "リソース"
+  },
   "PLAY": {
     "ADVANCE_REPLAY": "リプレイを進める"
   },
@@ -2246,6 +2261,7 @@
     "DRAG_ACTIVE_LAYERS": "ドラッグしてアクティブレイヤーのパネルを移動",
     "DECK_PEEK_YOURS": "あなたのデッキの一番上です。あなたにしか見えません。",
     "DECK_PEEK_OPPONENT": "相手のデッキの一番上です。あなたにしか見えません。",
+    "DECK_PEEK_REPLAY": "デッキの一番上です。ゲーム中は、見たプレイヤーにしか見えませんでした。",
     "CARDS_UNDERNEATH_other": "下にカード{{count}}枚",
     "STACK_OF": "{{count}}枚の束",
     "BLOOD_DEBT_other": "血の負債",

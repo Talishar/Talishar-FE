@@ -9,6 +9,7 @@ export type CardPreviewState = {
   isOpponent?: boolean;
   presentation?: 'floating' | 'mobile-modal';
   owner?: string;
+  effectsLink?: number;
 };
 
 const CLOSED: CardPreviewState = { popupOn: false, popupCard: undefined };
@@ -36,6 +37,7 @@ export function setCardPreview(next: {
   isOpponent?: boolean;
   presentation?: 'floating' | 'mobile-modal';
   owner?: string;
+  effectsLink?: number;
 }): void {
   const previous = snapshot;
   const presentation = next.presentation ?? 'floating';
@@ -46,7 +48,8 @@ export function setCardPreview(next: {
     previous.yCoord === next.yCoord &&
     previous.isOpponent === next.isOpponent &&
     previous.presentation === presentation &&
-    previous.owner === next.owner
+    previous.owner === next.owner &&
+    previous.effectsLink === next.effectsLink
   ) {
     return;
   }
@@ -58,7 +61,8 @@ export function setCardPreview(next: {
     yCoord: next.yCoord,
     isOpponent: next.isOpponent,
     presentation,
-    owner: next.owner
+    owner: next.owner,
+    effectsLink: next.effectsLink
   };
   emit();
 }

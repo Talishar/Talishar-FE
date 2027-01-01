@@ -57,6 +57,9 @@ function DeckPeekCardView({
 }: DeckPeekCardProps & { peekCard: string }) {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
+  const isReplay = useAppSelector(
+    (state: RootState) => state.game.gameInfo.isReplay ?? false
+  );
   const actionSignature = useAppSelector(selectActionSignature, shallowEqual);
   const signatureAtPeek = useRef(actionSignature);
   const [isClosing, setIsClosing] = useState(false);
@@ -98,7 +101,11 @@ function DeckPeekCardView({
       onClick={dismiss}
       onAnimationEnd={onAnimationEnd}
       title={
-        isPlayer ? t('ZONES.DECK_PEEK_YOURS') : t('ZONES.DECK_PEEK_OPPONENT')
+        isReplay
+          ? t('ZONES.DECK_PEEK_REPLAY')
+          : isPlayer
+          ? t('ZONES.DECK_PEEK_YOURS')
+          : t('ZONES.DECK_PEEK_OPPONENT')
       }
     >
       <CardDisplay

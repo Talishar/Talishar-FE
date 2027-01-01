@@ -22,6 +22,7 @@ import {
   frameHost,
   installForcedLayoutFrame
 } from 'routes/game/play/forcedLayout/forcedLayout';
+import { apiSlice } from 'features/api/apiSlice';
 import { restoreGameInfo } from 'features/game/GameSlice';
 import { installMouseInput } from 'utils/mouseInput';
 
@@ -59,6 +60,8 @@ if (frameHost) {
 } else {
   installStaleBuildReload(router);
 }
+
+store.dispatch(apiSlice.endpoints.loginWithCookie.initiate({}));
 
 root.render(
   <StrictMode>
