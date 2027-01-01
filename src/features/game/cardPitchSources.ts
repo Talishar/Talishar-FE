@@ -1,10 +1,14 @@
 import type { Middleware } from '@reduxjs/toolkit';
 import type GameState from '../GameState';
-import { CardPlayFlight, cardPlayKey, parseCardPlayFlights } from './cardPlay';
+import {
+  CardPitchFlight,
+  cardPitchKey,
+  parseCardPitchFlights
+} from './cardPitch';
 
-// Where each played card was on screen just before the new gamestate removed
+// Where each pitched card was on screen just before the new gamestate removed
 // it from its zone. Measured in middleware, before the reducer re-renders.
-export type CardPlaySource = {
+export type CardPitchSource = {
   x: number;
   y: number;
   w: number;
@@ -13,9 +17,9 @@ export type CardPlaySource = {
   src: string;
 };
 
-const sources = new Map<string, CardPlaySource>();
+const sources = new Map<string, CardPitchSource>();
 
-export const getCardPlaySource = (key: string) => sources.get(key) ?? null;
+export const getCardPitchSource = (key: string) => sources.get(key) ?? null;
 
 const visible = (el: Element | null | undefined): el is HTMLElement => {
   if (!el) return false;
@@ -41,7 +45,7 @@ const rotationOf = (el: HTMLElement) => {
   return deg;
 };
 
-const boxOf = (el: HTMLElement, rotated = false): CardPlaySource => {
+const boxOf = (el: HTMLElement, rotated = false): CardPitchSource => {
   const r = el.getBoundingClientRect();
   const img =
     el instanceof HTMLImageElement
@@ -67,7 +71,7 @@ const zoneBox = (zone: HTMLElement | null) => {
 const anchor = (name: string, player: number) =>
   findVisible(`[data-anim-anchor="${name}"][data-player="${player}"]`);
 
-const measure = (f: CardPlayFlight): CardPlaySource | null => {
+const measure = (f: CardPitchFlight): CardPitchSource | null => {
   switch (f.zone) {
     case 'HAND': {
       if (f.ref !== '-') {
@@ -80,44 +84,27 @@ const measure = (f: CardPlayFlight): CardPlaySource | null => {
       if (card) return boxOf(card);
       return zone ? boxOf(zone) : null;
     }
-    case 'ARS': {
-      const zone = anchor('arsenal', f.owner);
-      const slot =
-        f.index >= 0
-          ? zone?.querySelector<HTMLElement>(
-              `[data-arsenal-index="${f.index}"]`
-            )
-          : null;
-      const img = slot?.querySelector('img');
-      if (visible(img)) return boxOf(img);
-      if (visible(slot)) return boxOf(slot);
-      return zoneBox(zone);
-    }
     case 'DECK':
       return zoneBox(anchor('deck', f.owner));
-    case 'BANISH':
-      return zoneBox(anchor('banish', f.owner));
-    case 'GY':
-      return zoneBox(anchor('graveyard', f.owner));
   }
   return null;
 };
 
-export const captureCardPlaySources = (payload: GameState) => {
+export const captureCardPitchSources = (payload: GameState) => {
   sources.clear();
-  parseCardPlayFlights(payload).forEach((f) => {
+  parseCardPitchFlights(payload).forEach((f) => {
     const box = measure(f);
     if (box) sources.set(f.key, box);
   });
 };
 
-export const cardPlaySnapshot: Middleware = (api) => (next) => (action) => {
+export const cardPitchSnapshot: Middleware = (api) => (next) => (action) => {
   const { type, payload } = action as { type?: string; payload?: GameState };
   if (type === 'game/receiveGameState' && payload) {
-    const key = cardPlayKey(payload);
-    const state = api.getState() as { game: { cardPlayKey?: string } };
-    if (key !== undefined && key !== state.game.cardPlayKey) {
-      captureCardPlaySources(payload);
+    const key = cardPitchKey(payload);
+    const state = api.getState() as { game: { cardPitchKey?: string } };
+    if (key !== undefined && key !== state.game.cardPitchKey) {
+      captureCardPitchSources(payload);
     }
   }
   return next(action);

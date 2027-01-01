@@ -53,10 +53,7 @@ function PitchZone(prop: Displayrow) {
   // until they land, and skip their slide-in so the flight lands where they sit.
   const flyingPitchUIDs = useAppSelector(
     (state: RootState) =>
-      state.game.cardPlay?.flights
-        .filter((f) => f.dest === 'PITCH')
-        .map((f) => f.targetUID)
-        .join(' ') ?? ''
+      state.game.cardPitch?.flights.map((f) => f.targetUID).join(' ') ?? ''
   );
 
   if (

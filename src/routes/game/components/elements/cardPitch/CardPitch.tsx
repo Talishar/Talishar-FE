@@ -1,17 +1,17 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
-import { landCardPlay } from 'features/game/GameSlice';
+import { landCardPitch } from 'features/game/GameSlice';
 import { useAnimTurn } from 'features/game/animQueue';
 import {
-  CardPlay as CardPlayAnim,
-  CardPlayFlight,
-  cardPlayFaceDown
-} from 'features/game/cardPlay';
+  CardPitch as CardPitchAnim,
+  CardPitchFlight,
+  cardPitchFaceDown
+} from 'features/game/cardPitch';
 import {
-  CardPlaySource,
-  getCardPlaySource
-} from 'features/game/cardPlaySources';
+  CardPitchSource,
+  getCardPitchSource
+} from 'features/game/cardPitchSources';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
 import { useLanguageSelector } from 'hooks/useLanguageSelector';
@@ -20,7 +20,7 @@ import CardImage from '../cardImage/CardImage';
 import CardFlight, { CardFlightHandle } from '../cardFlight/CardFlight';
 import { Box, Cubic, Point, cubicPoint } from '../cardFlight/flightPath';
 import { getBottomPlayerID } from '../destroyAnimation/useEquipDestroy';
-import styles from './CardPlay.module.css';
+import styles from './CardPitch.module.css';
 
 const FLIGHT_MS = 420;
 const FLIGHT_EASE = 'cubic-bezier(.45, 0, .2, 1)';
@@ -29,9 +29,6 @@ const FLIP_DELAY_MS = 90;
 const STEPS = 18;
 const LIFT = 0.12;
 const BOW = 0.12;
-// Flights with nothing on the stack to land on (the layer already resolved)
-// head for the middle of the screen and fade out there.
-const FADE_GROW = 1.3;
 const FADE_FROM = 0.55;
 const PRELOAD_MS = 250;
 
@@ -70,7 +67,7 @@ const poseOfRect = (r: DOMRect): Pose => ({
   r: 0
 });
 
-const poseOfSource = (s: CardPlaySource): Pose => ({
+const poseOfSource = (s: CardPitchSource): Pose => ({
   x: s.x,
   y: s.y,
   w: s.w,
@@ -132,18 +129,13 @@ const framesOf = (f: Flight): Keyframe[] => {
   return frames;
 };
 
-// Where a flight lands: its own card on the stack or in the pitch zone. When
-// that card isn't drawn (a pitch zone shows only its newest few cards), the
-// flight tucks into the pitch pile instead, fading out over its front card.
+// Where a flight lands: its own card in the pitch zone. When that card isn't
+// drawn (a pitch zone shows only its newest few cards), the flight tucks into
+// the pitch pile instead, fading out over its front card.
 const findLanding = (
-  target: CardPlayFlight
+  target: CardPitchFlight
 ): { el: HTMLElement | null; tuck: boolean } => {
   const uid = target.targetUID !== '-' ? quote(target.targetUID) : null;
-  if (target.dest === 'STACK')
-    return {
-      el: uid ? findVisible(`[data-layer-uids~="${uid}"]`) : null,
-      tuck: false
-    };
   const card = uid ? findVisible(`[data-pitch-uid="${uid}"]`) : null;
   if (card) return { el: card, tuck: false };
   return {
@@ -167,13 +159,13 @@ const preload = (src: string) =>
     )
   ]);
 
-export default function CardPlay() {
-  const anim = useAppSelector((state: RootState) => state.game.cardPlay);
+export default function CardPitch() {
+  const anim = useAppSelector((state: RootState) => state.game.cardPitch);
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const myTurn = useAnimTurn('cardPlay');
+  const myTurn = useAnimTurn('cardPitch');
   return anim && myTurn ? (
-    <CardPlayRun
+    <CardPitchRun
       key={anim.id}
       anim={anim}
       reduced={reducedSetting || osReduced || document.hidden}
@@ -181,11 +173,11 @@ export default function CardPlay() {
   ) : null;
 }
 
-function CardPlayRun({
+function CardPitchRun({
   anim,
   reduced
 }: {
-  anim: CardPlayAnim;
+  anim: CardPitchAnim;
   reduced: boolean;
 }) {
   const dispatch = useAppDispatch();
@@ -209,7 +201,7 @@ function CardPlayRun({
   );
 
   const land = (keys: string[]) =>
-    dispatch(landCardPlay({ id: animRef.current.id, keys }));
+    dispatch(landCardPitch({ id: animRef.current.id, keys }));
 
   useLayoutEffect(() => {
     const targets = animRef.current.flights;
@@ -222,65 +214,59 @@ function CardPlayRun({
     const next: Flight[] = [];
     targets.forEach((target) => {
       const { el: landingEl, tuck } = findLanding(target);
-      const layerImg = landingEl
-        ? Array.from(landingEl.querySelectorAll('img')).find(hasSize) ?? null
-        : null;
-      const layerEl =
-        layerImg ??
-        (landingEl
-          ? Array.from(landingEl.querySelectorAll<HTMLElement>('*')).find(
-              hasSize
-            ) ?? landingEl
-          : null);
-      const source = getCardPlaySource(target.key);
-      const landing = layerEl
-        ? poseOfRect(layerEl.getBoundingClientRect())
-        : null;
+      if (!landingEl) {
+        missing.push(target.key);
+        return;
+      }
+      const landingImg =
+        Array.from(landingEl.querySelectorAll('img')).find(hasSize) ?? null;
+      const source = getCardPitchSource(target.key);
+      const to = poseOfRect(
+        (
+          landingImg ??
+          Array.from(landingEl.querySelectorAll<HTMLElement>('*')).find(
+            hasSize
+          ) ??
+          landingEl
+        ).getBoundingClientRect()
+      );
       let from: Pose;
       if (source) {
         from = poseOfSource(source);
       } else {
         // No measured source (zone hidden in this layout): enter from the
         // owner's edge of the screen.
-        const w = landing?.w ?? Math.min(120, window.innerWidth * 0.1);
-        const h = landing?.h ?? w * 1.4;
         from = {
           x: window.innerWidth / 2,
-          y: target.owner === bottomID ? window.innerHeight + h / 2 : -h / 2,
-          w,
-          h,
+          y:
+            target.owner === bottomID
+              ? window.innerHeight + to.h / 2
+              : -to.h / 2,
+          w: to.w,
+          h: to.h,
           r: 0
         };
-      }
-      const to: Pose = landing ?? {
-        x: window.innerWidth / 2,
-        y: window.innerHeight / 2,
-        w: from.w * FADE_GROW,
-        h: from.h * FADE_GROW,
-        r: 0
-      };
-      if (!source && !landing) {
-        missing.push(target.key);
-        return;
       }
       next.push({
         key: target.key,
         cardNumber: target.cardNumber,
         owner: target.owner,
-        faceDown: cardPlayFaceDown(target, viewerID),
-        fade: !landing || tuck,
+        faceDown: cardPitchFaceDown(target, viewerID),
+        fade: tuck,
         from,
         to,
         path: arc(from, to),
         faceSrc:
-          (!tuck && layerImg?.currentSrc) ||
+          (!tuck && landingImg?.currentSrc) ||
           getCollectionCardImagePath({
             path: CARD_SQUARES_PATH,
             locale,
             cardNumber: target.cardNumber
           }),
         facePos:
-          layerImg && !tuck ? getComputedStyle(layerImg).objectPosition : '',
+          landingImg && !tuck
+            ? getComputedStyle(landingImg).objectPosition
+            : '',
         backPos: ''
       });
     });

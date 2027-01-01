@@ -438,7 +438,6 @@ export default function ParseGameState(input: any) {
       result.activeLayers.cardList.push({
         ...ParseCard(layer.card),
         layer: layer.layerID,
-        layerUID: layer.layerUID ?? undefined,
         reorderable: layer.isReorderable
       });
       if (layer.isReorderable) {
