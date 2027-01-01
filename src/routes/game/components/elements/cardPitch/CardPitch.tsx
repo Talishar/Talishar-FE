@@ -29,8 +29,8 @@ const FLIGHT_MS = 420;
 const FLIP_MS = 220;
 const FLIP_DELAY_MS = 90;
 const STEPS = 18;
-const ARRIVE_AT = 0.85;
-const TIP_DEG = 52;
+const SPEED_RAMP = 20;
+const TIP_DEG = 26;
 const FADE_FROM = 0.55;
 const PRELOAD_MS = 250;
 
@@ -95,11 +95,14 @@ const transformOf = (p: Pose, tip: number, to: { w: number }) =>
     4 * to.w
   }px) rotateX(${tip}deg) rotate(${p.r}deg)`;
 
+const rampArea = (t: number) =>
+  (1 + SPEED_RAMP * t) * Math.log(1 + SPEED_RAMP * t) - SPEED_RAMP * t;
+
 const framesOf = (f: Flight): Keyframe[] => {
   const frames: Keyframe[] = [];
   for (let i = 0; i <= STEPS; i++) {
     const t = i / STEPS;
-    const u = 1 - (1 - Math.min(1, t / ARRIVE_AT)) ** 2.2;
+    const u = rampArea(t) / rampArea(1);
     const mix = (a: number, b: number) => a + (b - a) * u;
     const pose: Pose = {
       x: mix(f.from.x, f.to.x),
@@ -112,7 +115,7 @@ const framesOf = (f: Flight): Keyframe[] => {
       offset: t,
       width: `${pose.w}px`,
       height: `${pose.h}px`,
-      transform: transformOf(pose, f.tip * Math.sin(Math.PI * t ** 0.6), f.to)
+      transform: transformOf(pose, f.tip * Math.sin(Math.PI * u), f.to)
     };
     if (f.fade)
       frame.opacity =
