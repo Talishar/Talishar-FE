@@ -71,13 +71,18 @@ const poseOfRect = (r: DOMRect): Pose => ({
   r: 0
 });
 
-const poseOfSource = (s: CardPitchSource): Pose => ({
-  x: s.x,
-  y: s.y,
-  w: s.w,
-  h: s.h,
-  r: s.r
-});
+const poseOfSource = (s: CardPitchSource): Pose => {
+  const side = Math.min(s.w, s.h);
+  const up = (s.h - side) / 2;
+  const turn = (s.r * Math.PI) / 180;
+  return {
+    x: s.x + Math.sin(turn) * up,
+    y: s.y - Math.cos(turn) * up,
+    w: side,
+    h: side,
+    r: s.r
+  };
+};
 
 const boxOf = (p: Pose): Box => ({
   left: p.x - p.w / 2,
@@ -137,12 +142,10 @@ const findLanding = (
   };
 };
 
-const SOURCE_FADE: Keyframe[] = [
-  { opacity: 1 },
-  { opacity: 1, offset: 0.2 },
-  { opacity: 0, offset: 0.65 },
-  { opacity: 0 }
-];
+const hidePicture = (source: HTMLElement) => {
+  const picture = source.querySelector('img');
+  if (picture) picture.style.visibility = 'hidden';
+};
 const GLOW_FADE: Keyframe[] = [
   { opacity: 1 },
   { opacity: 1, offset: 0.35 },
@@ -244,8 +247,9 @@ function EarlyPitchRun({ pitch, depth }: { pitch: EarlyPitch; depth: number }) {
       ),
       source.children[1].animate(GLOW_FADE, timing)
     ];
-    if (face?.complete && face.naturalWidth)
-      running.push(source.children[0].animate(SOURCE_FADE, timing));
+    if (face?.complete && face.naturalWidth) hidePicture(source);
+    else
+      face?.addEventListener('load', () => hidePicture(source), { once: true });
     running[0].finished.then(pitch.finish, () => undefined);
     return () => running.forEach((a) => a.cancel());
   }, []);
@@ -428,11 +432,12 @@ function CardPitchRun({
             })
           );
         const source = sourceRefs.current[i];
-        if (source)
+        if (source) {
+          hidePicture(source);
           moving.push(
-            play(source.children[0], SOURCE_FADE, { duration: FLIGHT_MS }),
             play(source.children[1], GLOW_FADE, { duration: FLIGHT_MS })
           );
+        }
         if (!f.faceDown) return;
         if (h?.inner)
           moving.push(
