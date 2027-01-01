@@ -5,6 +5,12 @@
   pointer-events: none;
 }
 
+.held {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
 .source,
 .source > * {
   position: absolute;
@@ -16,8 +22,4 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 0;
-}
-
-.stacked {
-  transition: transform 0.2s ease-in;
 }

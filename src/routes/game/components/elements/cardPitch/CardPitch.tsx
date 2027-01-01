@@ -11,12 +11,11 @@ import {
 } from 'features/game/cardPitch';
 import {
   CardPitchSource,
-  EarlyPitch,
   getCardPitchSource,
-  getEarlyPitch,
-  useEarlyPitches
+  useHeldPitch
 } from 'features/game/cardPitchSources';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
+import { usePitchAnimationOff } from 'features/settings/pitchAnimation';
 import { useMediaQuery } from 'hooks/useMediaQuery';
 import { useLanguageSelector } from 'hooks/useLanguageSelector';
 import { CARD_SQUARES_PATH, getCollectionCardImagePath } from 'utils';
@@ -96,9 +95,7 @@ const transformOf = (p: Pose, tip: number, to: { w: number }) =>
     4 * to.w
   }px) rotateX(${tip}deg) rotate(${p.r}deg)`;
 
-const framesOf = (
-  f: Pick<Flight, 'from' | 'to' | 'tip'> & { fade?: boolean }
-): Keyframe[] => {
+const framesOf = (f: Flight): Keyframe[] => {
   const frames: Keyframe[] = [];
   for (let i = 0; i <= STEPS; i++) {
     const t = i / STEPS;
@@ -170,16 +167,28 @@ export default function CardPitch() {
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const myTurn = useAnimTurn('cardPitch');
-  const early = useEarlyPitches();
-  const reduced = reducedSetting || osReduced || document.hidden;
+  const off = usePitchAnimationOff();
+  const held = useHeldPitch();
+  const reduced = reducedSetting || osReduced || off || document.hidden;
   return createPortal(
     <>
       {!reduced && (
         <>
           <PitchPreload />
-          {early.map((e, i) => (
-            <EarlyPitchRun key={e.uid} pitch={e} depth={early.length - 1 - i} />
-          ))}
+          {held && (
+            <div className={styles.layer} aria-hidden>
+              <div
+                className={styles.held}
+                style={{
+                  width: `${held.w}px`,
+                  height: `${held.h}px`,
+                  transform: transformOf(held, 0, held)
+                }}
+              >
+                <SourceCard source={held} />
+              </div>
+            </div>
+          )}
         </>
       )}
       {anim && myTurn && (
@@ -225,63 +234,6 @@ function PitchPreload() {
   );
 }
 
-function EarlyPitchRun({ pitch, depth }: { pitch: EarlyPitch; depth: number }) {
-  const { getLanguage } = useLanguageSelector();
-  const flightRef = useRef<CardFlightHandle | null>(null);
-  const sourceRef = useRef<HTMLDivElement | null>(null);
-  const from = poseOfSource(pitch.source);
-
-  useLayoutEffect(() => {
-    const outer = flightRef.current?.outer;
-    const source = sourceRef.current;
-    if (!outer || !source) return;
-    const timing: KeyframeAnimationOptions = {
-      duration: FLIGHT_MS,
-      fill: 'both'
-    };
-    const face = flightRef.current?.back?.querySelector('img');
-    const running = [
-      outer.animate(
-        framesOf({ from, to: { ...pitch.to, r: 0 }, tip: TIP_DEG }),
-        timing
-      ),
-      source.children[1].animate(GLOW_FADE, timing)
-    ];
-    if (face?.complete && face.naturalWidth) hidePicture(source);
-    else
-      face?.addEventListener('load', () => hidePicture(source), { once: true });
-    running[0].finished.then(pitch.finish, () => undefined);
-    return () => running.forEach((a) => a.cancel());
-  }, []);
-
-  return (
-    <div
-      className={`${styles.layer} ${styles.stacked}`}
-      style={{ transform: `translateY(${-depth * pitch.to.step}px)` }}
-      aria-hidden
-    >
-      <CardFlight
-        ref={flightRef}
-        box={boxOf(from)}
-        backObjectPosition={pitch.to.pos || undefined}
-        back={
-          <CardImage
-            src={getCollectionCardImagePath({
-              path: CARD_SQUARES_PATH,
-              locale: getLanguage(),
-              cardNumber: pitch.cardNumber
-            })}
-            eager
-          />
-        }
-        face={null}
-      >
-        <SourceCard ref={sourceRef} source={pitch.source} />
-      </CardFlight>
-    </div>
-  );
-}
-
 function CardPitchRun({
   anim,
   reduced
@@ -323,11 +275,6 @@ function CardPitchRun({
     const missing: string[] = [];
     const next: Flight[] = [];
     targets.forEach((target) => {
-      const early = getEarlyPitch(target.ref);
-      if (early) {
-        early.done.then(() => land([target.key]));
-        return;
-      }
       const { el: landingEl, tuck } = findLanding(target);
       if (!landingEl) {
         missing.push(target.key);

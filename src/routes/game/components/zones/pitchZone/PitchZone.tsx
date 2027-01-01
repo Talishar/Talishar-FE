@@ -8,10 +8,6 @@ import PitchDisplay from '../../elements/pitchDisplay/PitchDisplay';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import {
-  PITCH_STACK_STEP_EM,
-  useEarlyPitches
-} from 'features/game/cardPitchSources';
 import { PitchEdge, PitchPips, usePitchCost } from './PitchCue';
 import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 
@@ -19,6 +15,7 @@ const PITCH_INITIAL = { y: '0em' };
 const PITCH_TRANSITION = { ease: 'easeIn', duration: 0.2 };
 const PITCH_EXIT = { opacity: 0 };
 
+const STACK_STEP_EM = 1.5;
 const MAX_STACK = 4;
 
 function PitchZone(prop: Displayrow) {
@@ -81,12 +78,8 @@ function PitchZone(prop: Displayrow) {
     }
   };
 
-  const incoming = useEarlyPitches().filter((e) => !e.confirmed).length;
-  const ahead = isPlayer ? incoming : 0;
   const pitchOrder =
-    pitchZone && !isEmpty
-      ? [...pitchZone].reverse().slice(0, Math.max(0, MAX_STACK - ahead))
-      : [];
+    pitchZone && !isEmpty ? pitchZone.slice(-MAX_STACK).reverse() : [];
   const showLabel =
     isEmpty ||
     (showPips &&
@@ -117,7 +110,7 @@ function PitchZone(prop: Displayrow) {
               className={styles.pitchCard}
               data-pitch-uid={card.pitchUID}
               initial={flying ? false : PITCH_INITIAL}
-              animate={{ y: `${-PITCH_STACK_STEP_EM * (ix + ahead)}em` }}
+              animate={{ y: `${-STACK_STEP_EM * ix}em` }}
               transition={PITCH_TRANSITION}
               exit={PITCH_EXIT}
               key={card.pitchUID ?? `${card.cardNumber}-${ix}`}

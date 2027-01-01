@@ -462,7 +462,6 @@ function mergeReceivedGameState(
   state.isUpdateInProgress = false;
   state.isPlayerInputInProgress = false;
   state.pendingHandRemoval = undefined;
-  state.sentPitch = undefined;
   if (state.isAwaitingPlayState) state.isAwaitingPlayState = false;
   if (state.buttonInput === 'awaiting') state.buttonInput = undefined;
   releaseLandedPlay(state, payload);
@@ -1069,14 +1068,7 @@ export const gameSlice = createSlice({
       const [removed] = hand.splice(handIndex, 1);
       state.queuedHandPlays = [
         ...(state.queuedHandPlays ?? []),
-        {
-          card: removed,
-          index,
-          mode: card.action,
-          ...(state.turnPhase?.turnPhase === 'P'
-            ? { pitchCost: state.playerOne.PitchCost }
-            : {})
-        }
+        { card: removed, index, mode: card.action }
       ];
     },
     sendQueuedHandPlay: (state) => {
@@ -1391,8 +1383,6 @@ export const gameSlice = createSlice({
       state.isPlayerInputInProgress = true;
       state.playerInputRequestId = action.meta.requestId;
       const playedCard = action.meta.arg?.cardParams;
-      if (state.turnPhase?.turnPhase === 'P')
-        state.sentPitch = playedCard?.cardNumber;
       if (!state.inFlightPlay) {
         state.inFlightPlay = {
           requestId: action.meta.requestId,
@@ -1424,7 +1414,6 @@ export const gameSlice = createSlice({
         ...restorableQueuedHandPlays(state)
       ]);
       state.pendingHandRemoval = undefined;
-      state.sentPitch = undefined;
       state.inFlightPlay = undefined;
       state.queuedHandPlays = [];
       return state;
@@ -1599,31 +1588,12 @@ export const isHandPlayBusy = (game: GameState): boolean =>
   !!game.isAwaitingPlayState ||
   (game.queuedHandPlays?.length ?? 0) > 0;
 
-const PITCH_BY_COLOUR: Record<string, number> = { red: 1, yellow: 2, blue: 3 };
-
-const stillOwesPitch = (game: GameState): boolean => {
-  let owed =
-    (game.playerOne.PitchCost ?? 0) -
-    (Number(game.playerOne.PitchRemaining) || 0);
-  const pending = [
-    ...(game.sentPitch ? [game.sentPitch] : []),
-    ...(game.queuedHandPlays ?? []).map((entry) => entry.card.cardNumber)
-  ];
-  for (const cardNumber of pending) {
-    const value = PITCH_BY_COLOUR[cardNumber.split('_').pop() ?? ''];
-    if (!value) return false;
-    owed -= value;
-  }
-  return owed > 0;
-};
-
 export const canQueueHandPlay = (game: GameState, card: Card): boolean =>
   (game.inFlightPlay !== undefined ||
     !!game.isAwaitingPlayState ||
     (game.queuedHandPlays?.length ?? 0) > 0) &&
   !game.buttonInput &&
-  (game.turnPhase?.turnPhase === 'B' ||
-    (game.turnPhase?.turnPhase === 'P' && stillOwesPitch(game))) &&
+  game.turnPhase?.turnPhase === 'B' &&
   hasUniqueId(card) &&
   !!card.action;
 
@@ -1638,10 +1608,7 @@ export const flushHandPlayQueue = (): AppThunk => (dispatch, getState) => {
     if (!entry) return;
     if (
       !entry.missing &&
-      (entry.pitchCost === undefined
-        ? game.turnPhase?.turnPhase === 'B'
-        : game.turnPhase?.turnPhase === 'P' &&
-          game.playerOne.PitchCost === entry.pitchCost) &&
+      game.turnPhase?.turnPhase === 'B' &&
       entry.card.action &&
       entry.card.action === entry.mode
     ) {

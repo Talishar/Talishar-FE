@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react';
 import type { Middleware } from '@reduxjs/toolkit';
 import type { Card } from '../Card';
 import type GameState from '../GameState';
-import { isReducedMotion } from 'features/settings/accessibility';
 import {
   CardPitchFlight,
   cardPitchKey,
@@ -31,44 +30,28 @@ const HAND_REMOVALS = [
   'game/removeHandCard',
   'game/queueHandPlay'
 ];
+const HOLD_ENDS = [
+  'game/receiveGameState',
+  'game/playCard/rejected',
+  'game/expireInFlightPlay',
+  'game/expireAwaitingPlayState'
+];
 
-export type PitchLanding = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  pos: string;
-  step: number;
+let held: CardPitchSource | null = null;
+const heldListeners = new Set<() => void>();
+const setHeld = (next: CardPitchSource | null) => {
+  if (held === next) return;
+  held = next;
+  heldListeners.forEach((listener) => listener());
 };
-export type EarlyPitch = {
-  uid: string;
-  cardNumber: string;
-  source: CardPitchSource;
-  to: PitchLanding;
-  confirmed: boolean;
-  done: Promise<void>;
-  finish: () => void;
-};
-
-const EARLY_MAX_MS = 1000;
-export const PITCH_STACK_STEP_EM = 1.5;
-
-let early: EarlyPitch[] = [];
-const earlyListeners = new Set<() => void>();
-const setEarly = (next: EarlyPitch[]) => {
-  early = next;
-  earlyListeners.forEach((listener) => listener());
-};
-const subscribeEarly = (listener: () => void) => {
-  earlyListeners.add(listener);
+const subscribeHeld = (listener: () => void) => {
+  heldListeners.add(listener);
   return () => {
-    earlyListeners.delete(listener);
+    heldListeners.delete(listener);
   };
 };
-export const useEarlyPitches = () =>
-  useSyncExternalStore(subscribeEarly, () => early);
-export const getEarlyPitch = (uid: string) =>
-  early.find((e) => e.uid === uid) ?? null;
+export const useHeldPitch = () =>
+  useSyncExternalStore(subscribeHeld, () => held);
 
 export const getCardPitchSource = (key: string) => sources.get(key) ?? null;
 
@@ -171,84 +154,18 @@ const releaseHandCard = (uid: string | undefined) => {
   return box;
 };
 
-const pitchLanding = (player: number): PitchLanding | null => {
-  const zone = anchor('pitch', player);
-  if (!zone) return null;
-  const img = zone
-    .querySelector('[data-pitch-uid]:last-of-type')
-    ?.querySelector('img');
-  const r = zone.getBoundingClientRect();
-  return {
-    x: r.left + r.width / 2,
-    y: r.top + r.height / 2,
-    w: r.width,
-    h: r.height,
-    pos: img ? getComputedStyle(img).objectPosition : '',
-    step:
-      (PITCH_STACK_STEP_EM *
-        parseFloat(getComputedStyle(zone).fontSize) *
-        r.width) /
-      zone.offsetWidth
-  };
-};
-
-const startEarlyPitch = (
-  card: Card,
-  source: CardPitchSource,
-  player: number
-) => {
-  if (isReducedMotion()) return;
-  const to = pitchLanding(player);
-  if (!to || !card.uniqueId) return;
-  let finish!: () => void;
-  const done = new Promise<void>((resolve) => {
-    finish = resolve;
-  });
-  setTimeout(finish, EARLY_MAX_MS);
-  setEarly([
-    ...early.filter((e) => e.uid !== card.uniqueId),
-    {
-      uid: card.uniqueId,
-      cardNumber: card.cardNumber,
-      source,
-      to,
-      confirmed: false,
-      done,
-      finish
-    }
-  ]);
-};
-
-const syncEarlyPitches = (type: string | undefined, game: GameState) => {
-  const flying = new Set(game.cardPitch?.flights.map((f) => f.ref));
-  const inHand = new Set(game.playerOne.Hand?.map((c) => c.uniqueId));
-  const waiting = new Set(game.queuedHandPlays?.map((q) => q.card.uniqueId));
-  const received = type === 'game/receiveGameState';
-  const next = early
-    .map((e) =>
-      received && !e.confirmed && flying.has(e.uid)
-        ? { ...e, confirmed: true }
-        : e
-    )
-    .filter((e) => {
-      if (inHand.has(e.uid)) return false;
-      if (e.confirmed) return flying.has(e.uid);
-      return (
-        !received || waiting.has(e.uid) || game.inFlightPlay?.uniqueId === e.uid
-      );
-    });
-  if (next.length !== early.length || next.some((e, i) => e !== early[i]))
-    setEarly(next);
-};
-
 export const cardPitchSnapshot: Middleware = (api) => (next) => (action) => {
   const { type, payload } = action as { type?: string; payload?: GameState };
   if (type && HAND_REMOVALS.includes(type)) {
     const { card } = action.payload as { card: Card };
     const box = releaseHandCard(card.uniqueId);
     const { game } = api.getState() as { game: GameState };
-    if (box && game.turnPhase?.turnPhase === 'P')
-      startEarlyPitch(card, box, game.gameInfo.playerID);
+    if (
+      box &&
+      type !== 'game/queueHandPlay' &&
+      game.turnPhase?.turnPhase === 'P'
+    )
+      setHeld(box);
   }
   if (type === 'game/receiveGameState' && payload) {
     const key = cardPitchKey(payload);
@@ -258,7 +175,6 @@ export const cardPitchSnapshot: Middleware = (api) => (next) => (action) => {
     }
   }
   const result = next(action);
-  if (early.length)
-    syncEarlyPitches(type, (api.getState() as { game: GameState }).game);
+  if (type && HOLD_ENDS.includes(type)) setHeld(null);
   return result;
 };

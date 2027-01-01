@@ -2564,6 +2564,8 @@
     "DEVICE_ONLY": "Este dispositivo",
     "DEVICE_ONLY_HINT": "Se guarda solo en este navegador. Si inicias sesión, se aplicará a tu cuenta en todos tus dispositivos.",
     "DEVICE_ONLY_LOCAL_HINT": "Se guarda solo en este navegador.",
+    "PITCH_ANIMATION": "Animación de pitch",
+    "PITCH_ANIMATION_TOOLTIP": "Las cartas usadas para pitch vuelan hasta la zona de pitch. Si está desactivado, aparecen allí directamente.",
     "EFFECT_POPUPS": "Ventanas de efectos (móvil)",
     "EFFECT_POPUPS_TOOLTIP": "Muestra una vista previa grande de cada nuevo efecto que crea tu rival antes de que pase a la fila de efectos. Si está desactivado, el efecto aparece directamente en la fila.",
     "EQUIPMENT_GEM_BUTTONS": "Botones de gema en el equipo",

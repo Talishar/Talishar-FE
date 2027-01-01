@@ -2042,6 +2042,8 @@
     "DEVICE_ONLY": "此设备",
     "DEVICE_ONLY_HINT": "仅保存在此浏览器中。登录后它会跟随您的账户同步到所有设备。",
     "DEVICE_ONLY_LOCAL_HINT": "仅保存在此浏览器中。",
+    "PITCH_ANIMATION": "支付动画",
+    "PITCH_ANIMATION_TOOLTIP": "用于支付的卡牌会飞入支付区。关闭后，卡牌会直接出现在支付区。",
     "EFFECT_POPUPS": "效果弹窗（手机）",
     "EFFECT_POPUPS_TOOLTIP": "对手产生新效果时，先放大显示，再移入效果栏。关闭后，效果会直接出现在效果栏中。",
     "EQUIPMENT_GEM_BUTTONS": "装备宝石按钮",

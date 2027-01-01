@@ -2637,6 +2637,8 @@
     "DEVICE_ONLY": "This device",
     "DEVICE_ONLY_HINT": "Saved in this browser only. Sign in and it follows your account to every device.",
     "DEVICE_ONLY_LOCAL_HINT": "Saved in this browser only.",
+    "PITCH_ANIMATION": "Pitch Animation",
+    "PITCH_ANIMATION_TOOLTIP": "Pitched cards fly into the pitch zone. Off, they appear there straight away.",
     "EFFECT_POPUPS": "Effect Pop-ups (Mobile)",
     "EFFECT_POPUPS_TOOLTIP": "Shows a large preview of each new effect your opponent creates before it moves into the effects row. Off, the effect appears in the row straight away.",
     "EQUIPMENT_GEM_BUTTONS": "Equipment Gem Buttons",

@@ -2089,6 +2089,8 @@
     "DEVICE_ONLY": "Cet appareil",
     "DEVICE_ONLY_HINT": "Enregistré uniquement dans ce navigateur. Connectez-vous et il suivra votre compte sur tous vos appareils.",
     "DEVICE_ONLY_LOCAL_HINT": "Enregistré uniquement dans ce navigateur.",
+    "PITCH_ANIMATION": "Animation de pitch",
+    "PITCH_ANIMATION_TOOLTIP": "Les cartes pitchées volent jusqu'à la zone de pitch. Désactivé, elles y apparaissent directement.",
     "EFFECT_POPUPS": "Aperçus des effets (mobile)",
     "EFFECT_POPUPS_TOOLTIP": "Affiche un grand aperçu de chaque nouvel effet créé par votre adversaire avant qu'il rejoigne la rangée des effets. Désactivé, l'effet apparaît directement dans la rangée.",
     "EQUIPMENT_GEM_BUTTONS": "Boutons de gemme sur l'équipement",

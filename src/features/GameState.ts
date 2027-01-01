@@ -30,7 +30,6 @@ export type QueuedHandPlay = {
   index: number;
   mode: number | undefined;
   missing?: boolean;
-  pitchCost?: number;
 };
 
 export default interface GameState {
@@ -79,7 +78,6 @@ export default interface GameState {
   isPlayerInputInProgress?: boolean;
   pendingHandRemoval?: { card: Card; index: number };
   queuedHandPlays?: QueuedHandPlay[];
-  sentPitch?: string;
   inFlightPlay?: { requestId: string; uniqueId?: string };
   isAwaitingPlayState?: boolean;
   awaitingPlayRequestId?: string;
