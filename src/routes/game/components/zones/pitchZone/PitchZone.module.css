@@ -18,3 +18,75 @@
   left: 0px;
   right: 0px;
 }
+
+.cueStack {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  pointer-events: none;
+}
+
+.cueEdge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cueEdge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7%;
+  border: 1px solid var(--card-border-8);
+  box-shadow: 0 0 3px 3px var(--card-border-8);
+  animation: pitchCuePulse 1s ease-in-out infinite;
+}
+
+@keyframes pitchCuePulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4%;
+  width: 100%;
+}
+
+.pip {
+  width: 29%;
+  aspect-ratio: 1;
+  background: url('../../../../../img/symbols/symbol-resource.png') center /
+    contain no-repeat;
+}
+
+.pipOwed {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.pipCount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  text-shadow: -1px 1px 2px #000, 1px 1px 2px #000, 1px -1px 0 #000,
+    -1px -1px 0 #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cueEdge::after {
+    animation: none;
+    opacity: 0.85;
+  }
+}

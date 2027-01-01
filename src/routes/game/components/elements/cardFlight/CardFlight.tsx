@@ -15,10 +15,14 @@ type Props = {
   face: React.ReactNode;
   backObjectPosition?: string;
   faceObjectPosition?: string;
+  children?: React.ReactNode;
 };
 
 const CardFlight = forwardRef<CardFlightHandle, Props>(
-  ({ box, back, face, backObjectPosition, faceObjectPosition }, ref) => {
+  (
+    { box, back, face, backObjectPosition, faceObjectPosition, children },
+    ref
+  ) => {
     const outerRef = useRef<HTMLDivElement>(null);
     const innerRef = useRef<HTMLDivElement>(null);
     const backRef = useRef<HTMLDivElement>(null);
@@ -54,6 +58,7 @@ const CardFlight = forwardRef<CardFlightHandle, Props>(
             {face}
           </div>
         </div>
+        {children}
       </div>
     );
   }

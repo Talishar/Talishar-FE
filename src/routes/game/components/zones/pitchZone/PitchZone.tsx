@@ -8,6 +8,7 @@ import PitchDisplay from '../../elements/pitchDisplay/PitchDisplay';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { PitchEdge, PitchPips, usePitchCost } from './PitchCue';
 import { useZonePlayerID } from '../../elements/destroyAnimation/useEquipDestroy';
 
 const PITCH_ANIMATE = { y: 0 };
@@ -56,24 +57,17 @@ function PitchZone(prop: Displayrow) {
       state.game.cardPitch?.flights.map((f) => f.targetUID).join(' ') ?? ''
   );
 
-  if (
-    (pitchZone === undefined ||
-      pitchZone.length === 0 ||
-      pitchZone[0].cardNumber === 'blankZone') &&
-    numericPitch === 0
-  ) {
-    return (
-      <>
-        <div
-          className={styles.pitchZone}
-          data-anim-anchor="pitch"
-          data-player={zonePlayerID}
-        >
-          {t('ZONES.PITCH')}
-        </div>
-      </>
-    );
-  }
+  const owed = usePitchCost(isPlayer, zonePlayerID);
+  const chiAmount = useAppSelector((state: RootState) =>
+    isPlayer ? Number(state.game.playerOne.ChiRemaining) || 0 : 0
+  );
+  const showPips = !!owed && chiAmount === 0;
+
+  const noCards =
+    pitchZone === undefined ||
+    pitchZone.length === 0 ||
+    pitchZone[0].cardNumber === 'blankZone';
+  const isEmpty = noCards && numericPitch === 0;
 
   const pitchZoneDisplay = () => {
     const isPlayerPronoun = isPlayer ? 'Your' : "Opponent's";
@@ -94,12 +88,19 @@ function PitchZone(prop: Displayrow) {
     }
   };
 
-  const pitchOrder = pitchZone ? pitchZone.slice(-4).reverse() : [];
+  const pitchOrder = pitchZone && !isEmpty ? pitchZone.slice(-4).reverse() : [];
+  const showLabel =
+    isEmpty ||
+    (showPips &&
+      (pitchZone ?? []).every(
+        (card) =>
+          !!card.pitchUID && flyingPitchUIDs.split(' ').includes(card.pitchUID)
+      ));
 
   return (
     <div
       className={styles.pitchZone}
-      onClick={pitchZoneDisplay}
+      onClick={isEmpty ? undefined : pitchZoneDisplay}
       data-anim-anchor="pitch"
       data-player={zonePlayerID}
     >
@@ -129,7 +130,14 @@ function PitchZone(prop: Displayrow) {
           );
         })}
       </AnimatePresence>
-      <PitchDisplay isPlayer={isPlayer} DisplayRow={DisplayRow} />
+      <PitchEdge active={!!owed} />
+      <div className={styles.cueStack}>
+        {showPips && <PitchPips {...owed} />}
+        {showLabel && <span>{t('ZONES.PITCH')}</span>}
+      </div>
+      {!isEmpty && !showPips && (
+        <PitchDisplay isPlayer={isPlayer} DisplayRow={DisplayRow} />
+      )}
     </div>
   );
 }

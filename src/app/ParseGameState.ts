@@ -217,6 +217,7 @@ interface PlayerKeyMap {
   pitch: string;
   pitchCount: string;
   chiCount: string;
+  pitchCost: string;
   deck: string;
   deckCount: string;
   deckCard: string;
@@ -245,6 +246,7 @@ const PLAYER_ONE_KEYS: PlayerKeyMap = {
   pitch: 'playerPitch',
   pitchCount: 'playerPitchCount',
   chiCount: 'playerChiCount',
+  pitchCost: 'playerPitchCost',
   deck: 'playerDeck',
   deckCount: 'playerDeckCount',
   deckCard: 'playerDeckCard',
@@ -273,6 +275,7 @@ const PLAYER_TWO_KEYS: PlayerKeyMap = {
   pitch: 'opponentPitch',
   pitchCount: 'opponentPitchCount',
   chiCount: 'opponentChiCount',
+  pitchCost: 'opponentPitchCost',
   deck: 'opponentDeck',
   deckCount: 'opponentDeckCount',
   deckCard: 'opponentDeckCard',
@@ -309,6 +312,7 @@ function ParsePlayer(input: any, keys: PlayerKeyMap): Player {
   player.PitchRemaining = input[keys.pitchCount];
   // Older backends don't send a chi count; treat that as no chi.
   player.ChiRemaining = input[keys.chiCount] ?? 0;
+  player.PitchCost = Number(input[keys.pitchCost]) || 0;
   player.DeckSize = input[keys.deckCount];
   player.DeckBack = ParseCard(input[keys.deckCard]);
   player.CardBack = input[keys.cardBack];

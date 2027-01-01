@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { forwardRef, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAppDispatch, useAppSelector } from 'app/Hooks';
 import { RootState } from 'app/Store';
 import { landCardPitch } from 'features/game/GameSlice';
@@ -10,7 +11,8 @@ import {
 } from 'features/game/cardPitch';
 import {
   CardPitchSource,
-  getCardPitchSource
+  getCardPitchSource,
+  useHeldPitch
 } from 'features/game/cardPitchSources';
 import { useReducedMotionSetting } from 'features/settings/accessibility';
 import { useMediaQuery } from 'hooks/useMediaQuery';
@@ -18,17 +20,16 @@ import { useLanguageSelector } from 'hooks/useLanguageSelector';
 import { CARD_SQUARES_PATH, getCollectionCardImagePath } from 'utils';
 import CardImage from '../cardImage/CardImage';
 import CardFlight, { CardFlightHandle } from '../cardFlight/CardFlight';
-import { Box, Cubic, Point, cubicPoint } from '../cardFlight/flightPath';
+import { Box } from '../cardFlight/flightPath';
 import { getBottomPlayerID } from '../destroyAnimation/useEquipDestroy';
 import styles from './CardPitch.module.css';
 
 const FLIGHT_MS = 420;
-const FLIGHT_EASE = 'cubic-bezier(.45, 0, .2, 1)';
 const FLIP_MS = 220;
 const FLIP_DELAY_MS = 90;
 const STEPS = 18;
-const LIFT = 0.12;
-const BOW = 0.12;
+const ARRIVE_AT = 0.85;
+const TIP_DEG = 52;
 const FADE_FROM = 0.55;
 const PRELOAD_MS = 250;
 
@@ -42,7 +43,8 @@ type Flight = {
   fade: boolean;
   from: Pose;
   to: Pose;
-  path: Cubic;
+  tip: number;
+  source: CardPitchSource | null;
   faceSrc: string;
   facePos: string;
   backPos: string;
@@ -82,44 +84,29 @@ const boxOf = (p: Pose): Box => ({
   height: p.h
 });
 
-// A gentle arc from a to b, bowed away from the screen's middle.
-const arc = (a: Point, b: Point): Cubic => {
-  const vx = b.x - a.x;
-  const vy = b.y - a.y;
-  const len = Math.hypot(vx, vy);
-  let nx = len < 1 ? 0 : -vy / len;
-  let ny = len < 1 ? 0 : vx / len;
-  const mx = window.innerWidth / 2 - (a.x + b.x) / 2;
-  const my = window.innerHeight / 2 - (a.y + b.y) / 2;
-  if (nx * mx + ny * my > 0) {
-    nx = -nx;
-    ny = -ny;
-  }
-  const bow = BOW * len;
-  return [
-    a,
-    { x: a.x + vx * 0.25 + nx * bow, y: a.y + vy * 0.25 + ny * bow },
-    { x: a.x + vx * 0.75 + nx * bow, y: a.y + vy * 0.75 + ny * bow },
-    b
-  ];
-};
+const transformOf = (p: Pose, tip: number, to: { w: number }) =>
+  `translate(${p.x - p.w / 2}px, ${p.y - p.h / 2}px) perspective(${
+    4 * to.w
+  }px) rotateX(${tip}deg) rotate(${p.r}deg)`;
 
 const framesOf = (f: Flight): Keyframe[] => {
   const frames: Keyframe[] = [];
   for (let i = 0; i <= STEPS; i++) {
     const t = i / STEPS;
-    const p = cubicPoint(f.path, t);
-    const w = f.from.w + (f.to.w - f.from.w) * t;
-    const h = f.from.h + (f.to.h - f.from.h) * t;
-    const r = f.from.r + (f.to.r - f.from.r) * t;
-    const s = 1 + LIFT * Math.sin(Math.PI * t);
+    const u = 1 - (1 - Math.min(1, t / ARRIVE_AT)) ** 2.2;
+    const mix = (a: number, b: number) => a + (b - a) * u;
+    const pose: Pose = {
+      x: mix(f.from.x, f.to.x),
+      y: mix(f.from.y, f.to.y),
+      w: mix(f.from.w, f.to.w),
+      h: mix(f.from.h, f.to.h),
+      r: mix(f.from.r, f.to.r)
+    };
     const frame: Keyframe = {
       offset: t,
-      width: `${w}px`,
-      height: `${h}px`,
-      transform: `translate(${p.x - w / 2}px, ${
-        p.y - h / 2
-      }px) rotate(${r}deg) scale(${s})`
+      width: `${pose.w}px`,
+      height: `${pose.h}px`,
+      transform: transformOf(pose, f.tip * Math.sin(Math.PI * t ** 0.6), f.to)
     };
     if (f.fade)
       frame.opacity =
@@ -164,14 +151,42 @@ export default function CardPitch() {
   const reducedSetting = useReducedMotionSetting();
   const osReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const myTurn = useAnimTurn('cardPitch');
-  return anim && myTurn ? (
-    <CardPitchRun
-      key={anim.id}
-      anim={anim}
-      reduced={reducedSetting || osReduced || document.hidden}
-    />
-  ) : null;
+  const held = useHeldPitch();
+  const reduced = reducedSetting || osReduced || document.hidden;
+  if (!held && !anim) return null;
+  return createPortal(
+    <>
+      {held && !reduced && (
+        <div className={styles.layer} aria-hidden>
+          <div
+            className={styles.held}
+            style={{
+              width: `${held.w}px`,
+              height: `${held.h}px`,
+              transform: transformOf(held, 0, held)
+            }}
+          >
+            <SourceCard source={held} />
+          </div>
+        </div>
+      )}
+      {anim && myTurn && (
+        <CardPitchRun key={anim.id} anim={anim} reduced={reduced} />
+      )}
+    </>,
+    document.body
+  );
 }
+
+const SourceCard = forwardRef<HTMLDivElement, { source: CardPitchSource }>(
+  ({ source }, ref) => (
+    <div ref={ref} className={styles.source}>
+      <img src={source.src} alt="" style={{ borderRadius: source.radius }} />
+      <div style={{ borderRadius: source.radius, boxShadow: source.glow }} />
+    </div>
+  )
+);
+SourceCard.displayName = 'SourceCard';
 
 function CardPitchRun({
   anim,
@@ -187,6 +202,7 @@ function CardPitchRun({
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
   const flightRefs = useRef<(CardFlightHandle | null)[]>([]);
+  const sourceRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [flights, setFlights] = useState<Flight[] | null>(null);
 
   const viewerID = useAppSelector(
@@ -255,7 +271,13 @@ function CardPitchRun({
         fade: tuck,
         from,
         to,
-        path: arc(from, to),
+        tip: target.owner === bottomID ? TIP_DEG : -TIP_DEG,
+        source:
+          source?.src &&
+          target.zone === 'HAND' &&
+          !cardPitchFaceDown(target, viewerID)
+            ? source
+            : null,
         faceSrc:
           (!tuck && landingImg?.currentSrc) ||
           getCollectionCardImagePath({
@@ -288,6 +310,10 @@ function CardPitchRun({
       return a.finished.catch(() => undefined);
     };
     const handles = flights.map((_, i) => flightRefs.current[i]);
+    flights.forEach((f, i) => {
+      const outer = handles[i]?.outer;
+      if (outer) outer.style.transform = transformOf(f.from, 0, f.to);
+    });
     const flipTiming: KeyframeAnimationOptions = {
       duration: FLIP_MS,
       delay: FLIP_DELAY_MS,
@@ -303,9 +329,27 @@ function CardPitchRun({
         if (h?.outer)
           moving.push(
             play(h.outer, framesOf(f), {
-              duration: FLIGHT_MS,
-              easing: FLIGHT_EASE
+              duration: FLIGHT_MS
             })
+          );
+        const source = sourceRefs.current[i];
+        if (source)
+          moving.push(
+            play(
+              source.children[0],
+              [
+                { opacity: 1 },
+                { opacity: 1, offset: 0.2 },
+                { opacity: 0, offset: 0.65 },
+                { opacity: 0 }
+              ],
+              { duration: FLIGHT_MS }
+            ),
+            play(
+              source.children[1],
+              [{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }],
+              { duration: FLIGHT_MS }
+            )
           );
         if (!f.faceDown) return;
         if (h?.inner)
@@ -398,7 +442,16 @@ function CardPitchRun({
             faceObjectPosition={f.facePos || undefined}
             back={back}
             face={f.faceDown ? faceImage : null}
-          />
+          >
+            {f.source && (
+              <SourceCard
+                ref={(el) => {
+                  sourceRefs.current[i] = el;
+                }}
+                source={f.source}
+              />
+            )}
+          </CardFlight>
         );
       })}
     </div>
