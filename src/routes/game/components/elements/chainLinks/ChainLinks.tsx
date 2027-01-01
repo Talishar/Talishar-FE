@@ -67,6 +67,8 @@ export default function ChainLinks() {
           >
             <div
               className={styles.chainLinkSymbol}
+              data-anim-anchor="chain-link"
+              data-index={ix}
               title={ChainLink.isDraconic ? t('CHAIN_LINKS.DRACONIC') : ''}
             >
               <img src={hitPic} className={styles.chainLinkSymbol} alt="" />

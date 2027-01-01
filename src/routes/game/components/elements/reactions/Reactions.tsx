@@ -52,7 +52,12 @@ function Reactions() {
         {activeCombatChain?.map((card: Card, ix: number) => {
           const isPlayer = playerID === card.controller;
           return (
-            <div key={ix.toString()} className={styles.cardContainer}>
+            <div
+              key={ix.toString()}
+              className={styles.cardContainer}
+              data-anim-anchor="reaction"
+              data-index={ix}
+            >
               <CardDisplay
                 card={card}
                 isPlayer={isPlayer}
