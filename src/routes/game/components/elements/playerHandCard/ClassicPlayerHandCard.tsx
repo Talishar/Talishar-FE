@@ -416,6 +416,7 @@ export const PlayerHandCard = React.memo(
           fixedRect &&
           createPortal(
             <motion.div
+              data-hand-ghost={handUid ?? undefined}
               className={styles.handCard}
               style={{
                 x: dragX,

@@ -26,6 +26,7 @@ export interface Card {
   slot?: string; // backend-assigned character/equipment board slot
   facing?: 'UP' | 'DOWN' | 'DOWNALL';
   layer?: number; // layer ID number
+  pitchUID?: string; // unique ID of a card in a pitch zone
   reorderable?: boolean; // can be reordered in the active layers window
   numUses?: number; //How many uses it has remaining (number of weapon attacks for example)
   subcards?: string[]; //What cards are under this one? (For example, Material cards)

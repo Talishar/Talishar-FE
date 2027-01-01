@@ -29,6 +29,7 @@ import {
 } from './soundPreferences';
 import { HIDE_LOG_NOISE_COOKIE } from './gameLogPreferences';
 import { LEFT_HANDED_COOKIE } from './handedness';
+import { DISABLE_PITCH_ANIMATION_COOKIE } from './pitchAnimation';
 import {
   notificationsSupported,
   PRIORITY_NOTIFICATIONS_COOKIE
@@ -601,6 +602,18 @@ export const SETTINGS_DEFS: SettingDef[] = [
     storage: 'device',
     name: 'disableCardTilt',
     accountName: 'DisableCardTilt',
+    invert: true,
+    defaultOn: true
+  },
+  {
+    kind: 'toggle',
+    key: 'pitchAnimation',
+    group: 'cardVisuals',
+    labelKey: 'SETTINGS.PITCH_ANIMATION',
+    tooltipKey: 'SETTINGS.PITCH_ANIMATION_TOOLTIP',
+    storage: 'device',
+    name: DISABLE_PITCH_ANIMATION_COOKIE,
+    accountName: 'DisablePitchAnimation',
     invert: true,
     defaultOn: true
   },

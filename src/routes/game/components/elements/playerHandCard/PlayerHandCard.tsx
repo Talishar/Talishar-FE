@@ -941,6 +941,7 @@ export const PlayerHandCard = React.memo(
               }}
             >
               <motion.div
+                data-hand-ghost={card.uniqueId}
                 className={classNames(
                   isFanned ? styles.handCardFan : styles.handCard,
                   { [styles.ghostReady]: isAboveLine && !!card.action }

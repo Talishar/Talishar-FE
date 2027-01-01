@@ -79,9 +79,7 @@ function ParseCard(input: any) {
   card.isBroken = input.isBroken ? Boolean(input.isBroken) : false;
   card.onChain = input.onChain ? Boolean(input.onChain) : false;
   card.isFrozen = input.isFrozen ? Boolean(input.isFrozen) : false;
-  card.hasBoundAura = input.hasBoundAura
-    ? Boolean(input.hasBoundAura)
-    : false;
+  card.hasBoundAura = input.hasBoundAura ? Boolean(input.hasBoundAura) : false;
   card.gem = input.gem ? (input.gem == 1 ? 'active' : 'inactive') : 'none';
   card.countersMap = parseCountersMap(input.countersMap);
   card.label = input.label ? String(input.label) : undefined;
@@ -96,6 +94,7 @@ function ParseCard(input: any) {
   card.holoCounters = input.holoCounters ? Boolean(input.holoCounters) : false;
   if (input.goAgain) card.goAgain = true;
   if (input.pile) card.pile = String(input.pile);
+  if (input.pitchUID) card.pitchUID = String(input.pitchUID);
   if (input.blockValue != null)
     card.blockValue = input.blockValue === '*' ? '*' : Number(input.blockValue);
   if (input.powerValue != null) card.powerValue = Number(input.powerValue);
@@ -218,6 +217,7 @@ interface PlayerKeyMap {
   pitch: string;
   pitchCount: string;
   chiCount: string;
+  pitchCost: string;
   deck: string;
   deckCount: string;
   deckCard: string;
@@ -246,6 +246,7 @@ const PLAYER_ONE_KEYS: PlayerKeyMap = {
   pitch: 'playerPitch',
   pitchCount: 'playerPitchCount',
   chiCount: 'playerChiCount',
+  pitchCost: 'playerPitchCost',
   deck: 'playerDeck',
   deckCount: 'playerDeckCount',
   deckCard: 'playerDeckCard',
@@ -274,6 +275,7 @@ const PLAYER_TWO_KEYS: PlayerKeyMap = {
   pitch: 'opponentPitch',
   pitchCount: 'opponentPitchCount',
   chiCount: 'opponentChiCount',
+  pitchCost: 'opponentPitchCost',
   deck: 'opponentDeck',
   deckCount: 'opponentDeckCount',
   deckCard: 'opponentDeckCard',
@@ -310,6 +312,7 @@ function ParsePlayer(input: any, keys: PlayerKeyMap): Player {
   player.PitchRemaining = input[keys.pitchCount];
   // Older backends don't send a chi count; treat that as no chi.
   player.ChiRemaining = input[keys.chiCount] ?? 0;
+  player.PitchCost = Number(input[keys.pitchCost]) || 0;
   player.DeckSize = input[keys.deckCount];
   player.DeckBack = ParseCard(input[keys.deckCard]);
   player.CardBack = input[keys.cardBack];
@@ -506,7 +509,8 @@ export default function ParseGameState(input: any) {
     if (!Array.isArray(cards)) continue;
     for (const card of cards) {
       if (card?.uniqueID != null) card.uniqueId = String(card.uniqueID);
-      if (card?.countersMap) card.countersMap = parseCountersMap(card.countersMap);
+      if (card?.countersMap)
+        card.countersMap = parseCountersMap(card.countersMap);
     }
   }
   result.playerInputPopUp = input.playerInputPopUp;

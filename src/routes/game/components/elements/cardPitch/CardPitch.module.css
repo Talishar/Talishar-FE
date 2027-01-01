@@ -1,0 +1,25 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+}
+
+.held {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.source,
+.source > * {
+  position: absolute;
+  inset: 0;
+}
+
+.source > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
